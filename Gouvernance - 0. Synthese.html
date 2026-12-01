@@ -1,1581 +1,2540 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="icon" type="image/png" href="./icon.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Cockpit CODIR — Synthèse Gouvernance (V2.8)</title>
-<meta name="theme-color" content="#C10F1A" />
+<title>Fiche projet — V1.18 (SENTINELLE)</title>
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/png" href="./icon.png" />
 <link rel="apple-touch-icon" href="./icon.png" />
+<meta name="theme-color" content="#C00000" />
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW non enregistré:', err));
+    });
+  }
+</script>
 <style>
 :root{
-  --brand:#C10F1A;
-  --brand-dark:#a50d16;
-  --brand-light:rgba(193,15,26,0.08);
-  --text:#0f172a;
-  --muted:#64748b;
-  --bg:#f6f7fb;
-  --card:#ffffff;
-  --border:#e2e8f0;
-
-  --ok:#16a34a;
-  --warn:#f59e0b;
-  --bad:#ef4444;
-
-  --potBlue:#3b82f6;
-  --hpOrange:#f59e0b;
-  --remGreen:#10b981;
+  --brand:#C00000;
+  --text:#222;
+  --muted:#666;
+  --ok:#1BAE70;
+  --warn:#F39C12;
+  --bad:#E74C3C;
+  --border:#e8e8e8;
+  --ghost:#9aa3af;
+  
+  /* Variables pour hauteurs dynamiques */
+  --stripH: 34px;
+  --tabsH: 44px;
 }
 
 *{box-sizing:border-box;}
 
 html,body{
-  margin:0; padding:0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  margin:0;
+  padding:0;
+  font-family:Calibri,Arial,sans-serif;
   color:var(--text);
-  background:var(--bg);
   font-size:13px;
 }
 
-/* Impression A3 Paysage CODIR */
-@page{ size:A3 landscape; margin:12mm; }
-@media print{
-  *{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;}
-  html, body{background:#fff !important;}
-  .wrap{max-width:100% !important; padding:0 !important; margin:0 !important;}
-  .topbar{box-shadow:none !important; position:static !important; margin-bottom:10px !important; border-radius:10px !important;}
-  .toolbar, .ppm-nav, .guide-drawer, .zoom-controls, .info-wrap, .no-print, .toast, #emptyOnboarding{display:none !important;}
-  .zoom-wrap{overflow:visible !important;}
-  #zoomContent{zoom:1 !important; width:100% !important;}
-  .grid-2x2{gap:12px !important; padding:0 !important; grid-template-columns:1fr 1fr !important;}
-  .panel{break-inside:avoid; page-break-inside:avoid; box-shadow:none !important; border:1px solid #cbd5e1 !important;}
-  .proj-link-title, .proj-link-id{text-decoration:none !important; color:inherit !important; padding:0 !important; background:none !important; border:none !important;}
-}
-
+/* wrapper */
 .wrap{
-  max-width:1400px;
+  max-width:1200px;
   margin:0 auto;
-  padding:0 0 28px;
+  padding:8px 10px 24px;
 }
 
-/* Top bar */
-.topbar{
-  position:sticky; top:0; z-index:50;
+/* Bloc figé (Sticky Header) */
+.sticky-header-group {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  padding: 8px 10px 10px;
+  margin: -8px -10px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.03);
+}
+
+/* body weather themes */
+body.trend-soleil{background:#fffdf5;}
+body.trend-nuages{background:#f7f9ff;}
+body.trend-pluie{background:#f5f7fb;}
+
+body.trend-soleil .sticky-header-group { background: #fffdf5; }
+body.trend-nuages .sticky-header-group { background: #f7f9ff; }
+body.trend-pluie .sticky-header-group { background: #f5f7fb; }
+
+
+/* Bandeau principal */
+.bar{
   background:var(--brand);
   color:#fff;
-  padding:12px 20px;
-  box-shadow:0 6px 18px rgba(0,0,0,.16);
+  border-radius:18px;
+  padding:8px 14px;
+  box-shadow:0 8px 18px rgba(0,0,0,.25);
+  margin-bottom:6px;
+  position:relative;
 }
-.topbar-row{
-  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-  max-width:1360px; margin:0 auto;
+.bar::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.25);
+  pointer-events:none;
 }
-.brand-ui{
-  display:flex; align-items:center; gap:14px;
+.bar-inner{
+  position:relative;
+  min-height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:2px 10px;
 }
-.brand-ui .badge{
-  width:40px; height:40px; border-radius:11px;
-  background:rgba(255,255,255,.16);
-  display:flex; align-items:center; justify-content:center;
-  font-weight:900; font-size:13px;
-  color:#fff; border:none; flex-shrink:0;
+.title{text-align:center}
+.title .date{
+  font-weight:700;
+  font-size:14px;
+  letter-spacing:.2px;
+  margin-bottom:2px;
 }
-.brand-ui .h1{font-weight:900; font-size:17px; letter-spacing:.2px;}
-.brand-ui .sub{font-size:12px; opacity:.92;}
+.title .name{
+  font-weight:900;
+  font-size:28px;
+  line-height:1.1;
+  margin:0 auto;
+}
+.title .meta-line{
+  margin-top:2px;
+  font-size:13px;
+  opacity:.9;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.bar .ver{
+  position:absolute;
+  right:10px;
+  top:6px;
+  font-size:10px;
+  opacity:.85;
+  font-weight:700;
+}
 
+/* version coin bas droit */
+.page-ver{
+  position:fixed;
+  right:8px;
+  bottom:4px;
+  font-size:10px;
+  color:#999;
+}
+
+/* Ghost text */
+.ghost{
+  color:var(--ghost);
+  font-style:italic;
+}
+
+/* Toolbar */
 .toolbar{
-  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  margin:4px 0 2px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
 }
 .btn{
-  border:1px solid rgba(255,255,255,.32);
-  background:transparent; color:#fff;
-  padding:7px 13px; border-radius:999px;
-  font-weight:800; font-size:12px; cursor:pointer;
-  transition:all .15s ease;
-  display:inline-flex; align-items:center; gap:6px;
-}
-.btn:hover{background:rgba(255,255,255,.14);}
-.btn.action{background:#0f172a; border-color:#0f172a; color:#fff;}
-.btn.action:hover{background:#1e293b;}
-
-/* Navigation 5 Piliers — Frise Workflow guidée (Option 1) + Aide + Zoom */
-.ppm-nav{
-  background:#fff;
-  border-bottom:1px solid var(--border);
-  padding:8px 20px;
-  margin-bottom:14px;
-}
-.ppm-nav-row{
-  max-width:1360px; margin:0 auto;
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
-}
-.ppm-links{
-  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
-}
-.ppm-link{
-  text-decoration:none;
-  padding:5px 11px;
-  border-radius:12px;
-  color:var(--text);
-  background:#f8fafc;
-  border:1px solid var(--border);
-  display:inline-flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:center;
-  gap:1px;
-  transition:background .15s ease, border-color .15s ease, transform .1s ease;
-}
-.ppm-link-top{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-size:12px;
-  font-weight:800;
-  line-height:1.2;
-  white-space:nowrap;
-}
-.ppm-link-sub{
-  font-size:10.5px;
-  font-weight:600;
-  color:var(--muted);
-  line-height:1.15;
-  white-space:nowrap;
-}
-.ppm-link.active{
-  background:var(--brand-light);
-  color:var(--brand);
-  border-color:rgba(193,15,26,.34);
-  box-shadow:0 2px 6px rgba(193,15,26,.08);
-}
-.ppm-link.active .ppm-link-sub{
-  color:var(--brand-dark);
-  opacity:.88;
-}
-.ppm-link:hover:not(.active){
-  background:#eef2f6;
-  border-color:#cbd5e1;
-}
-.wf-sep{
-  width:1px;
-  height:28px;
-  background:#cbd5e1;
-  margin:0 4px;
-  flex-shrink:0;
-}
-.wf-arrow{
-  color:#94a3b8;
-  font-size:12px;
-  font-weight:900;
-  user-select:none;
-  line-height:1;
-}
-.wf-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  display:inline-block;
-  flex-shrink:0;
-  background:#cbd5e1;
-}
-.wf-dot.wf-ok{
-  background:var(--ok);
-  box-shadow:0 0 0 2px rgba(22,163,74,.18);
-}
-.wf-dot.wf-todo{
-  background:var(--warn);
-  box-shadow:0 0 0 2px rgba(245,158,11,.22);
-}
-.guide-flow-pill{
-  display:inline-flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:6px;
-  margin-bottom:10px;
-  padding:6px 11px;
-  border-radius:10px;
-  background:#fff;
-  border:1px solid #bfdbfe;
-  font-size:11.5px;
-  font-weight:800;
-  color:#1e3a8a;
-}
-.guide-flow-pill .gf-sep{color:#60a5fa; font-weight:900;}
-@media (max-width: 720px){
-  .wf-sep, .wf-arrow{display:none;}
-}
-
-.ppm-nav-right{
-  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-}
-.help-toggle-btn{
-  border:1px solid #cbd5e1;
-  background:#f8fafc;
-  color:#334155;
-  padding:5px 11px;
-  border-radius:999px;
-  font-size:11.5px;
-  font-weight:800;
-  cursor:pointer;
-  display:inline-flex; align-items:center; gap:5px;
-  transition:all .15s ease;
-}
-.help-toggle-btn:hover, .help-toggle-btn.open{
-  background:#eff6ff;
-  color:#1d4ed8;
-  border-color:#93c5fd;
-}
-
-/* Contrôles Zoom (tactile + boutons rapides) */
-.zoom-controls{
-  display:inline-flex;
-  align-items:center;
-  background:#f1f5f9;
-  padding:2px 3px;
-  border-radius:999px;
-  border:1px solid var(--border);
-  gap:2px;
-}
-.zoom-btn, .zoom-pct, .zoom-fit-btn{
   border:none;
-  background:transparent;
-  color:var(--text);
   border-radius:999px;
-  font-weight:800;
-  font-size:11.5px;
+  padding:6px 12px;
+  font-size:12px;
   cursor:pointer;
+  background:#C00000;
+  color:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.18);
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  transition:background .15s ease, color .15s ease;
+  gap:6px;
 }
-.zoom-btn{width:24px; height:24px; font-size:14px; line-height:1;}
-.zoom-pct{
-  min-width:42px; height:24px; padding:0 5px;
-  font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size:11px; color:var(--muted);
+.btn.secondary{
+  background:#e5e7eb;
+  color:#111827;
+  box-shadow:none;
 }
-.zoom-fit-btn{
-  height:24px; padding:0 8px; font-size:11px;
-  background:#fff; border:1px solid var(--border); margin-left:2px;
+.btn.link{
+  background:transparent;
+  color:#C00000;
+  box-shadow:none;
+  padding:0;
 }
-.zoom-btn:hover, .zoom-pct:hover{background:#e2e8f0; color:var(--text);}
-.zoom-fit-btn:hover{background:#0f172a; color:#fff; border-color:#0f172a;}
-
-.chip-sync{
-  display:inline-flex; align-items:center; gap:6px;
-  padding:4px 10px; border-radius:999px;
-  background:#f8fafc; border:1px solid var(--border);
-  font-size:11px; font-weight:800; color:var(--muted);
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(1px)}
+.help{
+  font-size:11px;
+  margin-bottom:4px;
+  color:var(--muted);
 }
 
-/* Tiroir "Comprendre cet écran" (replié par défaut) */
-.guide-drawer{
-  display:none;
-  max-width:1360px;
-  margin:0 auto 14px;
-  padding:0 20px;
+/* Conso ETP : masqué dans la fiche projet */
+.charges-block{display:none;}
+
+/* Bloc supports projet */
+.support-section {
+  margin-top: 6px;
 }
-.guide-drawer.open{display:block;}
-.guide-box{
-  background:#eff6ff;
-  border:1px solid #bfdbfe;
-  border-left:4px solid #2563eb;
-  border-radius:14px;
-  padding:12px 16px;
-  color:#1e3a8a;
+.support-section .box{
+  padding-bottom:6px;
+  border-color: #d1d5db;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
 }
-.guide-lead{
-  font-size:12.5px;
-  margin:0 0 10px 0;
-  line-height:1.4;
+.support-flow{
+  margin:2px 0 2px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
 }
-.guide-steps{
-  display:grid;
-  grid-template-columns:repeat(4, 1fr);
-  gap:10px;
+.support-chip{
+  border:none;
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:12px;
+  cursor:pointer;
+  background:#f3f4ff;
+  color:#111827;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  box-shadow:0 1px 3px rgba(15,23,42,.15);
 }
-@media (max-width: 960px){ .guide-steps{grid-template-columns:repeat(2, 1fr);} }
-@media (max-width: 540px){ .guide-steps{grid-template-columns:1fr;} }
-.guide-step{
-  text-decoration:none;
-  color:inherit;
-  background:rgba(255,255,255,.85);
-  border:1px solid #dbeafe;
-  border-radius:10px;
-  padding:9px 11px;
-  font-size:11.5px;
-  line-height:1.38;
-  transition:transform .12s ease, border-color .15s ease, background .15s ease;
-  display:block;
+.support-chip.primary{
+  background:#ffffff;
+  color:#C00000;
+  font-weight:600;
+  box-shadow:0 2px 6px rgba(15,23,42,.2);
 }
-.guide-step:hover{
-  transform:translateY(-1px);
-  border-color:#60a5fa;
+.support-chip.secondary{
+  background:#fff7ed;
+  color:#9a3412;
+  font-weight:600;
+}
+.support-chip:hover{filter:brightness(1.03);}
+.support-chip:active{transform:translateY(1px);}
+.support-arrow{
+  font-size:15px;
+  color:#9ca3af;
+}
+
+/* Info text */
+.info{
+  font-size:11px;
+  margin-top:4px;
+  color:var(--muted);
+}
+
+/* Sections */
+.section{margin-top:8px;}
+.box{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:8px 9px;
   background:#fff;
 }
-.guide-step strong{
-  display:block;
-  font-size:12.5px;
-  color:var(--text);
+.sect{
+  font-weight:700;
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
   margin-bottom:3px;
 }
 
-/* Écran d'accueil guidé (visible UNIQUEMENT si aucune donnée en mémoire) */
-#emptyOnboarding{
-  display:none;
-  max-width:760px;
-  margin:28px auto;
-  padding:0 20px;
-}
-.onboard-card{
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:28px 26px;
-  text-align:center;
-  box-shadow:0 12px 30px rgba(15,23,42,.06);
-}
-.onboard-icon{font-size:42px; margin-bottom:8px;}
-.onboard-card h2{margin:0 0 8px 0; font-size:20px; font-weight:900; color:var(--text);}
-.onboard-card p{
-  margin:0 auto 20px; max-width:560px;
-  font-size:13px; color:var(--muted); line-height:1.5;
-}
-.onboard-actions{
-  display:flex; justify-content:center; gap:12px; flex-wrap:wrap;
-}
-.onboard-btn{
-  text-decoration:none;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:11px 18px;
-  font-weight:900;
-  font-size:13px;
-  cursor:pointer;
-  display:inline-flex; align-items:center; gap:7px;
-  transition:transform .1s ease, background .15s ease;
-}
-.onboard-btn:active{transform:scale(0.98);}
-.onboard-btn.primary{
-  background:var(--brand); color:#fff; border-color:var(--brand);
-  box-shadow:0 4px 12px rgba(193,15,26,.22);
-}
-.onboard-btn.primary:hover{background:var(--brand-dark);}
-.onboard-btn.dark{
-  background:#0f172a; color:#fff; border-color:#0f172a;
-}
-.onboard-btn.dark:hover{background:#1e293b;}
-
-/* Zone tactile Pinch-to-Zoom */
-.zoom-wrap{
-  overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
-  touch-action:pan-x pan-y;
-  width:100%;
-}
-#zoomContent{width:100%;}
-
-/* Grille 4 Quadrants */
-.grid-2x2{
+/* KV grid */
+.kv{
   display:grid;
-  grid-template-columns: 1fr 1fr;
-  gap:16px;
-  padding:0 20px;
+  grid-template-columns:auto 1fr;
+  column-gap:6px;
+  row-gap:2px;
+  font-size:13px;
 }
-@media (max-width: 1024px){ .grid-2x2{grid-template-columns: 1fr;} }
+.kv .k{color:var(--muted);}
 
-.panel{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:18px;
-  box-shadow:0 8px 24px rgba(15,23,42,.04);
-  display:flex; flex-direction:column;
+/* Dots */
+.dot{
+  width:9px;
+  height:9px;
+  border-radius:999px;
+  margin-right:4px;
 }
-.panel-head{
-  padding:15px 20px;
-  border-bottom:1px solid var(--border);
-  display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
-  background:linear-gradient(180deg, #fff, #f8fafc);
-  border-radius:18px 18px 0 0;
-}
-.panel-title{
-  font-weight:900; font-size:15px; color:var(--text);
-  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
-}
-.panel-sub{font-size:12px; color:var(--muted); margin-top:3px; font-weight:500;}
-.panel-link{
-  text-decoration:none;
-  font-size:11.5px; font-weight:800; color:var(--brand);
-  padding:5px 11px; border-radius:999px;
-  background:var(--brand-light); white-space:nowrap; flex-shrink:0;
-}
-.panel-link:hover{background:rgba(193,15,26,.15);}
-.panel-body{padding:18px 20px; flex:1;}
+.dot.ok{background:var(--ok);}
+.dot.warn{background:var(--warn);}
+.dot.bad{background:var(--bad);}
 
-/* Pastille discrète ⓘ par quadrant (hover PC + tap tactile) */
-.info-wrap{
-  position:relative;
-  display:inline-flex;
+/* Statuts empilés */
+.status-stack{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  font-size:12px;
+}
+.status-item{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+/* Lists */
+ul{
+  margin:3px 0 0;
+  padding-left:18px;
+  font-size:13px;
+}
+ul li{margin-bottom:1px;}
+
+/* Trend badge */
+.trend-badge{
+  width:30px;
+  height:30px;
+  border-radius:999px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  box-shadow:0 2px 6px rgba(15,23,42,.25);
+}
+
+/* Trend arrow 3D */
+.trend-card-main{
+  display:flex;
+  gap:6px;
   align-items:center;
 }
-.info-btn{
-  width:19px; height:19px;
-  border-radius:50%;
-  border:1px solid #cbd5e1;
-  background:#f8fafc;
-  color:var(--muted);
+.trend-arrow-3d{
+  width:46px;
+  height:26px;
+  border-radius:9px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:19px;
+  box-shadow:0 6px 12px rgba(0,0,0,.15);
+}
+.trend-arrow-dir-up::before{content:"⬆️";}
+.trend-arrow-dir-flat::before{content:"➡️";}
+.trend-arrow-dir-down::before{content:"⬇️";}
+.trend-arrow-col-green{background:#e6f6ec;}
+.trend-arrow-col-blue{background:#e6f0ff;}
+.trend-arrow-col-red{background:#fde7e7;}
+.trend-state{
+  font-weight:700;
+  font-size:13px;
+}
+.trend-detail{
   font-size:11px;
-  font-weight:900;
-  line-height:1;
-  cursor:pointer;
-  display:inline-flex; align-items:center; justify-content:center;
+  color:var(--muted);
+}
+
+/* Tendance générale : 3 colonnes */
+.tendance-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  align-items:stretch;
+  margin-top:6px;
+}
+.tendance-item{
+  border-radius:12px;
+  padding:8px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,1));
+  box-shadow:0 3px 8px rgba(15,23,42,.12);
+  border:1px solid rgba(255,255,255,.8);
+  text-align:center;
+}
+.tendance-item .trend-badge{width:44px;height:44px;font-size:22px;margin:0 auto;}
+
+.tendance-label{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--muted);
+  margin-bottom:6px;
+  font-weight:700;
+}
+.tendance-status{
+  list-style:none;
   padding:0;
-  transition:all .15s ease;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  align-items:flex-start;
+  justify-content:center;
 }
-.info-btn:hover, .info-wrap.open .info-btn{
-  background:#eff6ff;
-  color:#1d4ed8;
-  border-color:#93c5fd;
-}
-.info-pop{
-  display:none;
-  position:absolute;
-  top:calc(100% + 7px);
-  left:0;
-  width:295px;
-  max-width:78vw;
-  background:#0f172a;
-  color:#f8fafc;
-  font-size:11.5px;
-  font-weight:500;
-  line-height:1.45;
-  padding:9px 11px;
-  border-radius:10px;
-  box-shadow:0 12px 28px rgba(15,23,42,.28);
-  z-index:80;
-  pointer-events:auto;
-}
-.info-wrap.open .info-pop{display:block;}
-@media (hover: hover){
-  .info-wrap:hover .info-pop{display:block;}
+.tendance-status li{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:13px;
 }
 
-/* KPIs */
-.kpi-grid{
-  display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;
+/* État d’avancement */
+.progress-wrapper{
+  margin-top:4px;
 }
-@media (max-width: 680px){ .kpi-grid{grid-template-columns:repeat(2, 1fr);} }
-.kpi-card{
-  border:1px solid var(--border); border-radius:12px; padding:11px 12px; background:#fff;
-  box-shadow:0 2px 8px rgba(0,0,0,.02);
+.progress-row{
+  margin-bottom:6px;
 }
-.kpi-label{font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px;}
-.kpi-val{font-size:22px; font-weight:900; color:var(--text); margin-top:6px; line-height:1;}
-.kpi-sub{font-size:11px; color:var(--muted); margin-top:5px;}
-
-/* Jauges Programmes */
-.axe-row{margin-bottom:13px;}
-.axe-row:last-child{margin-bottom:0;}
-.axe-head{
-  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
-  font-size:13px; font-weight:800; margin-bottom:5px;
+.progress-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  color:var(--muted);
 }
-.axe-name{display:flex; align-items:center; gap:6px; min-width:0;}
-.axe-code{font-size:11px; color:var(--muted); font-weight:800;}
-.axe-val{font-weight:900; white-space:nowrap;}
-.axe-track{height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;}
-.axe-fill{height:100%; border-radius:999px; transition:width .3s ease;}
-
-/* Camembert Capacité */
-.cap-layout{
-  display:grid; grid-template-columns: 220px 1fr; gap:18px; align-items:center;
+.progress-meta strong{
+  color:var(--text);
 }
-@media (max-width: 600px){ .cap-layout{grid-template-columns: 1fr;} }
-.pie-container{
-  display:flex; align-items:center; justify-content:center;
-  background:#f8fafc; border-radius:50%; border:1px solid var(--border);
-  padding:8px; box-shadow:inset 0 4px 12px rgba(0,0,0,.04);
-  width:210px; height:210px; margin:0 auto;
+.progress-bar-bg{
+  width:100%;
+  height:8px;
+  border-radius:999px;
+  background:#e5e7eb;
+  overflow:hidden;
 }
-.cap-legend{display:flex; flex-direction:column; gap:10px;}
-.cap-item{
-  border:1px solid var(--border); border-radius:12px; padding:11px 13px;
-  display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff;
-}
-.hp-pct-pill{
-  font-size:11px; font-weight:800; color:#9a3412;
-  background:#fff7ed; border:1px solid #fed7aa;
-  padding:2px 7px; border-radius:999px; margin-left:4px;
+.progress-bar-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:var(--ok);
+  transition:width .25s ease-out;
 }
 
-/* Stratégie / Arbitrage */
-.strat-box{
-  border:1px solid var(--border); border-radius:14px; padding:14px 15px; margin-bottom:14px;
-  background:#f8fafc;
-}
-.strat-ok{background:#f0fdf4; border-color:#bbf7d0;}
-.strat-warn{background:#fffbeb; border-color:#fde68a;}
-.strat-bad{background:#fef2f2; border-color:#fecaca;}
-.strat-title{font-weight:900; font-size:15.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
-.whatif-pill{
-  display:inline-flex; align-items:center; gap:5px;
-  margin-top:8px; padding:4px 10px; border-radius:999px;
-  background:#eff6ff; border:1px solid #93c5fd; color:#1d4ed8;
-  font-size:11px; font-weight:800;
-}
-.strat-budget-row{
-  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
-  margin-top:10px; padding-top:9px; border-top:1px dashed rgba(15,23,42,.10);
-  font-size:12px; color:#334155;
+/* Grille des listes d’avancement */
+.lists-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:6px;
 }
 
-/* Table Projets Synthèse + Liens cliquables */
-table{width:100%; border-collapse:collapse; margin-top:8px;}
-th{
-  text-align:left; font-size:10.5px; color:var(--muted);
-  text-transform:uppercase; padding-bottom:8px; border-bottom:1px solid var(--border);
+/* Planning / Gantt wrapper */
+.timeline-card{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:5px;
+  background:#fff;
 }
-td{
-  padding:9px 4px; border-bottom:1px solid #f1f5f9;
-  font-size:12.5px; vertical-align:middle;
-}
-.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size:11.5px;}
-
-.proj-link-title{
-  background:none; border:none; padding:0;
-  font-family:inherit; font-size:12.5px; font-weight:800;
-  color:var(--text); cursor:pointer; text-align:left;
-}
-.proj-link-title:hover{color:var(--brand); text-decoration:underline; text-underline-offset:2px;}
-.proj-link-id{
-  background:rgba(193,15,26,.06);
-  border:1px solid rgba(193,15,26,.24);
-  color:var(--brand);
-  border-radius:6px;
-  padding:1px 6px;
-  font-size:10.5px;
-  font-weight:800;
-  cursor:pointer;
+.gantt-wrap{
+  overflow:auto;
+  border-radius:14px;
+  border:1px solid #dde2f1;
+  background:#f8f9fc;
+  padding:8px;
+  position:relative;
   margin-top:3px;
-  display:inline-flex; align-items:center; gap:3px;
 }
-.proj-link-id:hover{background:rgba(193,15,26,.14); border-color:var(--brand);}
+canvas#projectGantt{
+  display:block;
+  background:transparent;
+  max-width:100%;
+}
+.legend{
+  margin-top:6px;
+  font-size:10px;
+  color:#4b5563;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.legend-color{
+  width:13px;
+  height:7px;
+  border-radius:4px;
+  background:#9ca3af;
+}
+.legend-color.phase1{background:#FFCDD2;}
+.legend-color.phase2{background:#FFE0B2;}
+.legend-color.phase3{background:#FFF9C4;}
+.legend-color.phase4{background:#C8E6C9;}
+.legend-color.phase5{background:#BBDEFB;}
+.legend-color.phase6{background:#E1BEE7;}
 
-.badge{
-  display:inline-flex; align-items:center; gap:4px;
-  padding:3px 8px; border-radius:999px;
-  font-size:11px; font-weight:800;
-  border:1px solid var(--border); background:#fff;
+.empty-state{
+  font-size:12px;
+  color:#4b5563;
+  text-align:center;
+  padding:6px 4px;
 }
-.b-orphan{border-color:#fdba74; background:#fff7ed; color:#9a3412;}
-.b-prio1{border-color:#fca5a5; background:#fef2f2; color:#b91c1c;}
-.b-prio2{border-color:#fdba74; background:#fff7ed; color:#c2410c;}
-.b-prio3{border-color:#93c5fd; background:#eff6ff; color:#1d4ed8;}
-.b-prio4{border-color:#cbd5e1; background:#f8fafc; color:#475569;}
+.empty-state p{margin:2px 0;}
 
-.empty-note{
-  padding:16px; border-radius:12px; background:#f8fafc;
-  border:1px dashed #cbd5e1; color:var(--muted);
-  font-size:12.5px; text-align:center; line-height:1.45;
+/* Budget & charges projet */
+.bc-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:8px;
+  align-items:stretch;
+  margin-top:4px;
+}
+.bc-card{
+  border-radius:12px;
+  padding:8px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,1));
+  box-shadow:0 3px 8px rgba(15,23,42,.12);
+  border:1px solid rgba(255,255,255,.85);
+}
+.bc-title{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--muted);
+  font-weight:800;
+  margin-bottom:6px;
+}
+.bc-kpi{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+.bc-kpi .value{
+  font-weight:900;
+  font-size:22px;
+  line-height:1;
+}
+.bc-kpi .unit{
+  font-weight:800;
+  color:#374151;
+}
+.bc-note{
+  margin-top:6px;
+  font-size:11px;
+  color:var(--muted);
+}
+.bc-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:6px;
+}
+.bc-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 9px;
+  border-radius:999px;
+  background:#f3f4ff;
+  color:#111827;
+  font-size:12px;
+  box-shadow:0 1px 3px rgba(15,23,42,.12);
+}
+.bc-demandes-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:6px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  color:#1d4ed8;
+  font-size:11px;
+  font-weight:700;
 }
 
-.toast{
-  position:fixed; left:16px; bottom:16px;
-  background:#0f172a; color:#fff;
-  padding:10px 16px; border-radius:999px;
-  font-size:12.5px; font-weight:800;
-  z-index:99999; box-shadow:0 10px 24px rgba(0,0,0,.22);
+/* Éditeur Modal */
+.editor-backdrop{
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.35);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.editor-modal{
+  width:min(1100px, 92vw);
+  max-height:86vh;
+  overflow:auto;
+  background:#fff;
+  border-radius:18px;
+  border:1px solid #e5e7eb;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  padding:16px;
+}
+.editor-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+}
+.editor-sub{
+  color:#6b7280;
+  font-size:12px;
+  margin-top:4px;
+}
+.editor-foot{
+  position:sticky;
+  bottom:0;
+  background:linear-gradient(180deg, rgba(255,255,255,0), #fff 45%);
+  padding-top:12px;
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:10px;
+}
+.edit-card{
+  border:1px solid #e5e7eb;
+  border-radius:16px;
+  padding:12px 12px 10px;
+  margin-top:12px;
+  background:linear-gradient(180deg,#ffffff,#fafbff);
+}
+.edit-card-title{
+  font-weight:900;
+  letter-spacing:.4px;
+  text-transform:uppercase;
+  font-size:12px;
+  color:#111827;
+  padding-bottom:8px;
+  border-bottom:1px solid #eef2f7;
+  margin-bottom:10px;
+}
+.edit-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 12px;
+}
+.edit-row2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+@media (max-width: 980px){
+  .edit-row2{ grid-template-columns: 1fr; }
+  .edit-grid{ grid-template-columns: 1fr; }
+}
+.field label{
+  display:block;
+  font-weight:700;
+  font-size:12px;
+  margin-bottom:4px;
+}
+.field input, .field textarea{
+  width:100%;
+  border:1px solid #d1d5db;
+  border-radius:12px;
+  padding:8px 10px;
+  font-size:12px;
+  outline:none;
+  background:#f9fafb;
+}
+.field textarea{ min-height:70px; resize:vertical; }
+.edit-card-budget{ border-left:8px solid #c00000; }
+.edit-card-charges{ border-left:8px solid #1f5fbf; }
+
+
+/* =========================
+   CSS D'IMPRESSION STRICTEMENT LIMITÉ À 2 PAGES
+========================= */
+@page{ size: A4 landscape; margin: 10mm; }
+
+@media print {
+- {
+    -webkit-print-color-adjust: exact !important; 
+    print-color-adjust: exact !important;
+  }
+  
+  html, body { 
+    background: #fff !important; 
+    font-size: 11px !important; 
+  }
+
+  .sticky-header-group { 
+    position: static !important; 
+    background: transparent !important; 
+    padding: 0 !important; 
+    margin: 0 !important; 
+    box-shadow: none !important; 
+    border: none !important;
+  }
+  .toolbar, #editor, .help, .page-ver, .no-print, .support-section, .btn, button { 
+    display: none !important; 
+  }
+  .charges-block { display: none !important; }
+
+  .wrap { max-width: none !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+  
+  .bar { 
+    box-shadow: none !important; 
+    background: var(--brand) !important; 
+    color: #fff !important; 
+    border-radius: 10px !important; 
+    padding: 6px 12px !important; 
+    margin-bottom: 6px !important; 
+  }
+  .bar::before { display: none !important; }
+  .bar * { color: #fff !important; }
+  .title .name { font-size: 20px !important; margin-bottom: 2px !important; }
+  .title .date { font-size: 12px !important; }
+  .title .meta-line { font-size: 12px !important; }
+
+  .section { margin-top: 6px !important; break-inside: avoid; page-break-inside: avoid; }
+  .box { 
+    padding: 8px 12px !important; 
+    border: 1px solid var(--border) !important; 
+    border-radius: 10px !important; 
+    background: #fff !important; 
+  }
+  .sect { font-size: 12px !important; margin-bottom: 4px !important; color: #111 !important; }
+  .kv, ul { font-size: 12px !important; line-height: 1.3 !important; }
+  ul { margin-top: 2px !important; margin-bottom: 2px !important; padding-left: 16px !important; }
+  li { margin-bottom: 2px !important; }
+  
+  .tendance-grid { gap: 6px !important; margin-top: 4px !important; display: flex !important; }
+  .tendance-item { 
+    flex: 1; padding: 6px !important; border: 1px solid #e0e0e0 !important; 
+    border-radius: 8px !important; background: #fdfdfd !important; 
+  }
+  .tendance-label { font-size: 11px !important; margin-bottom: 4px !important; }
+  .tendance-item .trend-badge { 
+    width: 34px !important; height: 34px !important; font-size: 18px !important; 
+    margin: 0 auto 4px !important; border: 1px solid #eee !important; 
+  }
+  .trend-state { font-size: 13px !important; margin-bottom: 2px !important; }
+  .trend-detail { font-size: 11px !important; }
+  .tendance-status { gap: 2px !important; }
+  .tendance-status li { font-size: 12px !important; }
+  .dot { width: 8px !important; height: 8px !important; margin-right: 4px !important; }
+  
+  .progress-wrapper { margin-top: 4px !important; }
+  .progress-meta { font-size: 12px !important; margin-bottom: 4px !important; }
+  .progress-bar-bg { height: 8px !important; background: #eee !important; }
+  
+  .lists-grid { gap: 8px !important; display: flex !important; }
+  .lists-grid > div { flex: 1; }
+  .lists-grid strong { font-size: 12px !important; display: inline-block; margin-bottom: 2px !important; }
+
+  /* ================== PAGE 2 ================== */
+  .print-page-2 { page-break-before: always !important; break-before: page !important; margin-top: 0 !important; }
+
+  .bc-grid { gap: 8px !important; display: flex !important; }
+  .bc-card { flex: 1; padding: 8px 12px !important; border: 1px solid #e0e0e0 !important; background: #fdfdfd !important; }
+  .bc-title { font-size: 11px !important; margin-bottom: 4px !important; }
+  .bc-kpi .value { font-size: 18px !important; }
+  .bc-kpi .unit { font-size: 12px !important; }
+  .bc-note { font-size: 11px !important; margin-top: 4px !important; }
+  .bc-pill { font-size: 11px !important; padding: 2px 6px !important; border: 1px solid #e0e0e0 !important; background: #fff !important; }
+  
+  .planning-section { page-break-before: avoid !important; break-before: avoid !important; margin-top: 8px !important; }
+  .timeline-card { padding: 6px !important; border: 1px solid var(--border) !important; }
+  .gantt-wrap { padding: 0 !important; border: none !important; background: #fff !important; overflow: hidden !important; }
+  
+  canvas#projectGantt { width: 100% !important; max-height: 125mm !important; object-fit: contain !important; }
+
+  .legend { font-size: 11px !important; margin-top: 6px !important; gap: 8px !important; justify-content: center !important; }
+  .legend-color { width: 12px !important; height: 8px !important; border: 1px solid #ccc !important; }
+  
+  .info { display: none !important; }
 }
 
-.footer-ver{
-  text-align:center; color:var(--muted); font-size:11.5px; margin-top:16px;
+/* --- STYLE MODE SENTINELLE & ALARMES --- */
+.sentinelle-badge {
+  display: none;
+  background: #E67E22;
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+  animation: pulse 2s infinite;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  margin-left: 8px;
 }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(230, 126, 34, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(230, 126, 34, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(230, 126, 34, 0); }
+}
+.mode-corrompu {
+  background: #C0392B !important;
+  animation: blinker 0.6s linear infinite !important;
+}
+@keyframes blinker { 50% { opacity: 0.3; } }
+
+.switch { position: relative; display: inline-block; width: 36px; height: 18px; margin-right: 8px; margin-top: 2px;}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 20px; }
+.slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: #E67E22; }
+input:checked + .slider:before { transform: translateX(18px); }
+
 </style>
 </head>
-<body>
+
+<body class="trend-nuages">
 
 <div class="wrap" id="printRoot">
-  <!-- Bandeau Top -->
-  <header class="topbar">
-    <div class="topbar-row">
-      <div class="brand-ui">
-        <div class="badge">PMO</div>
-        <div>
-          <div class="h1">Cockpit CODIR — Synthèse Gouvernance (V2.8)</div>
-          <div class="sub" id="subDate">Gouvernance DNSI • Programmes ➔ Portefeuille ➔ Capacité ➔ Stratégie</div>
+  
+  <div class="sticky-header-group">
+    <div class="bar">
+      <div class="bar-inner">
+        <div class="title">
+          <div class="date">FICHE PROJET — <span data-text="Date_meteo"></span></div>
+          <div class="name">
+            <span data-text="Nom_du_projet"
+                  data-ph="&lt;Nom du projet&gt;"
+                  class="ghost"></span>
+          </div>
+          <div class="meta-line">
+            <span data-text="Direction_porteur" data-ph="&lt;Direction porteuse&gt;" class="ghost"></span>
+            ·
+            <span data-text="Acteur_CP" data-ph="&lt;Chef de projet&gt;" class="ghost"></span>
+            ·
+            <span data-text="Phase_projet" data-ph="&lt;Phase du projet&gt;" class="ghost"></span>
+          </div>
+        </div>
+        <div class="ver">V1.18 (SENTINELLE)</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" onclick="window.print()">🖨️ Exporter en PDF (2 pages)</button>
+      <button class="btn" onclick="openEditor()">✏️ Éditer la présentation</button>
+      <button class="btn secondary" onclick="saveJson()">💾 Sauvegarder (.json)</button>
+      <button class="btn secondary" onclick="triggerImport()">📥 Importer projet (.json)</button>
+      <input id="importInput" type="file" accept=".json,application/json" style="display:none" onchange="doImport(this)">
+      <button class="btn secondary" onclick="refreshFromStorage()">🔄 Réactualiser</button>
+
+      <div class="sentinelle-ctrl" style="display:flex; align-items:center; margin-left: auto; background: #fdfdfd; padding: 4px 12px; border-radius: 8px; border: 1px solid #ddd;">
+        <label class="switch" title="Activer la surveillance Sentinelle">
+          <input type="checkbox" id="checkSentinelle" onchange="toggleSentinelle()">
+          <span class="slider round"></span>
+        </label>
+        <span style="font-weight:bold; font-size:12px; color:#555;">MODE SENTINELLE</span>
+        <span id="badgeSentinelle" class="sentinelle-badge">🛡️ ACTIF</span>
+        </div>
+    </div>
+    
+    <div class="help">
+      Workflow recommandé : <b>1) Présentation du projet (ici)</b> → <b>2) Feuille de route</b> (chantiers) → <b>3) RACI</b> (qui fait quoi) → <b>4) Ressources DNSI</b> (sollicitations datées) → <b>5) Fiche météo</b> (tendance & actions).
+    </div>
+
+    <div class="section support-section">
+      <div class="box">
+        <div class="sect" style="margin-bottom:0;">SUPPORTS PROJET</div>
+        <div class="support-flow">
+          <button class="support-chip primary" onclick="openFeuilleDeRoute()">
+            📅 Feuille de route
+          </button>
+          <span class="support-arrow">➜</span>
+          <button class="support-chip" onclick="openRaci()">
+            🧩 RACI
+          </button>
+          <span class="support-arrow">➜</span>
+          <button class="support-chip" onclick="openRessources()">
+            👥 Ressources DNSI
+          </button>
+          <span class="support-arrow">➜</span>
+          <button class="support-chip" onclick="openPlanningDetaille()">
+            📋 Planning détaillé
+          </button>
+          <span class="support-arrow">➜</span>
+          <button class="support-chip" onclick="openConges()">
+            🏖️ Absences
+          </button>
+          <span style="margin-left:10px;"></span>
+          <button class="support-chip secondary" onclick="openMeteo()">
+            🌤️ Fiche météo (tendance finale)
+          </button>
         </div>
       </div>
-      <div class="toolbar no-print">
-        <button class="btn" id="btnRefresh">🔄 Réactualiser</button>
-        <button class="btn" id="btnImport">📥 Importer (.json)</button>
-        <button class="btn" id="btnSaveJson">💾 Sauvegarder (.json)</button>
-        <button class="btn action" id="btnPdf">🖨️ Exporter PDF (A3)</button>
-        <input type="file" id="fileInput" accept="application/json,.json" style="display:none"/>
-      </div>
     </div>
-  </header>
+  </div> 
 
-  <!-- Navigation 5 Piliers — Frise Workflow guidée (Option 1) + Aide + Zoom -->
-  <nav class="ppm-nav no-print" aria-label="Workflow de gouvernance en 5 supports">
-    <div class="ppm-nav-row">
-      <div class="ppm-links">
-        <a class="ppm-link active" href="Gouvernance - 0. Synthese.html" title="Cockpit de restitution CODIR (lecture seule) : consolidé automatiquement à partir des étapes 1 à 4.">
-          <span class="ppm-link-top">📊 0. Synthèse CODIR</span>
-          <span class="ppm-link-sub">Lire &amp; piloter (auto)</span>
-        </a>
+  <div class="page-ver">V1.18</div>
 
-        <span class="wf-sep" aria-hidden="true"></span>
+  <div class="section">
+    <div class="box">
+      <div class="sect">PRÉSENTATION DU PROJET</div>
+      <div data-text="Description"
+           data-ph="&lt;Contexte et objectifs (4–6 phrases)&gt;"
+           class="ghost"></div>
 
-        <a class="ppm-link" id="wfLink1" href="Gouvernance - 1. Programmes.html" title="Étape 1 (Le Cap) : définir les grands axes/programmes stratégiques, leurs sponsors et horizons.">
-          <span class="ppm-link-top">🎯 1. Programmes <span class="wf-dot wf-todo" id="wfDot1" aria-hidden="true"></span></span>
-          <span class="ppm-link-sub">Fixer les grands axes</span>
-        </a>
+      <div class="kv" style="margin-top:6px;">
+        <div class="k">Direction porteuse</div>
+        <div>: <span data-text="Direction_porteur" data-ph="&lt;Direction&gt;" class="ghost"></span></div>
 
-        <span class="wf-arrow" aria-hidden="true">➔</span>
+        <div class="k">Phase du projet</div>
+        <div>: <span data-text="Phase_projet" data-ph="&lt;Phase&gt;" class="ghost"></span></div>
 
-        <a class="ppm-link" id="wfLink2" href="Gouvernance - 2. Portefeuille.html" title="Étape 2 (La Demande) : déclarer les besoins métiers, qualifier les priorités et importer les JSON des chefs de projet.">
-          <span class="ppm-link-top">📚 2. Portefeuille <span class="wf-dot wf-todo" id="wfDot2" aria-hidden="true"></span></span>
-          <span class="ppm-link-sub">Recenser &amp; chiffrer</span>
-        </a>
+        <div class="k">Identifiant du marché</div>
+        <div>: <span data-text="Id_marche" data-ph="Non concerné" class="ghost"></span></div>
 
-        <span class="wf-arrow" aria-hidden="true">➔</span>
+        <div class="k">Directeur·rice de projet / CP</div>
+        <div>: <span data-text="Acteur_CP" data-ph="Nom Prénom" class="ghost"></span></div>
 
-        <a class="ppm-link" id="wfLink3" href="Gouvernance - 3. Capacite.html" title="Étape 3 (Les Moyens) : déclarer le potentiel humain DNSI et isoler la maintenance incompressible (MCO/RUN).">
-          <span class="ppm-link-top">⚙️ 3. Capacité <span class="wf-dot wf-todo" id="wfDot3" aria-hidden="true"></span></span>
-          <span class="ppm-link-sub">Déclarer les moyens</span>
-        </a>
+        <div class="k">Expert·e métier</div>
+        <div>: <span data-text="Acteur_Metier" data-ph="Nom Prénom" class="ghost"></span></div>
 
-        <span class="wf-arrow" aria-hidden="true">➔</span>
+        <div class="k">MOE</div>
+        <div>: <span data-text="Acteur_MOE" data-ph="Nom / Équipe" class="ghost"></span></div>
 
-        <a class="ppm-link" id="wfLink4" href="Gouvernance - 4. Strategie.html" title="Étape 4 (L'Arbitrage) : sélectionner les projets engagés, lisser T1–T4 et cocher les projets phares ⭐ pour ce cockpit.">
-          <span class="ppm-link-top">🧠 4. Stratégie <span class="wf-dot wf-todo" id="wfDot4" aria-hidden="true"></span></span>
-          <span class="ppm-link-sub">Arbitrer le scénario</span>
-        </a>
-      </div>
-
-      <div class="ppm-nav-right">
-        <button type="button" class="help-toggle-btn" id="btnToggleGuide" aria-expanded="false">❓ Comprendre cet écran</button>
-        <div class="zoom-controls" title="Zoom / Dézoom (ou pincement à 2 doigts sur écran tactile)">
-          <button type="button" class="zoom-btn" id="btnZoomOut" title="Dézoomer (−10 %)">−</button>
-          <button type="button" class="zoom-pct" id="btnZoomReset" title="Revenir à 100 %">100%</button>
-          <button type="button" class="zoom-btn" id="btnZoomIn" title="Zoomer (+10 %)">+</button>
-          <button type="button" class="zoom-fit-btn" id="btnZoomFit" title="Ajuster l'affichage à l'écran">⊡ Ajuster</button>
-        </div>
-        <span class="chip-sync" id="chipSync">Source : Gouvernance.json</span>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Tiroir Comprendre cet écran (replié par défaut) -->
-  <section class="guide-drawer no-print" id="guideDrawer">
-    <div class="guide-box">
-      <p class="guide-lead">
-        <b>📊 Cockpit en lecture seule :</b> cette vue consolide automatiquement les données saisies dans les 4 piliers ci-dessous. Une pastille <b>verte</b> indique un pilier renseigné, <b>ambre</b> un pilier encore vide.
-      </p>
-      <div class="guide-flow-pill">
-        <span>🎯 1. Programmes</span>
-        <span class="gf-sep">+</span>
-        <span>📚 2. Portefeuille</span>
-        <span class="gf-sep">+</span>
-        <span>⚙️ 3. Capacité</span>
-        <span class="gf-sep">➔</span>
-        <span>🧠 4. Stratégie (Arbitrage)</span>
-        <span class="gf-sep">➔</span>
-        <span style="color:var(--brand);">📊 0. Synthèse CODIR</span>
-      </div>
-      <div class="guide-steps">
-        <a class="guide-step" href="Gouvernance - 1. Programmes.html">
-          <strong>1. 🎯 Programmes (Le Cap)</strong>
-          Définir les grands axes stratégiques, leurs sponsors et leurs horizons pluri-annuels.
-        </a>
-        <a class="guide-step" href="Gouvernance - 2. Portefeuille.html">
-          <strong>2. 📚 Portefeuille (La Demande)</strong>
-          Déclarer les besoins métiers, qualifier les priorités et importer les fiches JSON des CDP.
-        </a>
-        <a class="guide-step" href="Gouvernance - 3. Capacite.html">
-          <strong>3. ⚙️ Capacité (Les Moyens)</strong>
-          Déclarer le potentiel humain DNSI et isoler la maintenance incompressible (RUN/MCO).
-        </a>
-        <a class="guide-step" href="Gouvernance - 4. Strategie.html">
-          <strong>4. 🧠 Stratégie (L'Arbitrage)</strong>
-          Construire le scénario, simuler un renfort, lisser T1–T4 et cocher les projets phares ⭐.
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Accueil guidé affiché UNIQUEMENT si aucune gouvernance n'est chargée -->
-  <section id="emptyOnboarding" class="no-print">
-    <div class="onboard-card">
-      <div class="onboard-icon">🧭</div>
-      <h2>Bienvenue dans le Cockpit de Gouvernance DNSI</h2>
-      <p>
-        Aucune donnée n'est encore chargée dans ce navigateur. Importez un fichier <b>Gouvernance.json</b> existant pour afficher immédiatement vos 4 cadrans CODIR, ou démarrez une nouvelle gouvernance par l'étape 1.
-      </p>
-      <div class="onboard-actions">
-        <button type="button" class="onboard-btn primary" id="btnOnboardImport">📥 Importer un fichier Gouvernance.json</button>
-        <a class="onboard-btn dark" href="Gouvernance - 1. Programmes.html?action=new">🎯 Démarrer de zéro (Étape 1 : créer un programme)</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ZONE PINCH-TO-ZOOM : GRILLE CODIR (4 Quadrants) -->
-  <div class="zoom-wrap" id="zoomZone">
-    <div id="zoomContent">
-      <div class="grid-2x2">
-
-        <!-- QUADRANT 1 : PROGRAMMES & ALIGNEMENT -->
-        <section class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="panel-title">
-                <span>🎯 1. Programmes & Alignement Stratégique</span>
-                <span class="info-wrap no-print">
-                  <button type="button" class="info-btn" aria-label="Explication quadrant Programmes" aria-expanded="false">i</button>
-                  <span class="info-pop" role="tooltip">Somme du Reste à Faire (en jours) des seuls projets engagés dans le scénario Stratégie, ventilée par programme.</span>
-                </span>
-              </div>
-              <div class="panel-sub" id="progSub">Répartition de la charge engagée (scénario actif) par Programme</div>
-            </div>
-            <a class="panel-link no-print" href="Gouvernance - 1. Programmes.html">Éditer les programmes ➔</a>
-          </div>
-          <div class="panel-body" id="dynamicProgrammesContainer">
-            <!-- Rempli dynamiquement -->
-          </div>
-        </section>
-
-        <!-- QUADRANT 2 : PORTEFEUILLE (LA DEMANDE) -->
-        <section class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="panel-title">
-                <span>📚 2. Portefeuille (La Demande)</span>
-                <span class="info-wrap no-print">
-                  <button type="button" class="info-btn" aria-label="Explication quadrant Portefeuille" aria-expanded="false">i</button>
-                  <span class="info-pop" role="tooltip">Photo de tout le portefeuille (idées + pré-cadrages + projets lancés), indépendamment du scénario arbitré.</span>
-                </span>
-              </div>
-              <div class="panel-sub">Entonnoir des demandes métiers, projets actifs et alignement Programme</div>
-            </div>
-            <a class="panel-link no-print" href="Gouvernance - 2. Portefeuille.html">Ouvrir le portefeuille ➔</a>
-          </div>
-          <div class="panel-body">
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <div class="kpi-label">Volume Total</div>
-                <div class="kpi-val" id="pfTotal">0</div>
-                <div class="kpi-sub">idées + projets</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Idées / Pré-cad.</div>
-                <div class="kpi-val" id="pfIdees" style="color:#f59e0b">0</div>
-                <div class="kpi-sub">en instruction</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Projets Lancés</div>
-                <div class="kpi-val" id="pfPivots" style="color:#16a34a">0</div>
-                <div class="kpi-sub" id="pfPivotsSub">avec JSON CP</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Projets rattachés</div>
-                <div class="kpi-val" id="pfCoverage">—</div>
-                <div class="kpi-sub" id="pfOrphansSub">0 hors programme</div>
-              </div>
-            </div>
-
-            <div style="margin-top:20px;">
-              <div class="kpi-label" style="margin-bottom:8px;">Répartition par priorité (portefeuille global)</div>
-              <div style="display:flex; height:12px; border-radius:999px; overflow:hidden; background:#e2e8f0;" id="prioBar"></div>
-              <div style="display:flex; justify-content:space-between; margin-top:7px; font-size:11.5px; font-weight:800;" id="prioLabels"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- QUADRANT 3 : CAPACITÉ DNSI (LES MOYENS) -->
-        <section class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="panel-title">
-                <span>⚙️ 3. Capacité DNSI (Les Moyens)</span>
-                <span class="info-wrap no-print">
-                  <button type="button" class="info-btn" aria-label="Explication quadrant Capacité" aria-expanded="false">i</button>
-                  <span class="info-pop" role="tooltip">Capacité déclarative DNSI : Potentiel brut − Maintenance incompressible (RUN/MCO) = Réserve mobilisable.</span>
-                </span>
-              </div>
-              <div class="panel-sub">Potentiel global, maintenance incompressible (MCO/RUN) et réserve projets</div>
-            </div>
-            <a class="panel-link no-print" href="Gouvernance - 3. Capacite.html">Ajuster la capacité ➔</a>
-          </div>
-          <div class="panel-body">
-            <div class="cap-layout">
-              <div class="pie-container">
-                <canvas id="pieCapacite" width="190" height="190"></canvas>
-              </div>
-              <div class="cap-legend">
-                <div class="cap-item" style="border-left:4px solid var(--potBlue);">
-                  <div>
-                    <div style="font-weight:900; font-size:13.5px;">Potentiel Total</div>
-                    <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Capacité humaine brute DNSI</div>
-                  </div>
-                  <div style="font-size:17px; font-weight:900;" class="mono" id="legPot">0 j</div>
-                </div>
-                <div class="cap-item" style="border-left:4px solid var(--hpOrange);">
-                  <div>
-                    <div style="font-weight:900; font-size:13.5px;">Hors-projet (MCO / RUN)</div>
-                    <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Maintenance & charges incompressibles</div>
-                  </div>
-                  <div style="display:flex; align-items:center; white-space:nowrap;">
-                    <span style="font-size:17px; font-weight:900;" class="mono" id="legHP">0 j</span>
-                    <span class="hp-pct-pill mono" id="legHPPct" style="display:none;">0%</span>
-                  </div>
-                </div>
-                <div class="cap-item" style="border-left:4px solid var(--remGreen);">
-                  <div>
-                    <div style="font-weight:900; font-size:13.5px;">Réserve Projets</div>
-                    <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Capacité mobilisable pour arbitrer</div>
-                  </div>
-                  <div style="font-size:17px; font-weight:900; color:var(--ok);" class="mono" id="legRem">0 j</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- QUADRANT 4 : STRATÉGIE & ARBITRAGE (L'ÉQUILIBRE) -->
-        <section class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="panel-title">
-                <span>🧠 4. Stratégie & Arbitrage (L'Équilibre)</span>
-                <span class="info-wrap no-print">
-                  <button type="button" class="info-btn" aria-label="Explication quadrant Stratégie" aria-expanded="false">i</button>
-                  <span class="info-pop" role="tooltip">Équilibre entre la réserve projets (incluant un éventuel Delta « Et si ? ») et la charge engagée du scénario actif. Les projets cochés ⭐ apparaissent ci-dessous.</span>
-                </span>
-              </div>
-              <div class="panel-sub">Scénario soumis au CODIR : <span id="stratName" style="font-weight:800; color:var(--text);">—</span></div>
-            </div>
-            <a class="panel-link no-print" href="Gouvernance - 4. Strategie.html">Arbitrer le scénario ➔</a>
-          </div>
-          <div class="panel-body">
-
-            <div class="strat-box" id="stratAlert">
-              <div class="strat-title" id="stratVerdictTitle">⚖️ Analyse en cours...</div>
-              <div style="font-size:12.5px; margin-top:5px; color:var(--muted);" id="stratVerdictSub">Vérification de la balance charge / capacité.</div>
-              <div id="whatIfRow" style="display:none;"></div>
-
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,0,0,.06); gap:8px; flex-wrap:wrap;">
-                <div>
-                  <div style="font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase;" id="stCapLbl">Réserve Projets</div>
-                  <div style="font-size:16px; font-weight:900;" class="mono" id="stCap">0 j</div>
-                </div>
-                <div style="font-size:18px; color:var(--muted);">−</div>
-                <div>
-                  <div style="font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase;">Charge Engagée</div>
-                  <div style="font-size:16px; font-weight:900;" class="mono" id="stLoad">0 j</div>
-                </div>
-                <div style="font-size:18px; color:var(--muted);">=</div>
-                <div style="text-align:right;">
-                  <div style="font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase;">Écart (Marge)</div>
-                  <div style="font-size:18px; font-weight:900;" class="mono" id="stRest">0 j</div>
-                </div>
-              </div>
-
-              <!-- Consolidation budgétaire du scénario engagé -->
-              <div class="strat-budget-row">
-                <span>💶 Budget engagé (Inv.) : <b class="mono" id="stBudInv">0 k€</b></span>
-                <span>🔄 Fonctionnement : <b class="mono" id="stBudFct">0 k€/an</b></span>
-              </div>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-              <div style="font-weight:900; font-size:13px;">Projets phares du scénario (⭐ Sélection PDF)</div>
-              <span class="no-print" style="font-size:11px; color:var(--muted);">Cliquez sur un projet lancé ↗ pour ouvrir sa fiche</span>
-            </div>
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:44%">Nom du Projet</th>
-                  <th style="width:26%">Programme</th>
-                  <th style="width:12%">Prio.</th>
-                  <th style="width:18%; text-align:right;">Reste à faire</th>
-                </tr>
-              </thead>
-              <tbody id="stratTableBody">
-                <tr><td colspan="4" style="text-align:center; color:var(--muted); padding:14px;">Aucun projet mis en avant.</td></tr>
-              </tbody>
-            </table>
-            <div style="font-size:11.5px; color:var(--muted); margin-top:10px; text-align:right;">
-              Total des projets engagés dans ce scénario : <b id="stratCount">0</b>
-            </div>
-          </div>
-        </section>
-
+        <div class="k">Prestataire</div>
+        <div>: <span data-text="Acteur_Presta" data-ph="Nom / Société" class="ghost"></span></div>
       </div>
     </div>
   </div>
 
-  <div class="footer-ver">Gouvernance DNSI — Support 0 : Synthèse CODIR (V2.8) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
+  <div class="section">
+    <div class="box">
+      <div class="sect">TENDANCE GÉNÉRALE</div>
+
+      <div class="tendance-grid">
+
+        <div class="tendance-item">
+          <div class="tendance-label">Situation</div>
+          <div class="trend-badge" id="trendBadge" aria-label="Situation">⛅</div>
+        </div>
+
+        <div class="tendance-item">
+          <div class="tendance-label">Tendance</div>
+          <div class="trend-card-main" style="justify-content:center;">
+            <div id="trendArrow" class="trend-arrow-3d trend-arrow-dir-flat trend-arrow-col-blue"></div>
+            <div style="text-align:left;">
+              <div id="trendState" class="trend-state">Stable</div>
+              <div id="trendDetail" class="trend-detail"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tendance-item">
+          <div class="tendance-label">Statut global</div>
+          <ul class="tendance-status">
+            <li><span class="dot ok" data-dot="Statut_planning"></span><span>Planning</span></li>
+            <li><span class="dot ok" data-dot="Statut_perimetre"></span><span>Périmètre</span></li>
+            <li><span class="dot ok" data-dot="Statut_ressources"></span><span>Ressources</span></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="info">
+        Vert : conforme · Orange : sous vigilance · Rouge : dégradé.  
+        <b>Non modifiable ici :</b> cette tendance est alimentée par la fiche météo.
+      </div>
+      <button class="btn link" onclick="openMeteo()">➡ <span class="no-print">Modifier la tendance dans la fiche météo</span></button>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="box">
+      <div class="sect">ÉTAT D’AVANCEMENT</div>
+      <div class="progress-wrapper">
+        <div class="progress-row">
+          <div class="progress-meta">
+            <strong>État d’avancement du projet</strong>
+            <span id="progressPercentLabel">0 %</span>
+            <span class="ghost" data-text="progress.label" data-ph="Ex. En cadrage, En réalisation…"></span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="charges-block">
+        <div class="charges-header-row">
+          <div>Budget BP <span id="chargesYear">2026</span></div>
+          <div class="charges-total">
+            ETP TOTAL :
+            <span id="chargesEtpActual">0</span>
+            /
+            <span id="chargesEtpBudget">105</span>
+          </div>
+        </div>
+        <div id="chargesDomains" class="charges-domains"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="box">
+      <div class="sect">POINT D’AVANCEMENT DU PROJET</div>
+      <div class="lists-grid">
+        <div>
+          <strong>Actions réalisées</strong>
+          <ul data-list="Actions_realisees"
+              data-ph-list="Ex. Atelier de cadrage tenu|Ex. Maquettes V1 présentées"></ul>
+        </div>
+        <div>
+          <strong>Actions en cours</strong>
+          <ul data-list="Actions_en_cours"
+              data-ph-list="Ex. Rédaction CCTP|Ex. Préparation démonstration"></ul>
+        </div>
+        <div>
+          <strong>Points d’attention</strong>
+          <ul data-list="Points_attention"></ul>
+          <div id="noAttention" class="info">
+            S’il n’y a aucun élément listé, c’est que rien n’est jugé bloquant ou en vigilance haute.
+          </div>
+        </div>
+      </div>
+      <div class="info">
+        <b>Non modifiable ici :</b> ces listes sont les mêmes que dans la fiche météo.
+      </div>
+    </div>
+  </div>
+
+  <div class="section print-page-2">
+    <div class="box">
+      <div class="sect">BUDGET &amp; CHARGES PROJET</div>
+      <div class="bc-grid">
+        <div class="bc-card">
+          <div class="bc-title">Budget projet</div>
+          <div class="bc-kpi">
+            <div class="value" id="budgetAmountK">—</div>
+            <div class="unit">k€</div>
+            <div class="ghost" style="margin-left:auto" id="budgetYear"></div>
+          </div>
+          <div class="bc-note" id="budgetComment"></div>
+        </div>
+
+        <div class="bc-card">
+          <div class="bc-title">Charges projet DNSI</div>
+          <div class="bc-kpi">
+            <div class="value" id="chargesProjetTotal">—</div>
+            <div class="unit">jours</div>
+          </div>
+          <div class="bc-pills" id="chargesProjetTeams"></div>
+          <div id="chargesProjetDemandesMeta" class="no-print"></div>
+          <div class="bc-note" id="chargesProjetAssumption"></div>
+          <div class="no-print" style="margin-top:6px;">
+            <button class="btn link" onclick="openRessources()">➡ Détailler les sollicitations par chantier dans Ressources DNSI</button>
+          </div>
+        </div>
+      </div>
+      <div class="info" style="margin-top:6px;">
+        Ces champs proviennent du <b>pivot JSON</b> (budget marché + estimation charges DNSI en jours).
+      </div>
+    </div>
+  </div>
+
+  <div class="section planning-section">
+    <div class="box">
+      <div class="sect">PLANNING</div>
+      <div class="timeline-card">
+        <div id="ganttContainer"></div>
+      </div>
+      <div class="info">
+        <b>Non modifiable ici :</b> ce planning vient de la feuille de route cible.  
+      </div>
+      <button class="btn link" onclick="openFeuilleDeRoute()">➡ <span class="no-print">Modifier le planning dans la feuille de route</span></button>
+    </div>
+  </div>
+  
+</div>
+
+<div class="editor-backdrop" id="editor" role="dialog" aria-modal="true" style="display:none">
+  <div class="editor-modal">
+    <div class="editor-head">
+      <div>
+        <h3 style="margin:0">Éditer la fiche projet</h3>
+        <div class="editor-sub">Modifie uniquement les champs de la fiche projet. La tendance et le planning restent alimentés par les autres supports.</div>
+      </div>
+      <button class="btn small secondary" onclick="closeEditor(false)" title="Fermer">✕</button>
+    </div>
+
+    <div class="edit-card">
+      <div class="edit-card-title">Présentation du projet</div>
+      <div class="edit-grid">
+        <div class="field">
+          <label>Nom du projet *</label>
+          <input id="e_Nom_du_projet" placeholder="Nom officiel du projet" oninput="live('Nom_du_projet', this.value)">
+          <div class="hint">Nom officiel du projet tel qu’il figure dans vos documents.</div>
+        </div>
+
+        <div class="field">
+          <label>Date de mise à jour (JJ/MM/AAAA)</label>
+          <input id="e_Date_meteo" placeholder="JJ/MM/AAAA" oninput="liveDate(this.value)">
+          <div class="hint">Date de mise à jour de la fiche projet.</div>
+        </div>
+
+        <div class="field">
+          <label>Identifiant du marché</label>
+          <input id="e_Id_marche" placeholder="acquisition-nouvel-sigf-..." oninput="live('Id_marche', this.value)">
+          <div class="hint">Numéro ou nom du marché, si applicable.</div>
+        </div>
+
+        <div class="field">
+          <label>Phase du projet</label>
+          <input id="e_Phase_projet" placeholder="Ex. Cadrage" oninput="live('Phase_projet', this.value)">
+        </div>
+
+        <div class="field" style="grid-column:1/-1;">
+          <label>Description du projet *</label>
+          <textarea id="e_Description" placeholder="Contexte, enjeux, objectifs principaux (4–6 phrases)."
+                    oninput="live('Description', this.value)"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Direction porteuse</label>
+          <input id="e_Direction_porteur" placeholder="Ex. DAF / DNSI" oninput="live('Direction_porteur', this.value)">
+        </div>
+
+        <div class="field">
+          <label>Directeur·rice du projet / CP</label>
+          <input id="e_Acteur_CP" placeholder="Nom Prénom" oninput="live('Acteur_CP', this.value)">
+        </div>
+
+        <div class="field">
+          <label>Expert·e métier</label>
+          <input id="e_Acteur_Metier" placeholder="Nom Prénom" oninput="live('Acteur_Metier', this.value)">
+        </div>
+
+        <div class="field">
+          <label>MOE</label>
+          <input id="e_Acteur_MOE" placeholder="Nom / Équipe" oninput="live('Acteur_MOE', this.value)">
+        </div>
+
+        <div class="field">
+          <label>Prestataire</label>
+          <input id="e_Acteur_Presta" placeholder="Société" oninput="live('Acteur_Presta', this.value)">
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-row2">
+      <div class="edit-card">
+        <div class="edit-card-title">État d’avancement</div>
+        <div class="edit-grid">
+          <div class="field">
+            <label>État d’avancement (%)</label>
+            <input id="e_progress_percent" type="number" min="0" max="100" step="1" oninput="updateProgressPercent(this.value)">
+            <div class="hint">0 à 100. Exemple : 40 pour 40%.</div>
+          </div>
+          <div class="field">
+            <label>Libellé d’avancement</label>
+            <input id="e_progress_label" placeholder="Ex. Cadré" oninput="updateProgressLabel(this.value)">
+            <div class="hint">Texte court : « En cadrage », « En réalisation »…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="edit-card">
+        <div class="edit-card-title">Conso ETP (DNSI)</div>
+        <div class="edit-grid">
+          <div class="field">
+            <label>ETP total consommé (tous pôles)</label>
+            <input id="e_charges_etp_actual" type="number" step="0.1" min="0" oninput="updateChargesEtpTotalActual(this.value)">
+          </div>
+          <div class="field">
+            <label>Conso ETP Études</label>
+            <input id="e_charges_etudes_actual" type="number" step="0.1" min="0" oninput="updateChargesDomainActual('ETUDES', this.value)">
+          </div>
+          <div class="field">
+            <label>Conso ETP PIIA</label>
+            <input id="e_charges_piia_actual" type="number" step="0.1" min="0" oninput="updateChargesDomainActual('PIIA', this.value)">
+          </div>
+          <div class="field">
+            <label>Conso ETP TIRS</label>
+            <input id="e_charges_tirs_actual" type="number" step="0.1" min="0" oninput="updateChargesDomainActual('TIRS', this.value)">
+          </div>
+          <div class="field">
+            <label>Conso ETP SSI</label>
+            <input id="e_charges_ssi_actual" type="number" step="0.1" min="0" oninput="updateChargesDomainActual('SSI', this.value)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-row2">
+      <div class="edit-card edit-card-budget">
+        <div class="edit-card-title">Budget projet (marché)</div>
+        <div class="edit-grid">
+          <div class="field">
+            <label>Budget (k€)</label>
+            <input id="e_budget_amountK" type="number" step="1" min="0" oninput="updateBudgetAmountK(this.value)">
+            <div class="hint">Saisir en k€ (ex. 600).</div>
+          </div>
+          <div class="field">
+            <label>Année BP</label>
+            <input id="e_budget_year" type="number" step="1" oninput="updateBudgetYear(this.value)">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Commentaire budget</label>
+            <textarea id="e_budget_comment" placeholder="Licences + intégration + maintenance + AMO…"
+                      oninput="updateBudgetComment(this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="edit-card edit-card-charges">
+        <div class="edit-card-title">Charges projet DNSI (jours)</div>
+        <div class="edit-grid">
+          <div class="field">
+            <label>Études / Pilotage (jours)</label>
+            <input id="e_cp_etudes" type="number" step="1" min="0" oninput="updateChargesProjetTeam('ETUDES', this.value)">
+          </div>
+          <div class="field">
+            <label>PIIA / Données / Interfaces (jours)</label>
+            <input id="e_cp_piia" type="number" step="1" min="0" oninput="updateChargesProjetTeam('PIIA', this.value)">
+          </div>
+          <div class="field">
+            <label>TIRS / Infra / Réseau (jours)</label>
+            <input id="e_cp_tirs" type="number" step="1" min="0" oninput="updateChargesProjetTeam('TIRS', this.value)">
+          </div>
+          <div class="field">
+            <label>SSI (jours)</label>
+            <input id="e_cp_ssi" type="number" step="1" min="0" oninput="updateChargesProjetTeam('SSI', this.value)">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Hypothèses / commentaire</label>
+            <textarea id="e_cp_assumption" placeholder="Hypothèses : éditeur fait l’intégration…"
+                      oninput="updateChargesProjetAssumption(this.value)"></textarea>
+            <div class="hint">Le total (jours) est recalculé automatiquement. Pour la répartition datée par chantier, utilise <b>👥 Ressources DNSI</b>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-foot">
+      <button class="btn secondary" onclick="closeEditor(false)">Annuler</button>
+      <button class="btn" onclick="closeEditor(true)">Appliquer</button>
+    </div>
+  </div>
 </div>
 
 <script>
-const APP_VERSION = "V2.8";
-const STORAGE_KEY = "GOUVERNANCE_JSON";
-const SUPPORT_PROJECT_URL = "https://sryzek.github.io/Gestion-supports-projet-/";
-const FALLBACK_COLORS = ["#8b5cf6", "#f59e0b", "#2563eb", "#10b981", "#ef4444", "#0891b2", "#475569"];
-const ZOOM_MIN = 0.35;
-const ZOOM_MAX = 2.0;
+const APP_VERSION = "V1.18";
 
-let currentZoom = 1;
+/* Modèle interne */
+let data = {
+  Date_meteo: new Date().toISOString().slice(0,10),
+  Nom_du_projet: "Système d’Information de Gestion Financière — Ville de Lille",
+  Description: "",
+  Id_marche: "",
+  Direction_porteur: "",
+  Phase_projet: "",
+  Acteur_CP: "",
+  Acteur_Metier: "",
+  Acteur_MOE: "",
+  Acteur_Presta: "",
+  Statut_planning: "Vert",
+  Statut_perimetre: "Vert",
+  Statut_ressources: "Vert",
+  Tendance: "soleil_nuages",
+  Tendance_code: "stable",
+  Tendance_detail: "",
+  Actions_realisees: [],
+  Actions_en_cours: [],
+  Points_attention: [],
+  Planning: [],
+  charges: {
+    referenceYear: 2026,
+    etpTotal: { budget: 105, actual: 0 },
+    domains: [
+      { code: "ETUDES", label: "CONSO ETP ETUDES", budgetEtp: 50, actualEtp: 0 },
+      { code: "PIIA",   label: "CONSO ETP PIIA",   budgetEtp: 25, actualEtp: 0 },
+      { code: "TIRS",   label: "CONSO ETP TIRS",   budgetEtp: 15, actualEtp: 0 },
+      { code: "SSI",    label: "CONSO ETP SSI",    budgetEtp: 15, actualEtp: 0 }
+    ]
+  },
+  progress: {
+    percent: 0,
+    label: ""
+  },
+  budget: {
+    year: 2026,
+    currency: "EUR",
+    amount: 0,
+    amountK: 0,
+    comment: ""
+  },
+  chargesProjet: {
+    unit: "jours",
+    assumption: "",
+    teams: [
+      { code: "ETUDES", label: "Études / Pilotage", estimated: 0 },
+      { code: "PIIA",   label: "PIIA / Données / Interfaces", estimated: 0 },
+      { code: "TIRS",   label: "TIRS / Infra / Réseau", estimated: 0 },
+      { code: "SSI",    label: "SSI", estimated: 0 }
+    ],
+    totalEstimated: 0,
+    demandes: []
+  }
+};
 
-const $ = id => document.getElementById(id);
-const safeNum = n => (Number.isFinite(Number(n)) ? Number(n) : 0);
+// --- LOGIQUE SENTINELLE ---
+function toggleSentinelle() {
+  const isActive = document.getElementById('checkSentinelle').checked;
+  if(!pivotModel) pivotModel = { project: {} };
+  if(!pivotModel.config) pivotModel.config = {};
+  pivotModel.config.sentinelleActive = isActive;
 
-function escapeHtml(s){
-  return String(s ?? "").replace(/[&<>"']/g, m => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  }[m]));
+  if(isActive) {
+      localStorage.setItem('sentinelle_baseline', JSON.stringify(pivotModel));
+      
+      // OUVERTURE AUTOMATIQUE DE LA VIGIE DANS UN ONGLET UNIQUE
+      window.open('GOLD_Vigie.html', 'VigieWindow');
+  }
+  
+  if (typeof autoSaveToLocalStorage === "function") autoSaveToLocalStorage();
+  if (typeof broadcastProjectUpdate === "function") broadcastProjectUpdate();
+  updateSentinelleUI();
 }
 
-function toast(msg){
-  const d = document.createElement("div");
-  d.className = "toast";
-  d.textContent = msg;
-  document.body.appendChild(d);
-  setTimeout(() => d.remove(), 2500);
+function updateSentinelleUI() {
+    const isActive = pivotModel && pivotModel.config && pivotModel.config.sentinelleActive;
+    const check = document.getElementById('checkSentinelle');
+    const badge = document.getElementById('badgeSentinelle');
+    
+    if(check) check.checked = isActive;
+    if(badge) {
+        badge.style.display = isActive ? 'flex' : 'none';
+        if(!isActive) {
+            badge.innerHTML = "🛡️ ACTIF";
+            badge.classList.remove("mode-corrompu");
+        }
+    }
 }
 
-/* =============================
-   Gestion du Zoom (Tactile & Boutons)
-============================= */
-function clampZoom(val){
-  return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(val * 100) / 100));
+/* ==========================================
+   Moteur de Synchronisation Temps Réel
+   ========================================== */
+window.isReceivingSync = false;
+
+function handleIncomingUpdate(parsedData, source) {
+  if(source === "portal" || source === "fiche-projet") return;
+  
+  if(parsedData && parsedData.project) {
+    console.log("📥 [GOLD SYNC] Mise à jour reçue de : " + source);
+    
+    if (pivotModel && pivotModel.config && pivotModel.config.sentinelleActive) {
+        if (!parsedData.config) parsedData.config = {};
+        parsedData.config.sentinelleActive = true;
+    }
+    
+    pivotModel = parsedData; 
+    updateSentinelleUI();
+    applyPivotToMeteo(parsedData); 
+    renderAll(); 
+    
+    const toast = document.createElement("div");
+    toast.style = "position:fixed; bottom:20px; right:20px; background:#1BAE70; color:#fff; padding:8px 16px; border-radius:20px; z-index:9999; font-size:12px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.15);";
+    toast.textContent = "Données synchronisées (" + source + ")";
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  }
+}
+try {
+  new BroadcastChannel('gold-project-sync').onmessage = (ev) => {
+    if (ev?.data?.type === "PROJECT_UPDATED") {
+      handleIncomingUpdate(ev.data.payload, ev.data.source);
+    }
+    if (ev?.data?.type === "SYNC_LEAVES") {
+       try {
+           const raw = localStorage.getItem("currentProjectJson");
+           if(raw) handleIncomingUpdate(JSON.parse(raw), "conges");
+       } catch(e){}
+    }
+    if (ev?.data?.type === "INTEGRITY_ALARM") {
+        const badge = document.getElementById('badgeSentinelle');
+        if (badge) {
+            badge.innerHTML = "⚠️ CORRUPTION DÉTECTÉE (" + ev.data.source + ")";
+            badge.classList.add("mode-corrompu");
+        }
+    }
+  };
+} catch(e){ console.warn("BroadcastChannel non supporté"); }
+
+window.addEventListener("storage", (ev) => {
+  if (ev.key === "currentProjectJson") {
+    try { handleIncomingUpdate(JSON.parse(ev.newValue), "storage"); } catch(e){}
+  }
+});
+
+
+/* Autosave brouillon (localStorage) */
+const AUTOSAVE_KEY = "SIGF_FICHE_PROJET_AUTOSAVE";
+
+let __autosaveTimer = null;
+function scheduleAutoSave(){
+  try{
+    if(__autosaveTimer) clearTimeout(__autosaveTimer);
+    __autosaveTimer = setTimeout(autoSaveToLocalStorage, 800);
+  }catch(e){ /* noop */ }
 }
 
-function applyZoomToDom(){
-  const pctBtn = $("btnZoomReset");
-  if(pctBtn) pctBtn.textContent = `${Math.round(currentZoom * 100)}%`;
-  const content = $("zoomContent");
-  if(content) content.style.zoom = currentZoom;
+function autoSaveToLocalStorage(){
+  if(window.isReceivingSync) return; 
+  try{
+    if(pivotModel){
+      syncDataIntoPivot(pivotModel); 
+    }
+    const payload = pivotModel ? pivotModel : data;
+
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      payload
+    }));
+    localStorage.setItem("currentProjectJson", JSON.stringify(payload));
+  }catch(e){
+    console.warn("Autosave localStorage impossible", e);
+  }
+}
+window.addEventListener("beforeunload", () => {
+  autoSaveToLocalStorage();
+});
+
+function restoreAutoSaveIfAny(){
+  try{
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if(!raw) return false;
+    const saved = JSON.parse(raw);
+    if(!saved || !saved.payload) return false;
+
+    const payload = saved.payload;
+
+    if(payload && payload.project && (payload.phases || payload.feuilleDeRoute)){
+      applyPivotToMeteo(payload);
+    }else{
+      pivotModel = null;
+      data = payload;
+      renderAll();
+    }
+    showToast("📝 Brouillon restauré automatiquement");
+    return true;
+  }catch(e){
+    return false;
+  }
 }
 
-function setZoom(val){
-  currentZoom = clampZoom(val);
-  applyZoomToDom();
+function clearAutoSave(){
+  try{ localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
+}
+function forceAutoSaveNow(){
+  autoSaveToLocalStorage();
+}
+function showToast(msg){
+  try{
+    const div = document.createElement("div");
+    div.textContent = msg;
+    div.style.position = "fixed";
+    div.style.bottom = "10px";
+    div.style.left = "10px";
+    div.style.background = "#111827";
+    div.style.color = "white";
+    div.style.padding = "6px 10px";
+    div.style.borderRadius = "999px";
+    div.style.fontSize = "12px";
+    div.style.zIndex = "99999";
+    div.style.opacity = "0.98";
+    document.body.appendChild(div);
+    setTimeout(()=>{ div.remove(); }, 2800);
+  }catch(e){}
 }
 
-function fitZoomToScreen(){
-  const zone = $("zoomZone");
-  const availW = zone ? zone.clientWidth : window.innerWidth;
-  if(currentZoom < 0.98){
-    setZoom(1);
-    toast("Zoom réinitialisé à 100 %");
+let pivotModel = null;
+function syncDataIntoPivot(p){
+  if(!p || !p.project) return;
+  p.project = p.project || {};
+  p.project.actors = p.project.actors || {};
+
+  p.project.title = data.Nom_du_projet || p.project.title || "";
+  p.project.description = data.Description || p.project.description || "";
+  p.project.domain = data.Direction_porteur || p.project.domain || "";
+  p.project.phaseCourante = data.Phase_projet || p.project.phaseCourante || "";
+  p.project.id = data.Id_marche || p.project.id || "";
+
+  p.project.actors.directeurProjet = data.Acteur_CP || p.project.actors.directeurProjet || "";
+  p.project.actors.expertMetier = data.Acteur_Metier || p.project.actors.expertMetier || "";
+  p.project.actors.moe = data.Acteur_MOE || p.project.actors.moe || "";
+  p.project.actors.prestataire = data.Acteur_Presta || p.project.actors.prestataire || "";
+
+  if (!p.project.progress) p.project.progress = {};
+  if (data.progress) {
+    p.project.progress.percent = data.progress.percent || 0;
+    p.project.progress.label = data.progress.label || "";
+  }
+
+  // Préservation stricte de chargesProjet.demandes[], initialEnvelope et byYear (V1.18)
+  ensureBudgetChargesProjet();
+  const prevDemandes = Array.isArray(p.chargesProjet?.demandes) ? p.chargesProjet.demandes : [];
+  const prevEnvelope = p.chargesProjet?.initialEnvelope || null;
+  const prevByYear   = (p.chargesProjet?.byYear && typeof p.chargesProjet.byYear === "object") ? p.chargesProjet.byYear : null;
+  p.chargesProjet = JSON.parse(JSON.stringify(data.chargesProjet || {}));
+  if((!Array.isArray(p.chargesProjet.demandes) || p.chargesProjet.demandes.length === 0) && prevDemandes.length > 0){
+    p.chargesProjet.demandes = prevDemandes;
+  }
+  if(!p.chargesProjet.initialEnvelope && prevEnvelope){
+    p.chargesProjet.initialEnvelope = prevEnvelope;
+  }
+  if((!p.chargesProjet.byYear || Object.keys(p.chargesProjet.byYear).length === 0) && prevByYear && Object.keys(prevByYear).length > 0){
+    p.chargesProjet.byYear = prevByYear;
+  }
+  p.budget = JSON.parse(JSON.stringify(data.budget || {}));
+
+  p.project.updatedAt = new Date().toISOString();
+}
+
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.from((c||document).querySelectorAll(s));}
+
+function toFR(iso){
+  const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "");
+}
+function toISO(fr){
+  const m = String(fr||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : (fr || "");
+}
+function dotClass(v){
+  v = (v||"").toLowerCase();
+  if(v.includes("vert"))   return "ok";
+  if(v.includes("orange")) return "warn";
+  if(v.includes("rouge"))  return "bad";
+  return "ok";
+}
+
+/* Rendu textes */
+function renderTextOrGhost(node,key){
+  let v = data[key], ph = node.getAttribute("data-ph") || "";
+  if(key === "Date_meteo") v = toFR(v);
+  if(key === "Id_marche" && (!v || !String(v).trim())){
+    node.textContent = "Non concerné";
+    node.classList.add("ghost");
     return;
   }
-  const target = availW < 520 ? 0.65 : availW < 960 ? 0.80 : 0.85;
-  setZoom(target);
-  toast(`Affichage ajusté (${Math.round(currentZoom * 100)}%)`);
-}
-
-function setupPinchToZoom(){
-  const zone = $("zoomZone");
-  if(!zone) return;
-  let startDist = 0;
-  let startZoom = 1;
-
-  zone.addEventListener("touchstart", e => {
-    if(e.touches.length === 2){
-      startDist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      startZoom = currentZoom;
-    }
-  }, { passive: true });
-
-  zone.addEventListener("touchmove", e => {
-    if(e.touches.length === 2 && startDist > 0){
-      e.preventDefault();
-      const currDist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      currentZoom = clampZoom(startZoom * (currDist / startDist));
-      applyZoomToDom();
-    }
-  }, { passive: false });
-
-  const endPinch = e => { if(e.touches.length < 2) startDist = 0; };
-  zone.addEventListener("touchend", endPinch, { passive: true });
-  zone.addEventListener("touchcancel", endPinch, { passive: true });
-}
-
-window.addEventListener("beforeprint", () => {
-  const content = $("zoomContent");
-  if(content) content.style.zoom = 1;
-});
-window.addEventListener("afterprint", () => {
-  applyZoomToDom();
-});
-
-/* =============================
-   Helpers Données & Calculs (alignés Stratégie V3.0)
-============================= */
-function normalizePriority(v){
-  let s = String(v||"").toUpperCase().replace(/\s+/g,"");
-  let m = s.match(/P0*([1-4])/);
-  if(m) return "P"+m[1];
-  m = s.match(/^[1-4]$/);
-  return m ? "P"+m[1] : "P2";
-}
-
-function loadGov(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){
-      const parsed = JSON.parse(raw);
-      if(parsed && typeof parsed === "object") return parsed;
-    }
-  }catch(e){}
-  return null;
-}
-
-function getProgrammesList(gov){
-  if(Array.isArray(gov?.programmes) && gov.programmes.length > 0) return gov.programmes;
-  if(Array.isArray(gov?.politiques) && gov.politiques.length > 0) return gov.politiques;
-  return [];
-}
-
-function getProjectProgId(proj, validIds){
-  const direct = String(proj.programme_id || proj.axe_strategique || "").trim();
-  return (direct && validIds.has(direct)) ? direct : "";
-}
-
-function getPivot(gov, pid){
-  return gov?.portefeuille?.pivotsById?.[String(pid)] || null;
-}
-
-function getProjectRAF(gov, p){
-  const pivot = getPivot(gov, p.id);
-  const rawAv = pivot?.project?.progress?.percent ?? pivot?.progress?.percent ?? p.avancement ?? p.avancement_pct ?? p.progress?.percent ?? 0;
-  const av = Math.max(0, Math.min(100, safeNum(rawAv)));
-
-  const declTot = safeNum(p.charges?.total ?? p.charge_estimee_jours ?? p.charge ?? 0);
-  if(declTot > 0){
-    return Math.max(0, Math.round(declTot * (1 - av / 100)));
+  if(v && String(v).trim() !== ""){
+    node.textContent = v;
+    node.classList.remove("ghost");
+  }else{
+    node.textContent = ph;
+    node.classList.add("ghost");
   }
-
-  const teams = pivot?.chargesProjet?.teams;
-  if(Array.isArray(teams) && teams.length){
-    const sum = teams.reduce((acc, t) => acc + Math.max(0, Math.round(safeNum(t.estimated ?? t.estimation ?? t.jours ?? 0) * (1 - av / 100))), 0);
-    return sum;
-  }
-  return 0;
+}
+function renderTexts(){
+  $$("[data-text]").forEach(n => renderTextOrGhost(n, n.getAttribute("data-text")));
 }
 
-function getProjectBudgetNumbers(gov, p){
-  const pivot = getPivot(gov, p.id);
-  const bObj = (p?.budget && typeof p.budget === "object")
-    ? p.budget
-    : ((pivot?.budget && typeof pivot.budget === "object") ? pivot.budget : null);
-
-  if(bObj){
-    const inv = safeNum(bObj.investK ?? bObj.amountK ?? (bObj.amount != null ? Math.round(safeNum(bObj.amount) / 1000) : 0));
-    const fct = safeNum(bObj.fonctK ?? 0);
-    return { inv: Math.max(0, inv), fct: Math.max(0, fct) };
-  }
-  const raw = p?.budget ?? p?.budget_k ?? p?.budgetK ?? 0;
-  return { inv: Math.max(0, safeNum(raw)), fct: 0 };
-}
-
-function openProjectSupport(projectId){
-  const id = String(projectId || "").trim();
-  if(!id) return;
-  window.open(`${SUPPORT_PROJECT_URL}?id=${encodeURIComponent(id)}&from=ppm`, "_blank");
-}
-
-/* =============================
-   Rendu Principal
-============================= */
-function updateWorkflowIndicators(state){
-  const steps = [
-    {
-      dot: "wfDot1", link: "wfLink1", ok: !!state.hasProgs,
-      baseTitle: "Étape 1 (Le Cap) : définir les grands axes/programmes stratégiques, leurs sponsors et horizons.",
-      okMsg: `${state.nbProgs || 0} programme(s) actif(s)`,
-      todoMsg: "Aucun programme actif — commencez ici"
-    },
-    {
-      dot: "wfDot2", link: "wfLink2", ok: !!state.hasProjects,
-      baseTitle: "Étape 2 (La Demande) : déclarer les besoins métiers, qualifier les priorités et importer les JSON des chefs de projet.",
-      okMsg: `${state.nbProjects || 0} demande(s) / projet(s)`,
-      todoMsg: "Portefeuille vide — ajoutez vos demandes ou importez des JSON CDP"
-    },
-    {
-      dot: "wfDot3", link: "wfLink3", ok: !!state.hasCap,
-      baseTitle: "Étape 3 (Les Moyens) : déclarer le potentiel humain DNSI et isoler la maintenance incompressible (MCO/RUN).",
-      okMsg: `${(state.capPot || 0).toLocaleString("fr-FR")} j de potentiel déclaré`,
-      todoMsg: "Capacité à 0 j — renseignez le potentiel DNSI"
-    },
-    {
-      dot: "wfDot4", link: "wfLink4", ok: !!state.hasStrat,
-      baseTitle: "Étape 4 (L'Arbitrage) : sélectionner les projets engagés, lisser T1–T4 et cocher les projets phares ⭐ pour ce cockpit.",
-      okMsg: `${state.nbEngaged || 0} projet(s) engagé(s) dans le scénario`,
-      todoMsg: "Aucun projet engagé — arbitrez votre scénario"
+/* Listes */
+function renderLists(){
+  $$("[data-list]").forEach(ul => {
+    const k = ul.getAttribute("data-list");
+    const arr = Array.isArray(data[k]) ? data[k] : [];
+    ul.innerHTML = "";
+    if(k === "Points_attention"){
+      $("#noAttention").style.display = arr.length ? "none" : "block";
     }
-  ];
-
-  steps.forEach(s => {
-    const d = $(s.dot);
-    if(d){
-      d.classList.toggle("wf-ok", s.ok);
-      d.classList.toggle("wf-todo", !s.ok);
-    }
-    const a = $(s.link);
-    if(a){
-      a.title = `${s.baseTitle} (${s.ok ? "✅ " + s.okMsg : "⚠️ " + s.todoMsg})`;
-    }
+    const ph = (ul.getAttribute("data-ph-list") || "").split("|").filter(Boolean);
+    (arr.length ? arr : ph).forEach(x => {
+      const li = document.createElement("li");
+      li.textContent = x;
+      if(!arr.length) li.classList.add("ghost");
+      ul.appendChild(li);
+    });
   });
 }
 
-function renderAll(){
-  const GOV = loadGov();
-  $("subDate").textContent = `Gouvernance DNSI • Édition du ${new Date().toLocaleDateString("fr-FR")}`;
+/* Statuts */
+function renderStatus(){
+  $$("[data-dot]").forEach(e => {
+    e.classList.remove("ok","warn","bad");
+    e.classList.add(dotClass(data[e.getAttribute("data-dot")]));
+  });
+}
 
-  const onboardEl = $("emptyOnboarding");
-  const zoomZoneEl = $("zoomZone");
+/* Météo */
+function applyTrendTheme(){
+  const map = {
+    "soleil"              : { cls:"trend-soleil", emoji:"☀️" },
+    "soleil_nuages"       : { cls:"trend-nuages", emoji:"⛅" },
+    "soleil_nuages_pluie" : { cls:"trend-pluie",  emoji:"🌦️" }
+  };
+  const v = (data.Tendance || "soleil_nuages").toLowerCase();
+  const def = map[v] || map["soleil_nuages"];
+  document.body.classList.remove("trend-soleil","trend-nuages","trend-pluie");
+  document.body.classList.add(def.cls);
+  const badge = $("#trendBadge");
+  if(badge){
+    badge.textContent = def.emoji;
+    badge.title = data.Tendance_detail || "";
+  }
+}
+function renderTrendArrow(){
+  const el = document.getElementById("trendArrow");
+  const stateEl = document.getElementById("trendState");
+  const detailEl = document.getElementById("trendDetail");
+  if(!el || !stateEl || !detailEl) return;
 
-  if(!GOV){
-    $("chipSync").textContent = "Aucune donnée locale";
-    updateWorkflowIndicators({ hasProgs: false, hasProjects: false, hasCap: false, hasStrat: false });
-    if(onboardEl) onboardEl.style.display = "block";
-    if(zoomZoneEl) zoomZoneEl.style.display = "none";
+  const code = (data.Tendance_code || "stable").toLowerCase();
+
+  el.classList.remove("trend-arrow-dir-up","trend-arrow-dir-down","trend-arrow-dir-flat","trend-arrow-col-green","trend-arrow-col-red","trend-arrow-col-blue");
+
+  let libelle = "Stable";
+  if(code.includes("amelior")){
+    el.classList.add("trend-arrow-dir-up","trend-arrow-col-green");
+    libelle = "En amélioration";
+  }else if(code.includes("degrad")){
+    el.classList.add("trend-arrow-dir-down","trend-arrow-col-red");
+    libelle = "En dégradation";
+  }else{
+    el.classList.add("trend-arrow-dir-flat","trend-arrow-col-blue");
+    libelle = "Stable";
+  }
+
+  stateEl.textContent = libelle;
+  detailEl.textContent = data.Tendance_detail || "";
+}
+function renderWeather(){
+  applyTrendTheme();
+  renderTrendArrow();
+}
+
+/* === GANTT CANVAS === */
+const PHASES_META = [
+  {name:"Pré-cadrage", color:"#FFCDD2", accent:"#E57373"},
+  {name:"Cadrage",     color:"#FFE0B2", accent:"#FFB74D"},
+  {name:"Conception",  color:"#FFF9C4", accent:"#FFF176"},
+  {name:"Réalisation", color:"#C8E6C9", accent:"#81C784"},
+  {name:"Recette",     color:"#BBDEFB", accent:"#64B5F6"},
+  {name:"Déploiement", color:"#E1BEE7", accent:"#BA68C8"}
+];
+
+let zoomFactor = 0; 
+
+function textEllipsis(ctx, text, maxWidth){
+  if(!text) return '';
+  if(ctx.measureText(text).width <= maxWidth) return text;
+  const ell='…'; let lo=0, hi=text.length;
+  while(lo < hi){
+    const mid = Math.floor((lo+hi)/2);
+    const t = text.slice(0,mid).trim()+ell;
+    if(ctx.measureText(t).width <= maxWidth) lo=mid+1; else hi=mid;
+  }
+  return text.slice(0, lo-1).trim()+ell;
+}
+
+function drawOutsideLabel(ctx, xEdge, y, h, label, side, canvasW, opts={}){
+  const { bold=false, color='#111' } = opts;
+  ctx.textBaseline = 'middle';
+  ctx.font = `${bold? '700':'400'} 12px Calibri, Arial`;
+  ctx.fillStyle = color;
+  const padding = 20;
+  if(side==='right'){
+    const lineTo = xEdge + 12;
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xEdge, y + h/2); ctx.lineTo(lineTo, y + h/2); ctx.stroke();
+    const avail = Math.max(40, canvasW - (lineTo + 8) - padding);
+    const txt = textEllipsis(ctx, label, avail);
+    ctx.textAlign = 'left'; ctx.fillText(txt, lineTo + 8, y + h/2 + 1);
+  }else{
+    const lineTo = xEdge - 12;
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xEdge, y + h/2); ctx.lineTo(lineTo, y + h/2); ctx.stroke();
+    const avail = Math.max(40, lineTo - padding);
+    const txt = textEllipsis(ctx, label, avail);
+    ctx.textAlign = 'right'; ctx.fillText(txt, lineTo - 8, y + h/2 + 1);
+  }
+}
+
+function drawTwoLineLabel(ctx, monthTxt, yearTxt, centerX, headerH, maxWidth){
+  let size=13, ok=false;
+  while(size>=8){
+    ctx.font=`700 ${size}px Calibri, Arial`;
+    if(Math.max(ctx.measureText(monthTxt).width,ctx.measureText(yearTxt).width) <= maxWidth-4){ ok=true; break; }
+    size -= 1;
+  }
+  if(!ok) return false;
+  ctx.fillStyle='#111'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const lineGap=Math.max(2,Math.round(size*.25)); const midY=headerH/2;
+  ctx.fillText(monthTxt, centerX, midY-(size/2)-(lineGap/2));
+  ctx.fillText(yearTxt,  centerX, midY+(size/2)+(lineGap/2));
+  return true;
+}
+
+function drawMonthsHeader(ctx, months, headerH){
+  const tryDraw=(step)=>{
+    for(let i=0;i<months.length;i++){
+      if(i%step) continue;
+      const m=months[i];
+      const lab=m.start.toLocaleDateString('fr-FR',{month:'short'});
+      const yy=String(m.start.getFullYear()).slice(-2);
+      if(!drawTwoLineLabel(ctx, lab, yy, m.x+m.w/2, headerH, m.w)) return false;
+    }
+    return true;
+  };
+  if(tryDraw(1)) return;
+  if(tryDraw(2)) return;
+  if(tryDraw(3)) return;
+  if(tryDraw(4)) return;
+  for(let i=0;i<months.length;i+=3){
+    const m0=months[i]; if(!m0) break;
+    const q=Math.floor(m0.start.getMonth()/3)+1;
+    const yy=String(m0.start.getFullYear()).slice(-2);
+    const m1=months[i+1]||m0, m2=months[i+2]||m0;
+    const xMid = (m0.x+m0.w/2 + m2.x+m2.w/2)/2;
+    drawTwoLineLabel(ctx, `T${q}`, yy, xMid, headerH, (m0.w+m1.w+m2.w));
+  }
+}
+
+function buildGanttDataFromPivot(pivot){
+  let phasesSrc = [];
+
+  if (pivot.phases && pivot.phases.length > 0) {
+    phasesSrc = pivot.phases;
+  } else if (pivot.feuilleDeRoute && Array.isArray(pivot.feuilleDeRoute.actions)) {
+    phasesSrc = [{
+      name: "Feuille de Route",
+      tasks: pivot.feuilleDeRoute.actions
+    }];
+  }
+
+  const phases = phasesSrc.map((ph,idx)=>{
+    const meta = PHASES_META[idx] || PHASES_META[PHASES_META.length-1];
+    const tasks = (ph.tasks || []).filter(t=>t.start && t.end).map(t=>({
+      title:(t.title || t.label || "").trim(),
+      start:t.start,
+      end:  t.end || t.start,
+      isKey:!!t.isKey,
+      meta
+    }));
+    return { meta, tasks };
+  });
+  return { phases };
+}
+
+function renderGanttFromPivot(pivot){
+  const container = document.getElementById("ganttContainer");
+  if(!container) return;
+  container.innerHTML = "";
+  if(!pivot){
+    container.innerHTML = `<div class="empty-state"><p>Aucune frise à afficher.</p></div>`;
     return;
   }
 
-  if(onboardEl) onboardEl.style.display = "none";
-  if(zoomZoneEl) zoomZoneEl.style.display = "block";
-
-  const last = GOV?.meta?.lastUpdatedAt || GOV?.meta?.dernier_enregistrement;
-  $("chipSync").textContent = last
-    ? `Dernière MAJ : ${new Date(last).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"})}`
-    : "Source : Gouvernance.json";
-
-  const projets = Array.isArray(GOV.portefeuille?.projets) ? GOV.portefeuille.projets : [];
-  const pivotsMap = (GOV.portefeuille?.pivotsById && typeof GOV.portefeuille.pivotsById === "object") ? GOV.portefeuille.pivotsById : {};
-  const programmes = getProgrammesList(GOV);
-  const validProgIds = new Set(programmes.map(p => String(p.id)));
-  const strat = GOV.strategie_courante || {};
-  const cap = GOV.capacite || {};
-  const selectionIds = new Set((strat.selection?.projets_lances || []).map(String));
-  const pdfIds = new Set((strat.selection?.projets_synthese || []).map(String));
-
-  /* =========================================================
-     QUADRANT 1 : PROGRAMMES & ALIGNEMENT STRATÉGIQUE
-  ========================================================= */
-  const progLoads = {};
-  programmes.forEach(p => { progLoads[String(p.id)] = 0; });
-
-  let totalEngagedDays = 0;
-  let orphanEngagedDays = 0;
-  let engagedInvK = 0;
-  let engagedFctK = 0;
-  const engagedProjects = [];
-
-  for(const p of projets){
-    if(selectionIds.has(String(p.id))){
-      engagedProjects.push(p);
-      const raf = getProjectRAF(GOV, p);
-      const bud = getProjectBudgetNumbers(GOV, p);
-      engagedInvK += bud.inv;
-      engagedFctK += bud.fct;
-
-      const pid = getProjectProgId(p, validProgIds);
-      if(pid && progLoads[pid] !== undefined) progLoads[pid] += raf;
-      else orphanEngagedDays += raf;
-      totalEngagedDays += raf;
-    }
+  const dataG = buildGanttDataFromPivot(pivot);
+  const all  = dataG.phases.flatMap(p=>p.tasks);
+  if(all.length===0){
+    container.innerHTML = `<div class="empty-state"><p>Aucun chantier saisi pour l’instant.</p></div>`;
+    return;
   }
 
-  const activeProgs = programmes.filter(p => p.statut !== "cloture" && p.statut !== "inactif");
-  const container = $("dynamicProgrammesContainer");
+  const wrap = document.createElement("div");
+  wrap.className="gantt-wrap";
+  const canvas = document.createElement("canvas");
+  canvas.id="projectGantt";
+  wrap.appendChild(canvas);
+  container.appendChild(wrap);
 
-  if(activeProgs.length === 0){
-    container.innerHTML = `<div class="empty-note">Aucun programme actif défini dans le Support <b>1. Programmes</b>.</div>`;
-  } else {
-    let html = activeProgs.map((prg, idx) => {
-      const load = progLoads[String(prg.id)] || 0;
-      const pct = totalEngagedDays > 0 ? Math.round((load / totalEngagedDays) * 100) : 0;
-      const color = prg.couleur || FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
-      const codeStr = prg.code ? `${prg.id} · ${prg.code}` : prg.id;
+  const ctx = canvas.getContext("2d");
 
-      return `
-        <div class="axe-row">
-          <div class="axe-head">
-            <span class="axe-name">
-              <span>${escapeHtml(prg.icone || "🎯")}</span>
-              <span>${escapeHtml(prg.titre)}</span>
-              <span class="axe-code mono">${escapeHtml(codeStr)}</span>
-            </span>
-            <span class="axe-val mono">${load.toLocaleString("fr-FR")} j (${pct}%)</span>
-          </div>
-          <div class="axe-track">
-            <div class="axe-fill" style="width:${pct}%; background-color:${escapeHtml(color)};"></div>
-          </div>
-        </div>
-      `;
-    }).join("");
+  const minDate = new Date(Math.min(...all.map(t=>new Date(t.start))));
+  const maxDate = new Date(Math.max(...all.map(t=>new Date(t.end))));
+  const totalDays = Math.max(1, Math.round((maxDate-minDate)/86400000)+1);
 
-    if(orphanEngagedDays > 0){
-      const pctOrph = totalEngagedDays > 0 ? Math.round((orphanEngagedDays / totalEngagedDays) * 100) : 0;
-      html += `
-        <div class="axe-row" style="margin-top:14px; padding-top:10px; border-top:1px dashed #fdba74;">
-          <div class="axe-head" style="color:#9a3412;">
-            <span class="axe-name"><span>⚠️</span><span>Hors programme (projets engagés non rattachés)</span></span>
-            <span class="axe-val mono">${orphanEngagedDays.toLocaleString("fr-FR")} j (${pctOrph}%)</span>
-          </div>
-          <div class="axe-track">
-            <div class="axe-fill" style="width:${pctOrph}%; background-color:#f97316;"></div>
-          </div>
-        </div>
-      `;
-    }
+  const rightPane = canvas.parentElement;
+  const containerW = Math.max(900, rightPane.clientWidth || 900);
 
-    if(engagedProjects.length === 0){
-      html += `<div style="margin-top:12px; font-size:11.5px; color:var(--muted); font-style:italic;">
-        ℹ️ Aucun projet engagé dans le scénario actif (Support 4) — les jauges se rempliront dès la sélection de projets.
-      </div>`;
-    }
+  const leftPad  = (zoomFactor<=0)? 110 : 180;
+  const rightPad = 180;
+  const usableW  = containerW - leftPad - rightPad;
+  const baseRatio = usableW/totalDays;
+  const ratio = (zoomFactor<=0)? baseRatio : baseRatio*(1+zoomFactor*2);
+  const widthNeeded = leftPad + totalDays*ratio + rightPad;
+  canvas.width = (zoomFactor<=0)? containerW : Math.ceil(widthNeeded);
 
-    container.innerHTML = html;
+  const headerH = 48;
+  const rowH = 26;
+  const margin = 16;
+
+  const totalRows = dataG.phases.reduce((acc,p)=>acc + (p.tasks.length||0),0);
+  const height = headerH + (totalRows*rowH) + 40;
+  canvas.height = height;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  let cursor = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+  const months=[];
+  while(cursor <= maxDate){
+    const mStart=new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+    const next=new Date(cursor.getFullYear(), cursor.getMonth()+1, 1);
+    const dayIdx=Math.floor((mStart-minDate)/86400000);
+    const x = leftPad + dayIdx*ratio;
+    const days=Math.max(1, Math.floor((next-mStart)/86400000));
+    const w=days*ratio;
+    months.push({start:mStart, next, x, w});
+    cursor=next;
   }
+  months.forEach(m=>{
+    ctx.fillStyle = (m.start.getMonth()%2===0)? '#e1e4ec' : '#d5dae6';
+    ctx.fillRect(m.x, 0, m.w, canvas.height);
+    ctx.strokeStyle='#c2c8d3';
+    ctx.beginPath(); ctx.moveTo(m.x, 0); ctx.lineTo(m.x, canvas.height); ctx.stroke();
+  });
+  const endX = leftPad + totalDays*ratio;
+  ctx.beginPath(); ctx.moveTo(endX,0); ctx.lineTo(endX,canvas.height); ctx.stroke();
 
-  /* =========================================================
-     QUADRANT 2 : PORTEFEUILLE (LA DEMANDE)
-  ========================================================= */
-  $("pfTotal").textContent = projets.length;
-  let nbIdees = 0, nbPivots = 0, nbOrphans = 0, nbStoredPivots = 0;
-  const prioCount = {P1:0, P2:0, P3:0, P4:0};
+  ctx.fillStyle='rgba(255,255,255,0.9)';
+  ctx.fillRect(0,0,canvas.width,headerH);
+  drawMonthsHeader(ctx, months, headerH);
 
-  for(const p of projets){
-    if(p.has_pivot || p.hasPivot) nbPivots++; else nbIdees++;
-    if(!getProjectProgId(p, validProgIds)) nbOrphans++;
-    if(pivotsMap[String(p.id)]) nbStoredPivots++;
-    const pr = normalizePriority(p.priorite ?? p.prio);
-    if(prioCount[pr] !== undefined) prioCount[pr]++;
-  }
-  $("pfIdees").textContent = nbIdees;
-  $("pfPivots").textContent = nbPivots;
-  $("pfPivotsSub").textContent = nbStoredPivots > 0
-    ? `dont ${nbStoredPivots} fiche(s) 🔗`
-    : "avec JSON CP";
+  let lastTaskEnd = -Infinity, lastTaskRef = null;
+  dataG.phases.forEach(p=>{
+    p.tasks.forEach(t=>{
+      const e=new Date(t.end).getTime();
+      if(e>lastTaskEnd){ lastTaskEnd=e; lastTaskRef=t; }
+    });
+  });
 
-  if(projets.length === 0){
-    $("pfCoverage").textContent = "—";
-    $("pfCoverage").style.color = "var(--muted)";
-    $("pfOrphansSub").textContent = "portefeuille vide";
-  } else {
-    const covPct = Math.round(((projets.length - nbOrphans) / projets.length) * 100);
-    $("pfCoverage").textContent = `${covPct}%`;
-    $("pfCoverage").style.color = nbOrphans === 0 ? "var(--ok)" : "#c2410c";
-    $("pfOrphansSub").textContent = `${nbOrphans} hors programme`;
-  }
+  let y = headerH + 18;
+  dataG.phases.forEach(p=>{
+    const tasks = p.tasks || [];
+    if(!tasks.length) return;
+    tasks.forEach(t=>{
+      const s=new Date(t.start), e=new Date(t.end);
+      const d1=Math.max(0, Math.floor((s-minDate)/86400000));
+      const d2=Math.max(0, Math.floor((e-minDate)/86400000));
+      const x1=leftPad + d1*ratio;
+      const x2=leftPad + d2*ratio;
+      const h=14;
 
-  const totPrio = projets.length || 1;
-  $("prioBar").innerHTML = `
-    <div style="width:${(prioCount.P1/totPrio)*100}%; background:#ef4444;" title="P1 : ${prioCount.P1}"></div>
-    <div style="width:${(prioCount.P2/totPrio)*100}%; background:#f97316;" title="P2 : ${prioCount.P2}"></div>
-    <div style="width:${(prioCount.P3/totPrio)*100}%; background:#3b82f6;" title="P3 : ${prioCount.P3}"></div>
-    <div style="width:${(prioCount.P4/totPrio)*100}%; background:#94a3b8;" title="P4 : ${prioCount.P4}"></div>
-  `;
-  $("prioLabels").innerHTML = `
-    <span style="color:#ef4444">P1 : ${prioCount.P1}</span>
-    <span style="color:#f97316">P2 : ${prioCount.P2}</span>
-    <span style="color:#3b82f6">P3 : ${prioCount.P3}</span>
-    <span style="color:#64748b">P4 : ${prioCount.P4}</span>
-  `;
+      const labelFull = (t.start===t.end)
+        ? `${t.title} (le ${toFR(t.start)})`
+        : `${t.title} (du ${toFR(t.start)} au ${toFR(t.end)})`;
+      ctx.font="12px Calibri, Arial";
+      const labelNeed = ctx.measureText(labelFull).width + margin;
 
-  /* =========================================================
-     QUADRANT 3 : CAPACITÉ DNSI (LES MOYENS)
-  ========================================================= */
-  const cPot = safeNum(cap.total_jours);
-  const cHP = safeNum(cap.run_hors_projet_jours);
-  const cProj = Math.max(0, cPot - cHP);
+      if(t.start===t.end){
+        const cx=x1, cy=y+h/2, r=7;
+        ctx.save();
+        ctx.shadowColor='rgba(34,40,55,0.18)'; ctx.shadowBlur=10; ctx.shadowOffsetY=3;
+        ctx.fillStyle='#B30000';
+        ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.lineTo(cx+r,cy); ctx.lineTo(cx,cy+r); ctx.lineTo(cx-r,cy); ctx.closePath();
+        ctx.fill(); ctx.restore();
 
-  $("legPot").textContent = `${cPot.toLocaleString("fr-FR")} j`;
-  $("legHP").textContent = `${cHP.toLocaleString("fr-FR")} j`;
-  $("legRem").textContent = `${cProj.toLocaleString("fr-FR")} j`;
+        const preferRight = (cx + labelNeed <= canvas.width - margin);
+        const side = (t===lastTaskRef)? 'left' : (preferRight?'right':'left');
+        drawOutsideLabel(ctx, cx + (side==='right'?6:0), y, h, labelFull, side, canvas.width, {bold:true, color:'#B30000'});
+      }else{
+        const w=Math.max(12,(x2-x1)), r=7;
+        ctx.save();
+        ctx.shadowColor='rgba(34,40,55,0.16)'; ctx.shadowBlur=10; ctx.shadowOffsetY=3;
+        const grad=ctx.createLinearGradient(x1,y,x1+w,y+h);
+        grad.addColorStop(0, t.meta.color); grad.addColorStop(1, t.meta.accent);
+        ctx.fillStyle=grad; ctx.strokeStyle='rgba(0,0,0,0.08)'; ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(x1+r,y); ctx.lineTo(x1+w-r,y); ctx.quadraticCurveTo(x1+w,y,x1+w,y+r);
+        ctx.lineTo(x1+w,y+h-r); ctx.quadraticCurveTo(x1+w,y+h,x1+w-r,y+h);
+        ctx.lineTo(x1+r,y+h); ctx.quadraticCurveTo(x1,y+h,x1,y+h-r);
+        ctx.lineTo(x1,y+r); ctx.quadraticCurveTo(x1,y,x1+r,y); ctx.closePath();
+        ctx.fill(); ctx.stroke(); ctx.restore();
 
-  const hpPctEl = $("legHPPct");
-  if(cPot > 0){
-    const hpPct = Math.round((cHP / cPot) * 100);
-    hpPctEl.textContent = `${hpPct}%`;
-    hpPctEl.style.display = "inline-block";
-  } else {
-    hpPctEl.style.display = "none";
-  }
-
-  const canvas = $("pieCapacite");
-  if(canvas){
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0,0,w,h);
-    const cx = w/2, cy = h/2, radius = Math.min(w,h)*0.44;
-
-    ctx.beginPath(); ctx.arc(cx,cy,radius,0,Math.PI*2);
-    ctx.fillStyle = "rgba(59,130,246,0.12)"; ctx.fill();
-
-    let start = -Math.PI/2;
-    const parts = [ {v: Math.max(0, cHP), c: "#f59e0b"}, {v: Math.max(0, cProj), c: "#10b981"} ];
-    const totalPie = cPot > 0 ? cPot : 1;
-    for(const p of parts){
-      if(p.v <= 0) continue;
-      const angle = (p.v/totalPie) * Math.PI*2;
-      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,radius,start,start+angle);
-      ctx.closePath();
-      ctx.fillStyle = p.c; ctx.fill(); start += angle;
-    }
-
-    ctx.beginPath(); ctx.arc(cx,cy,radius*0.60,0,Math.PI*2);
-    ctx.fillStyle = "#f8fafc"; ctx.fill();
-
-    ctx.fillStyle = "#0f172a";
-    ctx.textAlign = "center";
-    ctx.font = "800 11px system-ui, sans-serif";
-    ctx.fillText("Réserve", cx, cy - 5);
-    ctx.fillStyle = cProj > 0 ? "#16a34a" : "#64748b";
-    ctx.font = "900 15px ui-monospace, monospace";
-    ctx.fillText(`${cProj.toLocaleString("fr-FR")} j`, cx, cy + 14);
-  }
-
-  /* =========================================================
-     QUADRANT 4 : STRATÉGIE & ARBITRAGE (L'ÉQUILIBRE + WHAT-IF + BUDGET)
-  ========================================================= */
-  $("stratName").textContent = strat.nom || "Scénario par défaut";
-
-  const deltaJ = Math.round(safeNum(strat?.hypotheses?.delta_jours ?? 0));
-  const deltaNote = String(strat?.hypotheses?.commentaire || "").trim();
-  const cProjEff = Math.max(0, cProj + deltaJ);
-  const restFinal = cProjEff - totalEngagedDays;
-
-  $("stCapLbl").textContent = deltaJ !== 0 ? "Réserve Effective" : "Réserve Projets";
-  $("stCap").textContent = `${cProjEff.toLocaleString("fr-FR")} j`;
-  $("stLoad").textContent = `${totalEngagedDays.toLocaleString("fr-FR")} j`;
-  $("stBudInv").textContent = `${Math.round(engagedInvK).toLocaleString("fr-FR")} k€`;
-  $("stBudFct").textContent = `${Math.round(engagedFctK).toLocaleString("fr-FR")} k€/an`;
-
-  const whatIfRow = $("whatIfRow");
-  if(deltaJ !== 0){
-    const sign = deltaJ > 0 ? "+" : "";
-    const noteTxt = deltaNote ? ` — ${escapeHtml(deltaNote)}` : "";
-    whatIfRow.innerHTML = `<span class="whatif-pill">🎛️ Hypothèse « Et si ? » : base ${cProj.toLocaleString("fr-FR")} j (${sign}${deltaJ} j)${noteTxt}</span>`;
-    whatIfRow.style.display = "block";
-  } else {
-    whatIfRow.innerHTML = "";
-    whatIfRow.style.display = "none";
-  }
-
-  const box = $("stratAlert"), bTitle = $("stratVerdictTitle"), bSub = $("stratVerdictSub"), vRest = $("stRest");
-  box.className = "strat-box";
-  if(selectionIds.size === 0){
-    bTitle.innerHTML = "🟣 Brouillon";
-    bSub.innerHTML = "Aucun projet n'est encore engagé dans le scénario.";
-    vRest.textContent = "—";
-    vRest.style.color = "var(--muted)";
-  } else if (restFinal >= 0){
-    box.classList.add("strat-ok");
-    bTitle.innerHTML = "🟢 Scénario Compatible";
-    bSub.innerHTML = deltaJ !== 0
-      ? "La charge engagée est compatible sous réserve de l'hypothèse capacitaire ci-dessous."
-      : "La charge des projets engagés respecte la réserve capacitaire DNSI.";
-    vRest.textContent = `+ ${restFinal.toLocaleString("fr-FR")} j`;
-    vRest.style.color = "var(--ok)";
-  } else {
-    box.classList.add("strat-bad");
-    bTitle.innerHTML = "🔴 Dépassement Capacitaire";
-    bSub.innerHTML = "La charge excède la capacité disponible : arbitrage requis (report ou renfort).";
-    vRest.textContent = `${restFinal.toLocaleString("fr-FR")} j`;
-    vRest.style.color = "var(--bad)";
-  }
-
-  const tBody = $("stratTableBody");
-  const pdfProjects = engagedProjects.filter(p => pdfIds.has(String(p.id)));
-
-  if(pdfProjects.length > 0){
-    tBody.innerHTML = pdfProjects.map(p => {
-      const raf = getProjectRAF(GOV, p);
-      const pid = getProjectProgId(p, validProgIds);
-      const prg = pid ? programmes.find(x => String(x.id) === pid) : null;
-      const isLaunched = !!(p.has_pivot || p.hasPivot);
-      const encId = encodeURIComponent(p.id);
-
-      let progBadgeHtml = `<span class="badge b-orphan">⚠️ Hors pgm</span>`;
-      if(prg){
-        const col = prg.couleur || "#2563eb";
-        const lbl = prg.code || prg.titre;
-        progBadgeHtml = `<span class="badge" style="background:${escapeHtml(col)}16; border-color:${escapeHtml(col)}55; color:${escapeHtml(col)}; max-width:165px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(prg.titre)}">${escapeHtml(prg.icone || "🎯")} ${escapeHtml(lbl)}</span>`;
+        const preferRight = (x1 + w + labelNeed <= canvas.width - margin);
+        const side = (t===lastTaskRef)? 'left' : (preferRight?'right':'left');
+        const xEdge = (side==='right')? (x1+w) : x1;
+        drawOutsideLabel(ctx, xEdge, y, h, labelFull, side, canvas.width);
       }
+      y+=26;
+    });
+    y+=6;
+  });
 
-      const pr = normalizePriority(p.priorite ?? p.prio);
-      const prCls = pr === "P1" ? "b-prio1" : pr === "P2" ? "b-prio2" : pr === "P3" ? "b-prio3" : "b-prio4";
+  const legend = document.createElement("div");
+  legend.className="legend";
+  legend.innerHTML = `
+    <span class="legend-item"><span class="legend-color phase1"></span> Pré-cadrage</span>
+    <span class="legend-item"><span class="legend-color phase2"></span> Cadrage</span>
+    <span class="legend-item"><span class="legend-color phase3"></span> Conception</span>
+    <span class="legend-item"><span class="legend-color phase4"></span> Réalisation</span>
+    <span class="legend-item"><span class="legend-color phase5"></span> Recette</span>
+    <span class="legend-item"><span class="legend-color phase6"></span> Déploiement</span>
+  `;
+  container.appendChild(legend);
+}
 
-      const projCell = isLaunched
-        ? `<button type="button" class="proj-link-title" data-open-proj="${encId}" title="Ouvrir ${escapeHtml(p.id)} dans Gestion-supports-projet-">${escapeHtml(p.nom || p.name || p.id)}</button><br/>
-           <button type="button" class="proj-link-id mono" data-open-proj="${encId}" title="Ouvrir ${escapeHtml(p.id)} dans Gestion-supports-projet-">${escapeHtml(p.id)} ↗</button>`
-        : `<b style="font-size:12.5px;">${escapeHtml(p.nom || p.name || p.id)}</b><br/>
-           <span class="mono" style="color:var(--muted)">${escapeHtml(p.id)}</span>`;
+function renderTimeline(){
+  const hasOldPhases = pivotModel && Array.isArray(pivotModel.phases) && pivotModel.phases.length > 0;
+  const hasNewActions = pivotModel && pivotModel.feuilleDeRoute && Array.isArray(pivotModel.feuilleDeRoute.actions) && pivotModel.feuilleDeRoute.actions.length > 0;
 
-      return `
-        <tr>
-          <td>${projCell}</td>
-          <td>${progBadgeHtml}</td>
-          <td><span class="badge ${prCls}">${pr}</span></td>
-          <td style="text-align:right; font-weight:900;" class="mono">${raf.toLocaleString("fr-FR")} j</td>
-        </tr>
-      `;
-    }).join("");
+  if(hasOldPhases || hasNewActions){
+    renderGanttFromPivot(pivotModel);
+  }else{
+    const container = document.getElementById("ganttContainer");
+    if(container) container.innerHTML = `<div class="empty-state"><p>Aucun chantier issu du pivot.</p></div>`;
+  }
+}
+/* Rendu global */
+function ensureCharges(){
+  if(!data.charges){
+    data.charges = {
+      referenceYear: 2026, etpTotal: { budget: 105, actual: 0 },
+      domains: [
+        { code: "ETUDES", label: "CONSO ETP ETUDES", budgetEtp: 50, actualEtp: 0 },
+        { code: "PIIA",   label: "CONSO ETP PIIA",   budgetEtp: 25, actualEtp: 0 },
+        { code: "TIRS",   label: "CONSO ETP TIRS",   budgetEtp: 15, actualEtp: 0 },
+        { code: "SSI",    label: "CONSO ETP SSI",    budgetEtp: 15, actualEtp: 0 }
+      ]
+    };
+  }
+  if(!data.progress) data.progress = { percent: 0, label: "" };
+}
 
-    tBody.querySelectorAll("[data-open-proj]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        openProjectSupport(decodeURIComponent(btn.getAttribute("data-open-proj")));
+function ensureBudgetChargesProjet(){
+  if(!data.budget) data.budget = { year: 2026, currency: "EUR", amount: 0, amountK: 0, comment: "" };
+  if(!data.chargesProjet) data.chargesProjet = { unit: "jours", assumption: "", teams: [], totalEstimated: 0, demandes: [] };
+  data.chargesProjet.teams = Array.isArray(data.chargesProjet.teams) ? data.chargesProjet.teams : [];
+  data.chargesProjet.demandes = Array.isArray(data.chargesProjet.demandes) ? data.chargesProjet.demandes : [];
+  const defaults = [
+    { code:"ETUDES", label:"Études / Pilotage" },
+    { code:"PIIA",   label:"PIIA / Données / Interfaces" },
+    { code:"TIRS",   label:"TIRS / Infra / Réseau" },
+    { code:"SSI",    label:"SSI" }
+  ];
+  defaults.forEach(d=>{
+    if(!data.chargesProjet.teams.find(t=>t.code===d.code)){
+      data.chargesProjet.teams.push({ code:d.code, label:d.label, estimated: 0 });
+    }
+  });
+  if(data.chargesProjet.totalEstimated == null){
+    data.chargesProjet.totalEstimated = data.chargesProjet.teams.reduce((s,t)=>s+(+t.estimated||0),0);
+  }
+}
+
+function renderBudgetChargesProjet(){
+  ensureBudgetChargesProjet();
+
+  const b = data.budget || {};
+  const amountK = (b.amountK != null && b.amountK !== "") ? (+b.amountK||0) : ((b.amount!=null)? Math.round((+b.amount||0)/1000) : 0);
+  const year = b.year ? String(b.year) : "";
+
+  const budgetAmountK = document.getElementById("budgetAmountK");
+  const budgetYear = document.getElementById("budgetYear");
+  const budgetComment = document.getElementById("budgetComment");
+
+  if(budgetAmountK) budgetAmountK.textContent = amountK ? String(amountK) : "—";
+  if(budgetYear) budgetYear.textContent = year ? ("BP " + year) : "";
+  if(budgetComment) budgetComment.textContent = (b.comment || "").trim();
+
+  const cp = data.chargesProjet || {};
+  const total = (cp.totalEstimated != null) ? (+cp.totalEstimated||0) : (cp.teams||[]).reduce((s,t)=>s+(+t.estimated||0),0);
+  const totalEl = document.getElementById("chargesProjetTotal");
+  if(totalEl) totalEl.textContent = total ? String(total) : "—";
+
+  const teamsEl = document.getElementById("chargesProjetTeams");
+  if(teamsEl){
+    teamsEl.innerHTML = "";
+    (cp.teams || []).forEach(t=>{
+      const pill = document.createElement("div");
+      pill.className = "bc-pill";
+      const lab = (t.label || t.code || "").trim();
+      const est = (+t.estimated||0);
+      pill.innerHTML = `<span>${lab}</span><b>${est} j</b>`;
+      teamsEl.appendChild(pill);
+    });
+  }
+
+  // Synthèse discrète des sollicitations datées (écran uniquement, masquée à l'impression 2 pages)
+  const demMetaEl = document.getElementById("chargesProjetDemandesMeta");
+  if(demMetaEl){
+    const dems = Array.isArray(cp.demandes) ? cp.demandes : [];
+    if(dems.length > 0){
+      const sumDem = Math.round(dems.reduce((s, d) => s + (+d.joursDemandes || 0), 0) * 10) / 10;
+      const sumAcc = Math.round(dems.reduce((s, d) => {
+        if(d.statut === "refuse") return s;
+        if(d.statut === "accorde" || (d.joursAccordes !== null && d.joursAccordes !== undefined && d.joursAccordes !== "")){
+          return s + (+(d.joursAccordes ?? d.joursDemandes) || 0);
+        }
+        return s;
+      }, 0) * 10) / 10;
+      demMetaEl.innerHTML = `<span class="bc-demandes-pill">👥 ${dems.length} sollicitation(s) datée(s) · ${sumAcc} j accordés / ${sumDem} j demandés</span>`;
+    } else {
+      demMetaEl.innerHTML = "";
+    }
+  }
+
+  const aEl = document.getElementById("chargesProjetAssumption");
+  if(aEl) aEl.textContent = (cp.assumption || "").trim();
+}
+
+function renderProgress(){
+  ensureCharges();
+  const p = data.progress || {};
+  const pct = Math.max(0, Math.min(100, parseInt(p.percent || 0, 10) || 0));
+  const fill = document.getElementById("progressFill");
+  const pctLabel = document.getElementById("progressPercentLabel");
+  if(fill) fill.style.width = pct + "%";
+  if(pctLabel) pctLabel.textContent = pct + " %";
+}
+
+function renderCharges(){
+  ensureCharges();
+  const c = data.charges || {};
+  const yearEl = document.getElementById("chargesYear");
+  const totActEl = document.getElementById("chargesEtpActual");
+  const totBudEl = document.getElementById("chargesEtpBudget");
+  if(yearEl) yearEl.textContent = c.referenceYear || "";
+  if(totActEl) totActEl.textContent = (c.etpTotal && (c.etpTotal.actual ?? 0));
+  if(totBudEl) totBudEl.textContent = (c.etpTotal && (c.etpTotal.budget ?? 0));
+
+  const domContainer = document.getElementById("chargesDomains");
+  if(!domContainer) return;
+  domContainer.innerHTML = "";
+  const domains = Array.isArray(c.domains) ? c.domains : [];
+  if(!domains.length){
+    domContainer.innerHTML = "<div class=\"info\">Aucun domaine de charge défini.</div>";
+    return;
+  }
+  domains.forEach(d=>{
+    const row = document.createElement("div");
+    row.className = "charge-domain-row";
+    row.innerHTML = `
+      <div class="charge-domain-label">${d.label || d.code || ""}</div>
+      <div class="charge-domain-values">
+        <span class="charge-domain-actual">${d.actualEtp ?? 0}</span>
+        <span>/</span>
+        <span class="charge-domain-budget">${d.budgetEtp ?? 0}</span>
+        <span class="charge-domain-unit">ETP</span>
+      </div>`;
+    domContainer.appendChild(row);
+  });
+}
+
+function updateProgressPercent(v){
+  ensureCharges();
+  const n = parseInt(v,10);
+  data.progress.percent = isNaN(n) ? 0 : n;
+  renderProgress();
+}
+function updateProgressLabel(v){
+  ensureCharges();
+  data.progress.label = v || "";
+  renderTexts();
+  renderProgress();
+}
+function updateChargesEtpTotalActual(v){
+  ensureCharges();
+  const n = parseFloat(String(v).replace(",", "."));
+  data.charges.etpTotal.actual = isNaN(n) ? 0 : n;
+  renderCharges();
+}
+function findChargeDomain(code){
+  ensureCharges();
+  const list = data.charges.domains || [];
+  let d = list.find(x=>x.code === code);
+  if(!d){
+    d = { code, label: code, budgetEtp: 0, actualEtp: 0 };
+    list.push(d);
+  }
+  return d;
+}
+function updateChargesDomainActual(code,v){
+  const d = findChargeDomain(code);
+  const n = parseFloat(String(v).replace(",", "."));
+  d.actualEtp = isNaN(n) ? 0 : n;
+  renderCharges();
+}
+function renderAll(){
+  renderTexts();
+  renderLists();
+  renderStatus();
+  renderWeather();
+  renderProgress();
+  renderCharges();
+  renderBudgetChargesProjet();
+  renderTimeline();
+  scheduleAutoSave();
+}
+
+/* Éditeur */
+function openEditor(){
+  const e = $("#editor");
+  e.style.display = "flex";
+  $("#e_Nom_du_projet").value   = data.Nom_du_projet || "";
+  $("#e_Date_meteo").value      = toFR(data.Date_meteo || "");
+  $("#e_Description").value     = data.Description || "";
+  $("#e_Id_marche").value       = data.Id_marche || "";
+  $("#e_Direction_porteur").value = data.Direction_porteur || "";
+  $("#e_Phase_projet").value    = data.Phase_projet || "";
+  $("#e_Acteur_CP").value       = data.Acteur_CP || "";
+  $("#e_Acteur_Metier").value   = data.Acteur_Metier || "";
+  $("#e_Acteur_MOE").value      = data.Acteur_MOE || "";
+  $("#e_Acteur_Presta").value   = data.Acteur_Presta || "";
+
+  ensureCharges();
+  if(document.getElementById("e_progress_percent")){
+    document.getElementById("e_progress_percent").value = data.progress && (data.progress.percent ?? 0);
+  }
+  if(document.getElementById("e_progress_label")){
+    document.getElementById("e_progress_label").value = data.progress && (data.progress.label || "");
+  }
+  if(document.getElementById("e_charges_etp_actual")){
+    document.getElementById("e_charges_etp_actual").value = data.charges && data.charges.etpTotal && (data.charges.etpTotal.actual ?? 0);
+  }
+  const dEtudes = findChargeDomain("ETUDES");
+  const dPiia   = findChargeDomain("PIIA");
+  const dTirs   = findChargeDomain("TIRS");
+  const dSsi    = findChargeDomain("SSI");
+  if(document.getElementById("e_charges_etudes_actual")) document.getElementById("e_charges_etudes_actual").value = dEtudes.actualEtp ?? 0;
+  if(document.getElementById("e_charges_piia_actual"))   document.getElementById("e_charges_piia_actual").value   = dPiia.actualEtp ?? 0;
+  if(document.getElementById("e_charges_tirs_actual"))   document.getElementById("e_charges_tirs_actual").value   = dTirs.actualEtp ?? 0;
+  if(document.getElementById("e_charges_ssi_actual"))    document.getElementById("e_charges_ssi_actual").value    = dSsi.actualEtp ?? 0;
+
+  if(document.getElementById("e_budget_amountK")) document.getElementById("e_budget_amountK").value = (data.budget && data.budget.amountK != null) ? data.budget.amountK : 0;
+  if(document.getElementById("e_budget_year"))    document.getElementById("e_budget_year").value    = (data.budget && data.budget.year != null) ? data.budget.year : "";
+  if(document.getElementById("e_budget_comment")) document.getElementById("e_budget_comment").value = (data.budget && data.budget.comment) ? data.budget.comment : "";
+
+  const tEt = (data.chargesProjet && data.chargesProjet.teams || []).find(t=>t.code==="ETUDES");
+  const tPi = (data.chargesProjet && data.chargesProjet.teams || []).find(t=>t.code==="PIIA");
+  const tTi = (data.chargesProjet && data.chargesProjet.teams || []).find(t=>t.code==="TIRS");
+  const tSs = (data.chargesProjet && data.chargesProjet.teams || []).find(t=>t.code==="SSI");
+  if(document.getElementById("e_cp_etudes")) document.getElementById("e_cp_etudes").value = (tEt && tEt.estimated != null) ? tEt.estimated : 0;
+  if(document.getElementById("e_cp_piia"))   document.getElementById("e_cp_piia").value   = (tPi && tPi.estimated != null) ? tPi.estimated : 0;
+  if(document.getElementById("e_cp_tirs"))   document.getElementById("e_cp_tirs").value   = (tTi && tTi.estimated != null) ? tTi.estimated : 0;
+  if(document.getElementById("e_cp_ssi"))    document.getElementById("e_cp_ssi").value    = (tSs && tSs.estimated != null) ? tSs.estimated : 0;
+  if(document.getElementById("e_cp_assumption")) document.getElementById("e_cp_assumption").value = (data.chargesProjet && data.chargesProjet.assumption) ? data.chargesProjet.assumption : "";
+}
+
+function broadcastProjectUpdate() {
+  try {
+    const payload = pivotModel ? pivotModel : data;
+    new BroadcastChannel('gold-project-sync').postMessage({ type: "PROJECT_UPDATED", source: "fiche-projet", payload: payload });
+  } catch(e){}
+}
+
+function closeEditor(apply){
+  $("#editor").style.display = "none";
+  if(apply) {
+    renderAll();
+    autoSaveToLocalStorage();
+    broadcastProjectUpdate();
+  }
+}
+
+function live(k,v){
+  data[k] = v;
+  renderAll();
+  autoSaveToLocalStorage();
+  broadcastProjectUpdate(); 
+}
+
+function liveDate(fr){
+  data.Date_meteo = toISO(fr || "");
+  renderAll();
+  autoSaveToLocalStorage();
+  broadcastProjectUpdate(); 
+}
+
+function normaliseTrendCode(raw){
+  const t = (raw || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if(t.includes("amelior")) return "amelioration";
+  if(t.includes("degrad"))  return "degradation";
+  if(t.includes("stable"))  return "stable";
+  return "stable";
+}
+
+function applyPivotToMeteo(pivot){
+  pivotModel = pivot;
+
+  const proj = pivot.project || {};
+  const a    = proj.actors || {};
+  const m    = proj.meteo  || {};
+
+  data.Nom_du_projet = proj.title || proj.name || proj.libelle || proj.id || data.Nom_du_projet || "";
+  data.Description       = proj.description || m.resume || data.Description || "";
+  data.Direction_porteur = proj.domain || proj.directionPorteuse || data.Direction_porteur || "";
+  data.Phase_projet      = proj.phaseCourante || data.Phase_projet || "";
+  data.Id_marche         = proj.id || data.Id_marche || "";
+
+  data.Acteur_CP         = proj.owner || a.directeurProjet || data.Acteur_CP || "";
+  data.Acteur_Metier     = a.expertMetier  || data.Acteur_Metier  || "";
+  data.Acteur_MOE        = a.moe           || data.Acteur_MOE     || "";
+  data.Acteur_Presta     = a.prestataire   || data.Acteur_Presta  || "";
+
+  const isoUpd = (proj.updatedAt || "").slice(0,10);
+  data.Date_meteo = isoUpd || data.Date_meteo || new Date().toISOString().slice(0,10);
+
+  const situation = (m.situation || "").toLowerCase();
+  const code = normaliseTrendCode(m.tendance || data.Tendance_code || "stable");
+
+  if(["soleil","soleil_nuages","soleil_nuages_pluie"].includes(situation)){
+    data.Tendance = situation;
+  }else{
+    const color = (m.color || "").toLowerCase();
+    if(color.includes("vert"))        data.Tendance = "soleil";
+    else if(color.includes("rouge"))  data.Tendance = "soleil_nuages_pluie";
+    else                              data.Tendance = "soleil_nuages";
+  }
+
+  data.Tendance_code   = code;
+  data.Tendance_detail = m.tendanceCommentaire || m.tendanceDetail || m.tendance || data.Tendance_detail || "";
+
+  data.Statut_planning   = m.statutPlanning   || data.Statut_planning   || "Vert";
+  data.Statut_perimetre  = m.statutPerimetre  || data.Statut_perimetre  || "Vert";
+  data.Statut_ressources = m.statutRessources || data.Statut_ressources || "Vert";
+
+  data.Actions_realisees = Array.isArray(m.actionsRealisees) ? m.actionsRealisees.slice() : (data.Actions_realisees || []);
+  data.Actions_en_cours  = Array.isArray(m.actionsEnCours) ? m.actionsEnCours.slice() : (data.Actions_en_cours || []);
+  data.Points_attention  = Array.isArray(m.pointsAttention) ? m.pointsAttention.slice() : (data.Points_attention || []);
+
+  let actions = [];
+  if(pivot.feuilleDeRoute && Array.isArray(pivot.feuilleDeRoute.actions)){
+    actions = pivot.feuilleDeRoute.actions;
+  }else if(Array.isArray(pivot.phases)){
+    pivot.phases.forEach(ph=>{
+      (ph.tasks || []).forEach(t=>{
+        actions.push({ label: t.title, start: t.start, end: t.end, type: t.type, isKey: t.isKey });
       });
     });
-  } else {
-    tBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:16px;">Aucun projet mis en avant (coche ⭐ dans <b>4. Stratégie</b>).</td></tr>`;
   }
-  $("stratCount").textContent = engagedProjects.length;
-
-  updateWorkflowIndicators({
-    hasProgs: activeProgs.length > 0,
-    nbProgs: activeProgs.length,
-    hasProjects: projets.length > 0,
-    nbProjects: projets.length,
-    hasCap: cPot > 0,
-    capPot: cPot,
-    hasStrat: engagedProjects.length > 0,
-    nbEngaged: engagedProjects.length
+  data.Planning = actions.map(a=>{
+    const s = (a.start || "").slice(0,10);
+    const e = (a.end   || "").slice(0,10);
+    return { intitule: a.label || a.title || "", debut: s, fin: e || s || "", type: a.type || "period", isKey: !!a.isKey };
   });
 
-  applyZoomToDom();
-}
-
-/* =============================
-   Popovers ⓘ (tactile + desktop)
-============================= */
-function setupInfoPopovers(){
-  const wraps = Array.from(document.querySelectorAll(".info-wrap"));
-  const closeAll = (except=null) => {
-    wraps.forEach(w => {
-      if(w !== except){
-        w.classList.remove("open");
-        const b = w.querySelector(".info-btn");
-        if(b) b.setAttribute("aria-expanded", "false");
-      }
-    });
-  };
-
-  wraps.forEach(w => {
-    const btn = w.querySelector(".info-btn");
-    if(!btn) return;
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
-      const willOpen = !w.classList.contains("open");
-      closeAll(w);
-      w.classList.toggle("open", willOpen);
-      btn.setAttribute("aria-expanded", String(willOpen));
-    });
-  });
-
-  document.addEventListener("click", () => closeAll());
-  document.addEventListener("keydown", e => {
-    if(e.key === "Escape") closeAll();
-  });
-}
-
-/* =============================
-   Import / Export JSON & Synchro
-============================= */
-function downloadGov(){
-  const GOV = loadGov();
-  if(!GOV){ alert("Aucune gouvernance en mémoire à sauvegarder."); return; }
-  const blob = new Blob([JSON.stringify(GOV, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "Gouvernance.json";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
-  toast("Gouvernance.json téléchargé ✅");
-}
-
-async function importGov(file){
-  if(!file) return;
-  try{
-    const parsed = JSON.parse(await file.text());
-    if(!parsed || typeof parsed !== "object"){ alert("JSON invalide."); return; }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    try{
-      const bc = new BroadcastChannel("dnsi-gouvernance");
-      bc.postMessage({ type: "GOUVERNANCE_UPDATED", source: "synthese" });
-      bc.close();
-    }catch(e){}
-    renderAll();
-    toast("Gouvernance importée ✅");
-  }catch(e){
-    alert("Erreur de lecture du fichier JSON.");
+  ensureCharges();
+  if(pivot.charges) data.charges = JSON.parse(JSON.stringify(pivot.charges));
+  
+  if(proj.progress){
+    data.progress = { percent: proj.progress.percent ?? 0, label: proj.progress.label || "" };
+  } else if (pivot.progress) {
+    data.progress = { percent: pivot.progress.percent ?? 0, label: pivot.progress.label || "" };
   }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  setupPinchToZoom();
-  setupInfoPopovers();
-  renderAll();
-
-  // Tiroir "Comprendre cet écran" (replié par défaut)
-  $("btnToggleGuide").addEventListener("click", () => {
-    const drawer = $("guideDrawer");
-    const btn = $("btnToggleGuide");
-    const isOpen = drawer.classList.toggle("open");
-    btn.classList.toggle("open", isOpen);
-    btn.setAttribute("aria-expanded", String(isOpen));
-  });
-
-  // Boutons Zoom rapides
-  $("btnZoomOut").addEventListener("click", () => setZoom(currentZoom - 0.10));
-  $("btnZoomIn").addEventListener("click", () => setZoom(currentZoom + 0.10));
-  $("btnZoomReset").addEventListener("click", () => { setZoom(1); toast("Zoom réinitialisé à 100 %"); });
-  $("btnZoomFit").addEventListener("click", fitZoomToScreen);
-
-  $("btnRefresh").addEventListener("click", () => {
-    renderAll();
-    toast("Synthèse réactualisée 🔄");
-  });
-  $("btnPdf").addEventListener("click", () => {
-    const content = $("zoomContent");
-    if(content) content.style.zoom = 1;
-    window.print();
-  });
-  $("btnSaveJson").addEventListener("click", downloadGov);
-
-  const openImportPicker = () => { $("fileInput").value = ""; $("fileInput").click(); };
-  $("btnImport").addEventListener("click", openImportPicker);
-  $("btnOnboardImport").addEventListener("click", openImportPicker);
-  $("fileInput").addEventListener("change", e => importGov(e.target.files?.[0]));
-
-  window.addEventListener("storage", ev => {
-    if(ev.key === STORAGE_KEY) renderAll();
-  });
-  try{
-    const bc = new BroadcastChannel("dnsi-gouvernance");
-    bc.onmessage = ev => {
-      if(ev?.data?.type === "GOUVERNANCE_UPDATED") renderAll();
+  ensureBudgetChargesProjet();
+  if(pivot.budget){
+    const pb = pivot.budget || {};
+    data.budget = {
+      year: (pb.year != null ? pb.year : data.budget.year),
+      currency: pb.currency || data.budget.currency || "EUR",
+      amount: (pb.amount != null ? pb.amount : (data.budget.amount ?? 0)),
+      amountK: (pb.amountK != null ? pb.amountK : ((pb.amount!=null)? Math.round((+pb.amount||0)/1000) : (data.budget.amountK ?? 0))),
+      comment: pb.comment || ""
     };
-  }catch(e){}
-
-  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
+  if(pivot.chargesProjet){
+    const pc = pivot.chargesProjet || {};
+    data.chargesProjet.unit = pc.unit || data.chargesProjet.unit || "jours";
+    data.chargesProjet.assumption = pc.assumption || "";
+    if(Array.isArray(pc.teams)){
+      data.chargesProjet.teams = pc.teams.map(t=>({
+        code: t.code, label: t.label || t.code, estimated: (t.estimated != null ? t.estimated : 0)
+      }));
+    }
+    data.chargesProjet.totalEstimated = (pc.totalEstimated != null) ? pc.totalEstimated : (data.chargesProjet.teams||[]).reduce((s,t)=>s+(+t.estimated||0),0);
+    // Préservation des sollicitations datées, de l'enveloppe initiale et de byYear (V1.18)
+    data.chargesProjet.demandes = Array.isArray(pc.demandes) ? JSON.parse(JSON.stringify(pc.demandes)) : [];
+    if(pc.initialEnvelope && typeof pc.initialEnvelope === "object"){
+      data.chargesProjet.initialEnvelope = JSON.parse(JSON.stringify(pc.initialEnvelope));
+    } else if(data.chargesProjet.initialEnvelope){
+      delete data.chargesProjet.initialEnvelope;
+    }
+    if(pc.byYear && typeof pc.byYear === "object"){
+      data.chargesProjet.byYear = JSON.parse(JSON.stringify(pc.byYear));
+    } else if(data.chargesProjet.byYear){
+      delete data.chargesProjet.byYear;
+    }
+  }
+
+  renderAll();
+}
+
+function saveJson(){
+  try{
+    try {
+        const raw = localStorage.getItem("currentProjectJson");
+        if(raw) {
+            const parsed = JSON.parse(raw);
+            if(parsed && parsed.project) pivotModel = parsed;
+        }
+    } catch(e) {}
+
+    let out;
+    if(pivotModel){
+      // Sauvegarder demandes[]/initialEnvelope/byYear présents sur le dernier pivot en mémoire avant sync
+      const storedDemandes = Array.isArray(pivotModel.chargesProjet?.demandes) ? JSON.parse(JSON.stringify(pivotModel.chargesProjet.demandes)) : [];
+      const storedEnvelope = pivotModel.chargesProjet?.initialEnvelope ? JSON.parse(JSON.stringify(pivotModel.chargesProjet.initialEnvelope)) : null;
+      const storedByYear   = (pivotModel.chargesProjet?.byYear && typeof pivotModel.chargesProjet.byYear === "object") ? JSON.parse(JSON.stringify(pivotModel.chargesProjet.byYear)) : null;
+
+      syncDataIntoPivot(pivotModel);
+      out = JSON.parse(JSON.stringify(pivotModel));
+      
+      if(!out.project) out.project = {};
+      if(!out.project.meteo) out.project.meteo = {};
+      
+      const tIcon = (data.Tendance || "").toLowerCase();
+      let color;
+      if(tIcon === "soleil")                 color = "vert";
+      else if(tIcon === "soleil_nuages")     color = "orange";
+      else                                   color = "rouge";
+
+      out.project.meteo.situation = data.Tendance || "soleil_nuages";
+      out.project.meteo.tendance  = data.Tendance_code || "stable";
+      out.project.meteo.color     = color;
+      out.project.meteo.resume    = data.Description || out.project.meteo.resume || "";
+      
+      out.project.meteo.statutPlanning   = data.Statut_planning || "Vert";
+      out.project.meteo.statutPerimetre  = data.Statut_perimetre || "Vert";
+      out.project.meteo.statutRessources = data.Statut_ressources || "Vert";
+
+      out.project.meteo.actionsRealisees       = data.Actions_realisees.slice();
+      out.project.meteo.actionsEnCours         = data.Actions_en_cours.slice();
+      out.project.meteo.pointsAttention        = data.Points_attention.slice();
+      out.project.meteo.tendanceDetail         = data.Tendance_detail || out.project.meteo.tendanceDetail || "";
+
+      if(out.meteo) delete out.meteo;
+
+      if(!out.project.actors) out.project.actors = {};
+      out.project.actors.directeurProjet = data.Acteur_CP      || "";
+      out.project.actors.expertMetier    = data.Acteur_Metier  || "";
+      out.project.actors.moe             = data.Acteur_MOE     || "";
+      out.project.actors.prestataire     = data.Acteur_Presta  || "";
+      out.project.phaseCourante          = data.Phase_projet   || out.project.phaseCourante || "";
+      out.project.updatedAt              = new Date().toISOString();
+      
+      ensureCharges();
+      if(data.charges) out.charges = JSON.parse(JSON.stringify(data.charges));
+      
+      if(data.progress){
+        if (!out.project.progress) out.project.progress = {};
+        out.project.progress.percent = data.progress.percent || 0;
+        out.project.progress.label = data.progress.label || "";
+        
+        if(out.progress) delete out.progress;
+      }
+
+      ensureBudgetChargesProjet();
+      out.budget = JSON.parse(JSON.stringify(data.budget || {}));
+      out.chargesProjet = JSON.parse(JSON.stringify(data.chargesProjet || {}));
+      if((!Array.isArray(out.chargesProjet.demandes) || out.chargesProjet.demandes.length === 0) && storedDemandes.length > 0){
+        out.chargesProjet.demandes = storedDemandes;
+      }
+      if(!out.chargesProjet.initialEnvelope && storedEnvelope){
+        out.chargesProjet.initialEnvelope = storedEnvelope;
+      }
+      if((!out.chargesProjet.byYear || Object.keys(out.chargesProjet.byYear).length === 0) && storedByYear && Object.keys(storedByYear).length > 0){
+        out.chargesProjet.byYear = storedByYear;
+      }
+
+    }else{
+      out = data;
+    }
+
+    if(pivotModel){ pivotModel = out; }
+    const json = JSON.stringify(out,null,2);
+
+    try{
+      localStorage.setItem("currentProjectJson", json);
+      clearAutoSave();
+    }catch(e){
+      console.warn("localStorage non disponible.", e);
+    }
+
+    const blob = new Blob([json],{type:"application/json"});
+    const a = document.createElement("a");
+    const d = (data.Date_meteo || new Date().toISOString().slice(0,10)).replace(/[^0-9-]/g,"");
+    a.href = URL.createObjectURL(blob);
+    a.download = `fiche_projet_${(data.Nom_du_projet || "modele").replace(/[^\w\-]+/g,"-")}_${d}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },0);
+  }catch(e){
+    console.error(e);
+    alert("Téléchargement bloqué ou JSON trop lourd. Enregistre d’abord le fichier en local puis rouvre-le dans le navigateur.");
+  }
+}
+
+function triggerImport(){
+  const i = $("#importInput");
+  i.value = "";
+  i.click();
+}
+function doImport(inp){
+  const f = inp && inp.files && inp.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const text = String(e.target.result || "");
+    try{
+      const parsed = JSON.parse(text);
+      if(parsed && parsed.project && (parsed.phases || parsed.feuilleDeRoute)){
+        applyPivotToMeteo(parsed);
+      }else{
+        pivotModel = null;
+        data = parsed;
+        renderAll();
+      }
+      try{
+        const toStore = pivotModel ? pivotModel : data;
+        localStorage.setItem("currentProjectJson", JSON.stringify(toStore));
+      }catch(e){
+        console.warn("localStorage non disponible.", e);
+      }
+      autoSaveToLocalStorage();
+      alert("Modèle importé ✅");
+    }catch(err){
+      console.error(err);
+      if(text.trim().startsWith("<")){
+        alert("Fichier HTML importé au lieu du JSON. Utilise le fichier .json.");
+      }else{
+        alert("JSON invalide.");
+      }
+    }
+  };
+  r.readAsText(f,"utf-8");
+}
+
+function loadFromPortalIfAny(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    const fromPortal = params.get("from") === "portal" || params.get("from") === "fiche-projet";
+    if(!fromPortal) return false;
+
+    const raw = localStorage.getItem("currentProjectJson");
+    if(!raw){
+      console.warn("currentProjectJson absent du localStorage.");
+      return false;
+    }
+
+    const parsed = JSON.parse(raw);
+
+    if(parsed && parsed.project && (parsed.phases || parsed.feuilleDeRoute)){
+      applyPivotToMeteo(parsed);
+    }else{
+      pivotModel = null;
+      data = parsed;
+      renderAll();
+    }
+    return true;
+  }catch(e){
+    console.error("Erreur chargement portail :", e);
+    return false;
+  }
+}
+
+function updateBudgetAmountK(v){
+  ensureCharges();
+  const n = parseFloat(v);
+  const k = isFinite(n) ? n : 0;
+  if(!data.budget) data.budget = { year: (data.charges && data.charges.referenceYear) || 2026, currency:"EUR", amount:0, amountK:0, comment:"" };
+  data.budget.amountK = k;
+  data.budget.amount  = Math.round(k * 1000);
+  renderBudgetChargesProjet();
+}
+
+function updateBudgetYear(v){
+  ensureCharges();
+  const n = parseInt(v,10);
+  if(!data.budget) data.budget = { year: 2026, currency:"EUR", amount:0, amountK:0, comment:"" };
+  data.budget.year = isFinite(n) ? n : (data.budget.year || 2026);
+}
+
+function updateBudgetComment(v){
+  ensureCharges();
+  if(!data.budget) data.budget = { year: 2026, currency:"EUR", amount:0, amountK:0, comment:"" };
+  data.budget.comment = (v || "").toString();
+  renderBudgetChargesProjet();
+}
+
+function updateChargesProjetTeam(code, v){
+  const n = parseFloat(v);
+  const val = isFinite(n) ? n : 0;
+  ensureBudgetChargesProjet();
+  let t = data.chargesProjet.teams.find(x=>x.code===code);
+  if(!t){
+    const labels = { ETUDES:"Études / Pilotage", PIIA:"PIIA / Données / Interfaces", TIRS:"TIRS / Infra / Réseau", SSI:"SSI" };
+    t = { code, label: labels[code] || code, estimated: 0 };
+    data.chargesProjet.teams.push(t);
+  }
+  t.estimated = val;
+  data.chargesProjet.totalEstimated = data.chargesProjet.teams.reduce((s,x)=>s + (+x.estimated||0), 0);
+  renderBudgetChargesProjet();
+}
+
+function updateChargesProjetAssumption(v){
+  ensureBudgetChargesProjet();
+  data.chargesProjet.assumption = (v || "").toString();
+  renderBudgetChargesProjet();
+}
+
+function refreshFromStorage(){
+  try{
+    const raw = localStorage.getItem("currentProjectJson");
+    if(!raw){ alert("Aucun projet en mémoire (localStorage)."); return; }
+    const parsed = JSON.parse(raw);
+    if(parsed && parsed.project && (parsed.phases || parsed.feuilleDeRoute)){
+      applyPivotToMeteo(parsed);
+    }else{
+      pivotModel = null;
+      data = parsed;
+      renderAll();
+    }
+    updateSentinelleUI();
+    alert("Projet réactualisé ✅");
+  }catch(e){
+    console.error(e);
+    alert("Impossible de réactualiser : projet en mémoire invalide.");
+  }
+}
+
+function projectIsReady(){
+  if(pivotModel) return true;
+  const descOK = data.Description && data.Description.trim().length > 10;
+  return !!descOK;
+}
+
+function openSupport(target, url){
+  if(!projectIsReady()){
+    alert("Complétez d’abord la présentation du projet (ou importez un JSON existant) avant d’ouvrir ce support.");
+    return;
+  }
+  try{
+    const existing = localStorage.getItem("currentProjectJson");
+    if(!existing){
+      const toStore = pivotModel ? pivotModel : data;
+      localStorage.setItem("currentProjectJson", JSON.stringify(toStore));
+    }
+  }catch(e){}
+  window.open(url + "?from=portal", "_blank");
+}
+
+function openFeuilleDeRoute(){ openSupport("fiche-projet","GOLD_FeuilleDeRoute.html"); }
+function openRessources(){ openSupport("fiche-projet","GOLD_Ressources.html"); }
+function openMeteo(){ openSupport("fiche-projet","GOLD_FicheMeteo.html"); }
+function openRaci(){ openSupport("fiche-projet","GOLD_RACI.html"); }
+function openPlanningDetaille(){ openSupport("fiche-projet","GOLD_Planning.html"); }
+function openConges(){ openSupport("fiche-projet","GOLD_Conges.html"); }
+document.addEventListener("DOMContentLoaded", ()=>{
+  const loaded = loadFromPortalIfAny();
+  
+  if(loaded){
+    try{ clearAutoSave(); }catch(e){}
+    
+    // 🛑 ÉVOLUTION : Forcer la Sentinelle à OFF au chargement du JSON
+    if(pivotModel && pivotModel.config) pivotModel.config.sentinelleActive = false;
+    
+    updateSentinelleUI();
+    return;
+  }
+  
+  try{ restoreAutoSaveIfAny(); }catch(e){}
+  renderAll();
+  
+  // 🛑 ÉVOLUTION : Forcer la Sentinelle à OFF au chargement depuis le cache
+  if(pivotModel && pivotModel.config) pivotModel.config.sentinelleActive = false;
+  
+  updateSentinelleUI();
 });
 </script>
 </body>
