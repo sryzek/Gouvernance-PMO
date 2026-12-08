@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Gouvernance — Portefeuille projets (PPM V3.0)</title>
+  <title>Gouvernance — Portefeuille projets (PPM V3.1)</title>
   <meta name="theme-color" content="#C10F1A"/>
   <link rel="manifest" href="./manifest.json"/>
   <link rel="icon" type="image/png" href="./icon.png"/>
@@ -702,6 +702,21 @@
       text-align:center; color:var(--muted); font-size:11.5px; margin-top:12px;
     }
 
+    /* Badges cycle de vie Ressources & Audit anti-écrasement (V3.1) */
+    .b-wf-soumise{border-color:#93c5fd; background:#dbeafe; color:#1d4ed8;}
+    .b-wf-validee{border-color:#86efac; background:#dcfce7; color:#166534;}
+    .b-wf-rev{border-color:#fdba74; background:#ffedd5; color:#9a3412;}
+    .b-wf-draft{border-color:#cbd5e1; background:#f1f5f9; color:#475569;}
+    .b-wf-bad{border-color:#fca5a5; background:#fee2e2; color:#991b1b;}
+    .conflict-box{
+      margin-bottom:14px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:#fef2f2;
+      border:1px solid #fca5a5;
+      border-left:5px solid #dc2626;
+    }
+
     /* Largeurs de colonnes PPM (8 colonnes alignées — Option A sans colonne Actions) */
     th.col-id, td.col-id{ width:145px; }
     th.col-proj, td.col-proj{ width:320px; }
@@ -720,7 +735,7 @@
       <div class="brand">
         <div class="badge">DNSI</div>
         <div class="titles">
-          <div class="h1">Portefeuille projets — PPM V3.0</div>
+          <div class="h1">Portefeuille projets — PPM V3.1</div>
           <div class="sub" id="govName">Gouvernance ➔ Programme ➔ Projet / Idée (Pont Supports Projet)</div>
         </div>
       </div>
@@ -734,7 +749,7 @@
     </div>
   </header>
 
-  <!-- Navigation 5 Piliers (0. Synthèse en maître) -->
+  <!-- Navigation 6 Piliers (Option A — 0. Synthèse en maître) -->
   <nav class="ppm-nav no-print">
     <div class="ppm-nav-row">
       <div class="ppm-links">
@@ -742,7 +757,8 @@
         <a class="ppm-link" href="Gouvernance - 1. Programmes.html">🎯 1. Programmes</a>
         <a class="ppm-link active" href="Gouvernance - 2. Portefeuille.html">📚 2. Portefeuille Projets</a>
         <a class="ppm-link" href="Gouvernance - 3. Capacite.html">⚙️ 3. Capacité DNSI</a>
-        <a class="ppm-link" href="Gouvernance - 4. Strategie.html">🧠 4. Stratégie & Arbitrage</a>
+        <a class="ppm-link" href="Gouvernance - 4. Revue_Ressources.html">👥 4. Revue Ressources</a>
+        <a class="ppm-link" href="Gouvernance - 5. Strategie.html">🧠 5. Stratégie & Arbitrage</a>
       </div>
       <div class="small">
         <span class="chip" id="chipSync">—</span>
@@ -867,6 +883,9 @@
             <option value="without">💡 Idées & Pré-Cadrages</option>
             <option value="engaged">⚡ Engagés en Stratégie</option>
             <option value="codir">⭐ Phares CODIR</option>
+            <option value="res_soumise">📤 Ressources soumises (à arbitrer)</option>
+            <option value="res_rev">🟠 Révision Ressources en cours</option>
+            <option value="res_validee">🟢 Ressources validées PMO</option>
           </select>
           <button class="btn2 ghost" id="btnResetFilters" style="padding:6px 10px; font-size:15px;" title="Effacer les filtres">✖</button>
         </div>
@@ -889,7 +908,7 @@
             <tfoot id="tfootTotals"></tfoot>
           </table>
         </div>
-        <div class="footer-ver">Gouvernance DNSI — Support 2 : Portefeuille projets (PPM V3.0) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
+        <div class="footer-ver">Gouvernance DNSI — Support 2 : Portefeuille projets (PPM V3.1) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
       </div>
     </section>
   </main>
@@ -1060,6 +1079,17 @@
         <button class="btn2 ghost" onclick="el('modalIntegration').style.display='none'">✕</button>
       </div>
       <div class="modal-body">
+        <!-- Section anti-écrasement pmoSyncVersion (V3.1) -->
+        <div id="conflictSection" class="conflict-box" style="display:none;">
+          <div style="font-weight:900; font-size:13.5px; color:#991b1b; margin-bottom:4px;">
+            🔴 Anciennes versions détectées — Protection anti-écrasement activée (<span id="intConflictCount">0</span>)
+          </div>
+          <div class="small" style="color:#7f1d1d; margin-bottom:8px;">
+            Le fichier déposé par le CDP a un socle PMO antérieur à la dernière revue. Par sécurité, l'arbitrage Ressources existant (<b>workflow</b>, <b>demandes</b>, <b>historique</b>) a été <b>conservé intact</b> et seules les infos générales du projet ont été mises à jour.
+          </div>
+          <div class="report-list" id="listConflicts" style="background:#fff; border-color:#fecaca;"></div>
+        </div>
+
         <div style="font-weight:900; font-size:14px; color:#166534; margin-bottom:6px;">
           ✅ Projets chargés / mis à jour (<span id="intUpdatedCount">0</span>)
         </div>
@@ -1073,14 +1103,15 @@
         </div>
         <div class="report-list" id="listMissing"></div>
       </div>
-      <div class="modal-foot">
+      <div class="modal-foot split">
+        <a class="btn2 dark" href="Gouvernance - 4. Revue_Ressources.html" style="text-decoration:none;">👥 Passer en 4. Revue Ressources ➔</a>
         <button class="btn2 green" onclick="el('modalIntegration').style.display='none'">Fermer le rapport</button>
       </div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = "V3.0";
+    const APP_VERSION = "V3.1";
     const SUPPORT_PROJECT_URL = "https://sryzek.github.io/Gestion-supports-projet-/";
     const STORAGE_KEY = "GOUVERNANCE_JSON";
     const ZOOM_MIN = 0.35;
@@ -1192,6 +1223,14 @@
       const id = String(projectId || "").trim();
       if(!id) return;
       saveGov(GOV);
+      // Double sécurité V3.1 : pré-charger le pivot cible dans currentProjectJson et purger l'ancien brouillon FicheProjet
+      try{
+        const piv = GOV?.portefeuille?.pivotsById?.[id];
+        if(piv && typeof piv === "object"){
+          localStorage.setItem("currentProjectJson", JSON.stringify(piv));
+          localStorage.removeItem("SIGF_FICHE_PROJET_AUTOSAVE");
+        }
+      }catch(e){}
       window.open(`${SUPPORT_PROJECT_URL}?id=${encodeURIComponent(id)}&from=ppm`, '_blank');
     }
 
@@ -1230,14 +1269,26 @@
       const priorite = normalizePriorityValue(p.priorite ?? p.prio ?? "P2");
       const has_pivot = !!(p.has_pivot ?? p.hasPivot);
 
+      const rawByTeam = (p?.charges?.byTeam && typeof p.charges.byTeam === "object") ? p.charges.byTeam : null;
+      let byTeam = rawByTeam ? {
+        ETUDES: Math.max(0, Number(rawByTeam.ETUDES) || 0),
+        PIIA:   Math.max(0, Number(rawByTeam.PIIA)   || 0),
+        TIRS:   Math.max(0, Number(rawByTeam.TIRS)   || 0),
+        SSI:    Math.max(0, Number(rawByTeam.SSI)    || 0)
+      } : null;
+
       let cdp = Number(p?.charges?.cdp ?? 0);
       let mco = Number(p?.charges?.mco ?? 0);
       let tot = Number(p?.charges?.total ?? p.charge_estimee_jours ?? p.charge ?? 0);
-      if(tot > 0 && cdp === 0 && mco === 0){
+      if(byTeam && (byTeam.ETUDES + byTeam.PIIA + byTeam.TIRS + byTeam.SSI) > 0){
+        cdp = Math.round((byTeam.ETUDES + byTeam.PIIA) * 10) / 10;
+        mco = Math.round((byTeam.TIRS + byTeam.SSI) * 10) / 10;
+        tot = Math.round((cdp + mco) * 10) / 10;
+      } else if(tot > 0 && cdp === 0 && mco === 0){
         cdp = Math.round(tot * 0.7);
         mco = Math.max(0, tot - cdp);
       } else if(cdp > 0 || mco > 0){
-        tot = cdp + mco;
+        tot = Math.round((cdp + mco) * 10) / 10;
       }
 
       const invK = Number(p?.budget?.investK ?? p?.budget?.amountK ?? p?.budget?.k ?? 0);
@@ -1262,7 +1313,7 @@
         avancement: av,
         avancement_pct: av,
         budget: { year: Number(p?.budget?.year ?? 2026), amountK: invK, investK: invK, fonctK },
-        charges: { unite: "jours", cdp, mco, total: tot },
+        charges: byTeam ? { unite: "jours", cdp, mco, total: tot, byTeam } : { unite: "jours", cdp, mco, total: tot },
         charge_estimee_jours: tot,
         _last_pivot_update_at: p._last_pivot_update_at || p.updatedAt || p._created_at || nowISO()
       };
@@ -1341,6 +1392,47 @@
       return `<span class="badge b-orphan" title="Non rattaché à un programme">⚠️ Hors programme</span>`;
     }
 
+
+    function getRessourcesWfInfo(projectId){
+      const piv = GOV?.portefeuille?.pivotsById?.[String(projectId)];
+      const cp = piv?.chargesProjet;
+      if(!cp || typeof cp !== "object") return null;
+      const wf = (cp.workflow && typeof cp.workflow === "object") ? cp.workflow : null;
+      const nbDem = Array.isArray(cp.demandes) ? cp.demandes.length : 0;
+      if(!wf && nbDem === 0) return null;
+      const statut = wf?.statut || (nbDem > 0 ? "brouillon" : "");
+      return {
+        statut,
+        revision: Number(wf?.revision || 0),
+        pmoSyncVersion: Number(wf?.pmoSyncVersion || 0),
+        reponseNonLue: !!wf?.reponseNonLue,
+        nbDem
+      };
+    }
+
+    function ressourcesWfBadgeHtml(projectId){
+      const info = getRessourcesWfInfo(projectId);
+      if(!info || !info.statut) return "";
+      const rev = info.revision ? ` V${info.revision}` : "";
+      const syncTitle = `Socle PMO #${info.pmoSyncVersion} · ${info.nbDem} sollicitation(s)`;
+      if(info.statut === "soumise"){
+        return `<span class="badge b-wf-soumise" title="Demande de ressources soumise à arbitrer en 4. Revue Ressources (${syncTitle})">📤 Res. soumise${rev}</span>`;
+      }
+      if(info.statut === "validee"){
+        return `<span class="badge b-wf-validee" title="Demande de ressources validée en revue PMO (${syncTitle})">🟢 Res. validée${rev}</span>`;
+      }
+      if(info.statut === "revision_proposee"){
+        return `<span class="badge b-wf-rev" title="Décalage proposé par le PMO en attente de réponse CDP (${syncTitle})">🟠 Révision PMO${rev}</span>`;
+      }
+      if(info.statut === "desynchronisee"){
+        return `<span class="badge b-wf-bad" title="Feuille de route modifiée depuis validation (${syncTitle})">⚠️ Avenant res.</span>`;
+      }
+      if(info.nbDem > 0){
+        return `<span class="badge b-wf-draft" title="Brouillon Ressources en préparation côté CDP (${syncTitle})">📝 Res. brouillon</span>`;
+      }
+      return "";
+    }
+
     function statusBadge(hasPivot, status) {
       if(hasPivot) return `<span class="badge b-pivot">✅ Lancé</span>`;
       if(status === "pre_cadrage") return `<span class="badge b-precad">🔍 Pré-cadrage</span>`;
@@ -1376,6 +1468,9 @@
         if(pv === "without" && p.has_pivot) return false;
         if(pv === "engaged" && !stratSets.lances.has(String(p.id))) return false;
         if(pv === "codir" && !stratSets.synthese.has(String(p.id))) return false;
+        if(pv === "res_soumise" && getRessourcesWfInfo(p.id)?.statut !== "soumise") return false;
+        if(pv === "res_rev" && getRessourcesWfInfo(p.id)?.statut !== "revision_proposee") return false;
+        if(pv === "res_validee" && getRessourcesWfInfo(p.id)?.statut !== "validee") return false;
         return true;
       });
     }
@@ -1531,7 +1626,9 @@
         let chargeHtml = "—";
         if(statusVal === "pre_cadrage" || p.has_pivot) {
           budgetHtml = `<div><b>Inv: ${bInv.toLocaleString("fr-FR")}k</b></div><div class="small">Fct: ${bFct.toLocaleString("fr-FR")}k/an</div>`;
-          chargeHtml = `<div><b>Tot: ${totVal.toLocaleString("fr-FR")} j</b></div><div class="small">CDP:${cdpVal} · MCO:${mcoVal}</div>`;
+          const bt = p?.charges?.byTeam;
+          const teamSub = bt ? `ET:${bt.ETUDES}·PI:${bt.PIIA}·TI:${bt.TIRS}·SS:${bt.SSI}` : `CDP:${cdpVal} · MCO:${mcoVal}`;
+          chargeHtml = `<div><b>Tot: ${totVal.toLocaleString("fr-FR")} j</b></div><div class="small" title="${escapeHtml(teamSub)}">${escapeHtml(teamSub)}</div>`;
         }
 
         const phaseTxt = p.has_pivot
@@ -1545,8 +1642,9 @@
             <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:5px;">
               ${statusBadge(p.has_pivot, statusVal)}
               ${hasFullPivot ? `<span class="badge" style="border-color:#93c5fd; background:#eff6ff; color:#1d4ed8;" title="Pivot complet présent en mémoire">🔗 Pivot</span>` : ""}
-              ${isEngaged ? `<span class="badge b-eng" title="Engagé dans le scénario actif de 4. Stratégie">⚡ Engagé</span>` : ""}
+              ${isEngaged ? `<span class="badge b-eng" title="Engagé dans le scénario actif de 5. Stratégie">⚡ Engagé</span>` : ""}
               ${isCodir ? `<span class="badge b-star" title="Mis en avant dans 0. Synthèse CODIR">⭐ CODIR</span>` : ""}
+              ${ressourcesWfBadgeHtml(p.id)}
               ${programmeBadge(p)}
             </div>
           </td>
@@ -1842,11 +1940,14 @@
           totalEstimated: proj.charges?.total || 0,
           assumption: "Chiffrage macro initial PMO",
           teams: [
-            { code: "ETUDES", label: "Études / Pilotage", estimated: proj.charges?.cdp || 0 },
-            { code: "PIIA", label: "PIIA / Données / Interfaces", estimated: 0 },
-            { code: "TIRS", label: "TIRS / Infra / Réseau", estimated: proj.charges?.mco || 0 },
-            { code: "SSI", label: "SSI", estimated: 0 }
-          ]
+            { code: "ETUDES", label: "Études / Pilotage", estimated: proj.charges?.byTeam?.ETUDES ?? (proj.charges?.cdp || 0) },
+            { code: "PIIA", label: "PIIA / Données / Interfaces", estimated: proj.charges?.byTeam?.PIIA ?? 0 },
+            { code: "TIRS", label: "TIRS / Infra / Réseau", estimated: proj.charges?.byTeam?.TIRS ?? (proj.charges?.mco || 0) },
+            { code: "SSI", label: "SSI", estimated: proj.charges?.byTeam?.SSI ?? 0 }
+          ],
+          demandes: [],
+          workflow: { statut: "brouillon", revision: 0, pmoSyncVersion: 0, soumiseLe: "", noteSoumission: "", revueLe: "", revuePar: "", commentaireRevue: "", reponseNonLue: false, fingerprintValide: "", memoRevue: null },
+          historique: []
         },
         phases: [],
         actors: [],
@@ -1869,15 +1970,43 @@
     }
 
     /* =============================
-       Entrée 2 : Audit & Chargement JSON CDP (Douane 4 pôles + pivotsById)
+       Entrée 2 : Audit & Chargement JSON CDP (Guichet unique Teams + Anti-écrasement pmoSyncVersion)
     ============================== */
+    let pendingImportConflicts = {};
+
+    function extractCharges4Teams(pivotObj, projNode){
+      const byTeam = { ETUDES: 0, PIIA: 0, TIRS: 0, SSI: 0 };
+      const cpObj = pivotObj?.chargesProjet || projNode?.chargesProjet;
+      let hasTeams = false;
+      if(cpObj && Array.isArray(cpObj.teams) && cpObj.teams.length > 0){
+        for(const t of cpObj.teams){
+          const code = String(t.code || "").toUpperCase();
+          const est = Math.max(0, Number(t.estimated ?? t.estimation ?? t.jours ?? 0) || 0);
+          if(code === "ETUDES" || code === "CDP"){ byTeam.ETUDES += est; hasTeams = true; }
+          else if(code === "PIIA" || code === "PITA"){ byTeam.PIIA += est; hasTeams = true; }
+          else if(code === "TIRS" || code === "INFRA" || code === "MCO"){ byTeam.TIRS += est; hasTeams = true; }
+          else if(code === "SSI"){ byTeam.SSI += est; hasTeams = true; }
+          else { byTeam.ETUDES += est; hasTeams = true; }
+        }
+      }
+      if(!hasTeams){
+        const fallback = Math.max(0, Number(projNode?.charge || projNode?.charge_estimee_jours || 0) || 0);
+        byTeam.ETUDES = fallback;
+      }
+      const cdpJ = Math.round((byTeam.ETUDES + byTeam.PIIA) * 10) / 10;
+      const mcoJ = Math.round((byTeam.TIRS + byTeam.SSI) * 10) / 10;
+      const totJ = Math.round((cdpJ + mcoJ) * 10) / 10;
+      return { unite: "jours", cdp: cdpJ, mco: mcoJ, total: totJ, byTeam };
+    }
+
     async function handlePivots(files){
       const arr = Array.from(files || []);
       if(!arr.length) return;
       const projects = GOV.portefeuille.projets;
       GOV.portefeuille.pivotsById = GOV.portefeuille.pivotsById || {};
+      pendingImportConflicts = {};
       const seen = new Set();
-      const report = { updated: [], created: [], missing: [] };
+      const report = { updated: [], created: [], missing: [], conflicts: [], syncMetaById: {} };
 
       for(const f of arr){
         try{
@@ -1896,26 +2025,50 @@
           const progFromPivot = String(proj.programmeId || "").trim();
           const avPct = Math.max(0, Math.min(100, Number(proj?.progress?.percent ?? j?.progress?.percent ?? 0) || 0));
 
-          // Agrégation complète des pôles (format SIGF : ETUDES+PIIA -> CDP ; TIRS+SSI -> MCO)
-          let cdpJ = 0, mcoJ = 0;
-          const cpObj = j.chargesProjet || proj.chargesProjet;
-          if(cpObj && Array.isArray(cpObj.teams) && cpObj.teams.length > 0){
-            for(const t of cpObj.teams){
-              const code = String(t.code || "").toUpperCase();
-              const est = Number(t.estimated ?? t.estimation ?? t.jours ?? 0) || 0;
-              if(["MCO", "INFRA", "TIRS", "SSI"].includes(code)) mcoJ += est;
-              else cdpJ += est;
+          // Contrôle anti-écrasement pmoSyncVersion (V3.1)
+          const prevPivot = GOV.portefeuille.pivotsById[id] || null;
+          const govSync = Number(prevPivot?.chargesProjet?.workflow?.pmoSyncVersion || 0);
+          const govRevueLe = prevPivot?.chargesProjet?.workflow?.revueLe || "";
+          const incWf = j?.chargesProjet?.workflow || null;
+          const incSync = Number(incWf?.pmoSyncVersion || 0);
+          const incUnread = !!incWf?.reponseNonLue;
+
+          let pivotToStore = j;
+          let syncStatus = "ok"; // "ok" | "unread" | "stale_protected"
+
+          if(prevPivot && govSync > 0 && incSync < govSync){
+            // Fichier CDP plus ancien que la dernière revue PMO : on protège chargesProjet par défaut
+            syncStatus = "stale_protected";
+            pendingImportConflicts[id] = {
+              rawFilePivot: JSON.parse(JSON.stringify(j)),
+              fileName: f.name,
+              incSync,
+              govSync,
+              govRevueLe
+            };
+            pivotToStore = JSON.parse(JSON.stringify(j));
+            if(prevPivot.chargesProjet){
+              pivotToStore.chargesProjet = JSON.parse(JSON.stringify(prevPivot.chargesProjet));
             }
-          } else {
-            cdpJ = Number(proj.charge || proj.charge_estimee_jours || 0) || 0;
+          } else if(incSync === govSync && incUnread){
+            syncStatus = "unread";
           }
 
-          const bObj = j.budget || proj.budget || {};
+          report.syncMetaById[id] = {
+            syncStatus,
+            incSync,
+            govSync: Math.max(govSync, incSync),
+            wfStatut: pivotToStore?.chargesProjet?.workflow?.statut || "",
+            wfRev: Number(pivotToStore?.chargesProjet?.workflow?.revision || 0)
+          };
+
+          const chargesObj = extractCharges4Teams(pivotToStore, proj);
+          const bObj = pivotToStore.budget || proj.budget || {};
           const bInv = Number(bObj.investK ?? bObj.amountK ?? (bObj.amount != null ? Math.round(Number(bObj.amount)/1000) : 0)) || 0;
           const bFct = Number(bObj.fonctK ?? 0) || 0;
 
-          // Mémorisation du pivot complet pour le pont contextualisé vers Gestion-supports-projet-
-          GOV.portefeuille.pivotsById[id] = j;
+          // Mémorisation du pivot complet pour le pont contextualisé vers Supports Projet & 4. Revue Ressources
+          GOV.portefeuille.pivotsById[id] = pivotToStore;
 
           const existing = projects.find(x => String(x.id) === id);
           if(existing){
@@ -1933,17 +2086,18 @@
               existing.programme_id = progFromPivot;
               existing.axe_strategique = progFromPivot;
             }
-            existing.charges = { unite:"jours", cdp:cdpJ, mco:mcoJ, total:cdpJ+mcoJ };
-            existing.charge_estimee_jours = cdpJ + mcoJ;
+            existing.charges = chargesObj;
+            existing.charge_estimee_jours = chargesObj.total;
             existing.budget = { year: bObj.year || existing.budget?.year || 2026, investK: bInv, fonctK: bFct || existing.budget?.fonctK || 0, amountK: bInv };
-            report.updated.push(existing);
+            if(syncStatus === "stale_protected") report.conflicts.push(existing);
+            else report.updated.push(existing);
           }else{
             const newP = normalizeProjectRecord({
               id, nom: name, cdp_nom: cdp, has_pivot: true, phase: proj.phaseCourante || "Lancé",
               direction: proj.domain || proj.directionPorteuse || "",
               programme_id: progFromPivot,
               avancement: avPct,
-              _last_pivot_update_at: pDate, charges: { cdp:cdpJ, mco:mcoJ, total: cdpJ+mcoJ },
+              _last_pivot_update_at: pDate, charges: chargesObj,
               budget: { year: bObj.year || 2026, investK: bInv, fonctK: bFct }
             });
             projects.push(newP);
@@ -1959,22 +2113,82 @@
       saveGov(GOV); render(); showIntegrationReport(report);
     }
 
+    function forceImportConflictPivot(projectId){
+      const conf = pendingImportConflicts[projectId];
+      if(!conf || !conf.rawFilePivot) return;
+      if(!confirm(`⚠️ Forcer l'import complet du fichier « ${conf.fileName} » (Socle PMO #${conf.incSync}) ?
+
+Cela écrasera l'arbitrage PMO #${conf.govSync} actuellement enregistré en gouvernance pour ${projectId}.`)) return;
+
+      const j = conf.rawFilePivot;
+      const proj = j.project || j;
+      GOV.portefeuille.pivotsById[projectId] = j;
+      const existing = GOV.portefeuille.projets.find(x => String(x.id) === String(projectId));
+      if(existing){
+        const ch = extractCharges4Teams(j, proj);
+        existing.charges = ch;
+        existing.charge_estimee_jours = ch.total;
+      }
+      delete pendingImportConflicts[projectId];
+      saveGov(GOV);
+      render();
+      const row = document.querySelector(`[data-conflict-row="${CSS.escape(projectId)}"]`);
+      if(row) row.innerHTML = `<div class="small" style="color:#b45309; font-weight:800;">⚠️ Import forcé appliqué pour ${escapeHtml(projectId)} (fichier CDP conservé).</div>`;
+      toast(`Import forcé appliqué sur ${projectId} ⚠️`);
+    }
+
     function showIntegrationReport(rep){
-      const lUp = el("listUpdated"); const lMis = el("listMissing"); const now = new Date();
+      const lUp = el("listUpdated"); const lMis = el("listMissing");
+      const confSec = el("conflictSection"); const lConf = el("listConflicts");
+      const now = new Date();
+
+      const conflicts = rep.conflicts || [];
+      if(confSec && lConf){
+        el("intConflictCount").textContent = conflicts.length;
+        if(conflicts.length > 0){
+          confSec.style.display = "block";
+          lConf.innerHTML = conflicts.map(p => {
+            const c = pendingImportConflicts[p.id] || {};
+            const encId = encodeURIComponent(p.id);
+            const revDt = c.govRevueLe ? new Date(c.govRevueLe).toLocaleDateString("fr-FR") : "—";
+            return `
+              <div class="report-item" data-conflict-row="${escapeHtml(p.id)}">
+                <div class="report-item-info">
+                  <button type="button" class="cell-link-id mono" data-open-id="${encId}">${escapeHtml(p.id)} ↗</button>
+                  — <b>${escapeHtml(p.nom)}</b> <span class="badge b-wf-bad">🔴 Fichier #${c.incSync ?? 0} &lt; PMO #${c.govSync ?? 0}</span><br/>
+                  <span class="small" style="color:#7f1d1d;">Le CDP n'a pas rechargé le JSON arbitré du ${revDt}. <b>Arbitrage PMO conservé automatiquement.</b></span>
+                </div>
+                <button type="button" class="iconbtn" style="border-color:#fca5a5; color:#991b1b;" data-force-conflict="${encId}" title="Écraser l'arbitrage PMO par ce fichier CDP">⚠️ Forcer</button>
+              </div>`;
+          }).join("");
+        } else {
+          confSec.style.display = "none";
+          lConf.innerHTML = "";
+        }
+      }
 
       const allGood = [...rep.created, ...rep.updated];
       el("intUpdatedCount").textContent = allGood.length;
       lUp.innerHTML = allGood.map(p => {
         const days = diffDays(p._last_pivot_update_at, now);
         const encId = encodeURIComponent(p.id);
+        const sm = rep.syncMetaById?.[p.id] || {};
         let warnStr = "";
-        if(days > 30) warnStr = `<span style="color:#ef4444; font-weight:800;">(⚠️ Périmé : ${days}j)</span>`;
-        else if (p.charges.total === 0) warnStr = `<span style="color:#f59e0b; font-weight:800;">(⚠️ Charge à 0)</span>`;
+        if(days > 30) warnStr += ` <span style="color:#ef4444; font-weight:800;">(⚠️ Périmé : ${days}j)</span>`;
+        else if (p.charges.total === 0) warnStr += ` <span style="color:#f59e0b; font-weight:800;">(⚠️ Charge à 0)</span>`;
+
+        let syncBadge = "";
+        if(sm.syncStatus === "unread"){
+          syncBadge = `<span class="badge b-wf-rev" title="Le CDP a bien le dernier fichier mais n'a pas encore traité la réponse PMO">🟠 Retour PMO non traité</span>`;
+        } else if(sm.govSync > 0 || sm.wfStatut){
+          syncBadge = `<span class="badge b-wf-validee">🟢 Socle PMO #${sm.govSync || 0}</span>`;
+        }
+
         return `
           <div class="report-item">
             <div class="report-item-info">
               <button type="button" class="cell-link-id mono" data-open-id="${encId}" title="Ouvrir ${escapeHtml(p.id)} dans Gestion-supports-projet-">${escapeHtml(p.id)} ↗</button>
-              — <b>${escapeHtml(p.nom)}</b><br/>
+              — <b>${escapeHtml(p.nom)}</b> ${syncBadge} ${ressourcesWfBadgeHtml(p.id)}<br/>
               <span class="small">CDP : <b>${escapeHtml(p.cdp_nom||"Non Renseigné")}</b> • Av. ${p.avancement||0}% • Charge ${p.charges.total}j • Maj ${new Date(p._last_pivot_update_at).toLocaleDateString('fr-FR')} ${warnStr}</span>
             </div>
             <button type="button" class="iconbtn action" data-open-id="${encId}" title="Ouvrir dans Gestion-supports-projet-">🚀 Ouvrir</button>
@@ -1999,6 +2213,12 @@
         btn.addEventListener("click", () => {
           const id = decodeURIComponent(btn.getAttribute("data-open-id"));
           openProjectSupport(id);
+        });
+      });
+      el("modalIntegration").querySelectorAll("button[data-force-conflict]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = decodeURIComponent(btn.getAttribute("data-force-conflict"));
+          forceImportConflictPivot(id);
         });
       });
 
