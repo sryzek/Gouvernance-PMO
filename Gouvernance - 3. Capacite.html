@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gouvernance — Capacité DNSI (V3.4)</title>
+  <title>Gouvernance — Capacité DNSI par Équipe (V4.0)</title>
   <meta name="theme-color" content="#C10F1A" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
@@ -72,7 +72,11 @@
         border-radius:12px !important;
         break-inside:avoid; page-break-inside:avoid;
       }
-      .pie-container{width:190px !important; height:190px !important;}
+      .pie-container{width:170px !important; height:170px !important;}
+      .teams-card{margin-top:8px !important;}
+      table.teams-table{min-width:0 !important; width:100% !important;}
+      table.teams-table th, table.teams-table td{padding:4px 6px !important; font-size:10px !important;}
+      .val-month-pill{font-size:9.5px !important; padding:1px 6px !important;}
       .rules-box{
         margin-top:8px !important;
         padding:8px 12px !important;
@@ -378,6 +382,214 @@
       text-align:center; color:var(--muted); font-size:11.5px; margin-top:4px;
     }
 
+
+    /* === V4.0 : CAPACITÉ PAR ÉQUIPE DNSI (POTENTIEL / MCO / PROJET) === */
+    .teams-card{
+      margin-top:16px;
+    }
+    .teams-head-actions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .btn-inline{
+      border:1px solid var(--border);
+      background:#f8fafc;
+      color:var(--ink);
+      padding:5px 11px;
+      border-radius:999px;
+      font-size:11.5px;
+      font-weight:800;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      font-family:inherit;
+    }
+    .btn-inline:hover{background:#e2e8f0;}
+    .btn-inline.primary{
+      background:var(--lille-red);
+      color:#fff;
+      border-color:var(--lille-red);
+    }
+    .btn-inline.primary:hover{background:var(--lille-red-2);}
+    .btn-inline.blue{
+      background:#eff6ff;
+      color:#1d4ed8;
+      border-color:#93c5fd;
+    }
+    .btn-inline.blue:hover{background:#dbeafe;}
+
+    .teams-mig-banner{
+      display:none;
+      margin-bottom:12px;
+      padding:10px 13px;
+      border-radius:12px;
+      background:#eff6ff;
+      border:1px solid #93c5fd;
+      border-left:4px solid #2563eb;
+      color:#1e3a8a;
+      font-size:12px;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .teams-mig-banner.visible{display:flex;}
+
+    .teams-table-wrap{
+      overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+    table.teams-table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      min-width:740px;
+    }
+    table.teams-table th, table.teams-table td{
+      padding:10px 11px;
+      border-bottom:1px solid #f1f5f9;
+      font-size:12.5px;
+      vertical-align:middle;
+    }
+    table.teams-table th{
+      background:#f8fafc;
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.4px;
+      color:var(--muted);
+      border-bottom:2px solid var(--border);
+      text-align:right;
+    }
+    table.teams-table th:first-child, table.teams-table td:first-child{
+      text-align:left;
+    }
+    table.teams-table td{
+      text-align:right;
+    }
+    table.teams-table tfoot td{
+      background:#f1f5f9;
+      border-top:2px solid #cbd5e1;
+      border-bottom:none;
+      font-weight:900;
+      color:var(--ink);
+    }
+    .team-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-weight:900;
+      font-size:13px;
+    }
+    .team-dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      flex-shrink:0;
+    }
+    .team-sub{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+    .split-bar{
+      width:100%;
+      min-width:130px;
+      height:10px;
+      border-radius:999px;
+      background:#e2e8f0;
+      overflow:hidden;
+      display:flex;
+    }
+    .split-mco{background:var(--hpOrange); height:100%; transition:width .25s ease;}
+    .split-prj{background:var(--remGreen); height:100%; transition:width .25s ease;}
+    .split-bad{background:var(--bad); height:100%;}
+    .split-legend{
+      font-size:10.5px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      margin-top:3px;
+    }
+    .val-proj-ok{font-weight:900; color:var(--ok);}
+    .val-proj-bad{font-weight:900; color:var(--bad);}
+    .val-month-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:3px 9px;
+      border-radius:999px;
+      background:#ecfdf5;
+      border:1px solid #86efac;
+      color:#166534;
+      font-weight:900;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    /* Tableau saisie équipes dans la modale */
+    .modal-teams-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:8px;
+    }
+    .modal-teams-table th, .modal-teams-table td{
+      padding:7px 8px;
+      border-bottom:1px solid #f1f5f9;
+      font-size:12px;
+      vertical-align:middle;
+    }
+    .modal-teams-table th{
+      font-size:10.5px;
+      text-transform:uppercase;
+      color:var(--muted);
+      font-weight:800;
+      text-align:left;
+      background:#f8fafc;
+      border-bottom:2px solid var(--border);
+    }
+    .modal-teams-table input[type="number"]{
+      width:105px;
+      border:1px solid #cbd5e1;
+      border-radius:8px;
+      padding:6px 8px;
+      font-size:12.5px;
+      font-weight:800;
+      text-align:right;
+      background:#f8fafc;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .modal-teams-table input[type="number"]:focus{
+      background:#fff;
+      border-color:#64748b;
+      outline:none;
+      box-shadow:0 0 0 3px rgba(100,116,139,.15);
+    }
+    .modal-teams-table tfoot td{
+      background:#f8fafc;
+      border-top:2px solid #cbd5e1;
+      font-weight:900;
+    }
+    .chk-autosum{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      padding:8px 11px;
+      border-radius:10px;
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      font-size:12px;
+      font-weight:800;
+      color:#1e3a8a;
+      cursor:pointer;
+    }
+    .chk-autosum input{width:15px; height:15px; accent-color:#2563eb; cursor:pointer;}
+
     /* ===== Editor Modal ===== */
     .editor-backdrop{
       position:fixed; inset:0;
@@ -475,7 +687,7 @@
       <div class="brand">
         <div class="badge">DNSI</div>
         <div>
-          <div class="h1">Capacité DNSI — PPM V3.4</div>
+          <div class="h1">Capacité DNSI par Équipe — PPM V4.0</div>
           <div class="sub" id="subDate">Hors-projet (maintenance) • Réserve projets (résultat) • Contrôles cohérence</div>
         </div>
       </div>
@@ -490,7 +702,7 @@
     </div>
   </header>
 
-  <!-- NAVIGATION 5 PILIERS -->
+  <!-- NAVIGATION 6 PILIERS (Option A) -->
   <nav class="ppm-nav no-print">
     <div class="ppm-nav-row">
       <div class="ppm-links">
@@ -498,7 +710,8 @@
         <a class="ppm-link" href="Gouvernance - 1. Programmes.html">🎯 1. Programmes</a>
         <a class="ppm-link" href="Gouvernance - 2. Portefeuille.html">📚 2. Portefeuille Projets</a>
         <a class="ppm-link active" href="Gouvernance - 3. Capacite.html">⚙️ 3. Capacité DNSI</a>
-        <a class="ppm-link" href="Gouvernance - 4. Strategie.html">🧠 4. Stratégie & Arbitrage</a>
+        <a class="ppm-link" href="Gouvernance - 4. Revue_Ressources.html">👥 4. Revue Ressources</a>
+        <a class="ppm-link" href="Gouvernance - 5. Strategie.html">🧠 5. Stratégie & Arbitrage</a>
       </div>
       <div>
         <span class="chip" id="chipSync">Synchronisation : —</span>
@@ -511,7 +724,7 @@
     <!-- BARRE CONTEXTUELLE + CONTROLES ZOOM -->
     <section class="control-bar no-print">
       <div class="help">
-        Ici : <b>cadre de capacité</b> (DNSI) + <b>contrôles de cohérence</b>. La <b>marge / arbitrage</b> est gérée dans <b>4. Stratégie</b>.
+        Ici : <b>capacité DNSI par équipe</b> (Potentiel / Maintenance MCO / Réserve Projets) + <b>contrôles de cohérence</b>. L’arbitrage mensuel est géré dans <b>4. Revue Ressources</b> et le macro CODIR dans <b>5. Stratégie</b>.
       </div>
       <div class="zoom-controls" title="Zoom / Dézoom (ou pincement à 2 doigts sur écran tactile)">
         <button type="button" class="zoom-btn" id="btnZoomOut" title="Dézoomer (−10 %)">−</button>
@@ -574,7 +787,7 @@
                 </div>
 
                 <div class="note" style="margin-top:2px;">
-                  ✅ La <b>réserve projets</b> alimente automatiquement <b>0. Synthèse</b> et <b>4. Stratégie</b>.<br/>
+                  ✅ La <b>réserve projets</b> (globale &amp; par équipe) alimente automatiquement <b>0. Synthèse</b>, <b>4. Revue Ressources</b> et <b>5. Stratégie</b>.<br/>
                   ⚠️ Ici, pas de « marge » : l’alerte sur dépassement est gérée par la Stratégie.
                 </div>
               </div>
@@ -590,6 +803,7 @@
             <div class="kv2"><div class="k">C1 — Hors-projet ≤ Potentiel</div><div class="mono" id="c1">—</div></div>
             <div class="kv2"><div class="k">C2 — Σ détail hors-projet ≈ Hors-projet (si détaillé)</div><div class="mono" id="c2">—</div></div>
             <div class="kv2"><div class="k">C3 — Valeurs non négatives</div><div class="mono" id="c3">—</div></div>
+            <div class="kv2"><div class="k">C4 — Cohérence Σ équipes ≈ Global (MCO &amp; Potentiel)</div><div class="mono" id="c4">—</div></div>
 
             <div class="hr"></div>
 
@@ -641,13 +855,49 @@
           </section>
         </div>
 
+
+        <!-- CAPACITÉ PAR ÉQUIPE DNSI (V4.0 : 4 ÉQUIPES FIXES — MAINTENANCE MCO VS PROJET) -->
+        <section class="card teams-card">
+          <div class="sect" style="align-items:center;">
+            <div>👥 Capacité par équipe DNSI (Maintenance MCO vs Projets)</div>
+            <div class="teams-head-actions no-print">
+              <small class="mono">Plafonds mensuels = Réserve annuelle ÷ 12 (alimente 4. Revue Ressources)</small>
+              <button type="button" class="btn-inline primary" id="btnEditTeams">✏️ Éditer les 4 équipes</button>
+            </div>
+          </div>
+
+          <div class="teams-mig-banner no-print" id="teamsMigBanner">
+            <div>
+              <b>💡 Capacité globale détectée sans répartition par équipe :</b> pré-ventile automatiquement ton global sur les 4 équipes (35 % ETUDES · 25 % PIIA · 25 % TIRS · 15 % SSI) puis ajuste librement.
+            </div>
+            <button type="button" class="btn-inline blue" id="btnAutoSplitTeams">⚡ Pré-ventiler sur les 4 équipes</button>
+          </div>
+
+          <div class="teams-table-wrap">
+            <table class="teams-table">
+              <thead>
+                <tr>
+                  <th style="width:24%;">Équipe DNSI</th>
+                  <th style="width:13%;">Potentiel annuel</th>
+                  <th style="width:15%;">Maintenance / MCO</th>
+                  <th style="width:14%;">Réserve Projets</th>
+                  <th style="width:14%;">Capacité / mois</th>
+                  <th style="width:20%; text-align:left;">Répartition MCO / Projet</th>
+                </tr>
+              </thead>
+              <tbody id="teamsTableBody"></tbody>
+              <tfoot id="teamsTableFoot"></tfoot>
+            </table>
+          </div>
+        </section>
+
         <!-- REGLES DE LECTURE CAPACITE DNSI -->
         <section class="rules-box">
           <strong>ℹ️ Règles de lecture – Capacité DNSI</strong>
           <ul>
             <li>La capacité est <strong>déclarative</strong> (choix managérial).</li>
             <li>La <strong>maintenance / RUN</strong> est une <strong>contrainte prioritaire</strong>.</li>
-            <li>Le reste correspond à la <strong>capacité mobilisable projets</strong>.</li>
+            <li>Chaque équipe DNSI (<b>ETUDES</b>, <b>PIIA</b>, <b>TIRS</b>, <b>SSI</b>) isole sa <strong>maintenance / MCO</strong> pour dégager sa <strong>réserve projets annuelle et mensuelle (÷ 12)</strong>.</li>
             <li>Les alertes signalent des <strong>tensions ou incohérences</strong>, sans bloquer.</li>
           </ul>
         </section>
@@ -655,7 +905,7 @@
       </div>
     </div>
 
-    <div class="footer-ver">Gouvernance DNSI — Support 3 : Capacité DNSI (V3.4) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
+    <div class="footer-ver">Gouvernance DNSI — Support 3 : Capacité DNSI par Équipe (V4.0) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
   </main>
 
   <!-- Editor Modal -->
@@ -672,7 +922,37 @@
       </div>
 
       <div class="sectionbox">
-        <div class="h">1. Valeurs globales</div>
+        <div class="h">1. Capacité par équipe DNSI (Potentiel / Maintenance MCO / Projets)</div>
+        <table class="modal-teams-table">
+          <thead>
+            <tr>
+              <th>Équipe DNSI</th>
+              <th style="text-align:right;">Potentiel (j/an)</th>
+              <th style="text-align:right;">Maintenance / MCO (j/an)</th>
+              <th style="text-align:right;">Réserve Projets</th>
+              <th style="text-align:right;">Capacité / mois</th>
+            </tr>
+          </thead>
+          <tbody id="modalTeamsTbody"></tbody>
+          <tfoot>
+            <tr>
+              <td>Σ TOTAL 4 ÉQUIPES</td>
+              <td class="mono" style="text-align:right;" id="mSumPot">0 j</td>
+              <td class="mono" style="text-align:right;" id="mSumMco">0 j</td>
+              <td class="mono" style="text-align:right; color:var(--ok);" id="mSumPrj">0 j</td>
+              <td class="mono" style="text-align:right; color:#166534;" id="mSumMonth">0 j/mois</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <label class="chk-autosum">
+          <input type="checkbox" id="chkAutoSumTeams" checked />
+          <span>Consolider automatiquement le Potentiel global et le Hors-projet global depuis la somme des 4 équipes</span>
+        </label>
+      </div>
+
+      <div class="sectionbox">
+        <div class="h">2. Période, valeurs globales &amp; notes</div>
         <div class="form">
           <div class="field">
             <label>Période — début</label>
@@ -685,15 +965,15 @@
           </div>
 
           <div class="field">
-            <label>Potentiel total (jours)</label>
+            <label>Potentiel total global (jours)</label>
             <input id="ePot" type="number" min="0" step="1" />
-            <div class="smallhint">Ressources disponibles sur la période (saisie / estimation).</div>
+            <div class="smallhint">Calculé depuis Σ équipes si la case ci-dessus est cochée.</div>
           </div>
 
           <div class="field">
-            <label>Hors-projet total (jours)</label>
+            <label>Hors-projet total global (jours)</label>
             <input id="eHP" type="number" min="0" step="1" />
-            <div class="smallhint">RUN/MCO + SSI + réglementaire + transverse + autres.</div>
+            <div class="smallhint">Somme des maintenances / MCO des 4 équipes (ou saisie globale).</div>
           </div>
 
           <div class="field" style="grid-column:1/-1;">
@@ -705,7 +985,7 @@
       </div>
 
       <div class="sectionbox">
-        <div class="h">2. Détail du hors-projet (optionnel)</div>
+        <div class="h">3. Détail analytique du hors-projet (optionnel)</div>
         <div class="form">
           <div class="field"><label>RUN / MCO (jours)</label><input id="eRun" type="number" min="0" step="1" /></div>
           <div class="field"><label>Réglementaire (jours)</label><input id="eReg" type="number" min="0" step="1" /></div>
@@ -724,10 +1004,11 @@
 
       <!-- Contrôles (info en live, mais blocage au clic Appliquer) -->
       <div class="sectionbox">
-        <div class="h">3. Contrôles de cohérence (info en direct)</div>
-        <div class="kv2"><div class="k">C1 — Hors-projet ≤ Potentiel</div><div class="mono" id="mC1">—</div></div>
+        <div class="h">4. Contrôles de cohérence (info en direct)</div>
+        <div class="kv2"><div class="k">C1 — Hors-projet ≤ Potentiel (global &amp; par équipe)</div><div class="mono" id="mC1">—</div></div>
         <div class="kv2"><div class="k">C2 — Σ détail ≈ Hors-projet (si détaillé)</div><div class="mono" id="mC2">—</div></div>
         <div class="kv2"><div class="k">C3 — Valeurs non négatives</div><div class="mono" id="mC3">—</div></div>
+        <div class="kv2"><div class="k">C4 — Σ équipes ≈ Global (si équipes saisies)</div><div class="mono" id="mC4">—</div></div>
         <div class="note" id="mCMsg" style="margin-top:6px;">—</div>
       </div>
 
@@ -742,7 +1023,7 @@
 /* =========================
    Keys & version
 ========================= */
-const APP_VERSION = "V3.4";
+const APP_VERSION = "V4.0";
 const STORAGE_KEY = "GOUVERNANCE_JSON";
 const ZOOM_MIN = 0.35;
 const ZOOM_MAX = 2.0;
@@ -851,12 +1132,55 @@ window.addEventListener("afterprint", () => {
 /* =========================
    Model (préserve tous les autres piliers)
 ========================= */
+const FIXED_TEAMS = [
+  { code: "ETUDES", label: "Études / Pilotage",           icon: "📐", color: "#2563eb", defaultShare: 0.35 },
+  { code: "PIIA",   label: "PIIA / Données / Interfaces", icon: "🔗", color: "#7c3aed", defaultShare: 0.25 },
+  { code: "TIRS",   label: "TIRS / Infra / Réseau",       icon: "🖥️", color: "#0891b2", defaultShare: 0.25 },
+  { code: "SSI",    label: "SSI",                         icon: "🛡️", color: "#dc2626", defaultShare: 0.15 }
+];
+
+function round1(n){ return Math.round(safeNum(n, 0) * 10) / 10; }
+function fmtMonthJ(n){ return round1(n).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " j/mois"; }
+
+function normalizeTeamsArray(rawTeams){
+  const src = Array.isArray(rawTeams) ? rawTeams : [];
+  return FIXED_TEAMS.map(ft => {
+    const found = src.find(t => String(t?.code || t?.id || "").trim().toUpperCase() === ft.code) || {};
+    let tot = clampMin0(found.total_jours ?? found.total ?? 0);
+    let run = clampMin0(found.run_jours ?? found.mco_jours ?? found.run ?? 0);
+    let cap = clampMin0(found.capacite_jours ?? found.capacite ?? 0);
+    // Rétrocompatibilité si seul capacite_jours était rempli
+    if(tot === 0 && cap > 0){
+      tot = cap + run;
+    } else {
+      cap = Math.max(0, tot - run);
+    }
+    return {
+      code: ft.code,
+      label: ft.label,
+      total_jours: Math.round(tot),
+      run_jours: Math.round(run),
+      capacite_jours: Math.round(cap)
+    };
+  });
+}
+
+function getTeamsTotals(teams){
+  const list = normalizeTeamsArray(teams);
+  const sumPot = list.reduce((s, t) => s + safeNum(t.total_jours, 0), 0);
+  const sumMco = list.reduce((s, t) => s + safeNum(t.run_jours, 0), 0);
+  const sumPrj = list.reduce((s, t) => s + Math.max(0, safeNum(t.total_jours, 0) - safeNum(t.run_jours, 0)), 0);
+  const hasAny = sumPot > 0 || sumMco > 0 || sumPrj > 0;
+  const anyTeamOver = list.some(t => safeNum(t.run_jours, 0) > safeNum(t.total_jours, 0));
+  return { list, sumPot, sumMco, sumPrj, hasAny, anyTeamOver };
+}
+
 function defaultGov(){
   const year = new Date().getFullYear() + 1;
   return {
     meta: {
       schema: "gouvernance-dnsi",
-      version: "3.4",
+      version: "4.0",
       perimetre: "DNSI",
       annee_cible: year,
       dernier_enregistrement: "",
@@ -869,7 +1193,7 @@ function defaultGov(){
       total_jours: 0,
       run_hors_projet_jours: 0,
       capacite_projet_jours: 0,
-      teams: [],
+      teams: normalizeTeamsArray([]),
       notes: "",
       detail_hors_projet: {
         run_mco_jours: 0,
@@ -908,6 +1232,12 @@ function normalizeGovernance(raw){
   if (raw.portefeuille && raw.portefeuille.pivotsById) out.portefeuille.pivotsById = raw.portefeuille.pivotsById;
   if (raw.capacite && Array.isArray(raw.capacite.teams)) out.capacite.teams = raw.capacite.teams;
 
+  out.capacite.teams = normalizeTeamsArray(out.capacite.teams);
+  const tt = getTeamsTotals(out.capacite.teams);
+  if(tt.hasAny && safeNum(out.capacite.total_jours, 0) === 0){
+    out.capacite.total_jours = tt.sumPot;
+    out.capacite.run_hors_projet_jours = tt.sumMco;
+  }
   out.capacite.detail_hors_projet = { ...base.capacite.detail_hors_projet, ...(out.capacite.detail_hors_projet || {}) };
   out.capacite.capacite_projet_jours = Math.max(0,
     safeNum(out.capacite.total_jours, 0) - safeNum(out.capacite.run_hors_projet_jours, 0)
@@ -963,6 +1293,7 @@ function writeSupportExports(G){
       horsProjetTotalJours: hp,
       capaciteRestanteProjetsJours: rem
     },
+    teams: normalizeTeamsArray(cap.teams),
     detailHorsProjet: cap.detail_hors_projet || {},
     notes: cap.notes || "",
     updatedAt
@@ -973,6 +1304,7 @@ function writeSupportExports(G){
     potentielTotalJ: pot,
     horsProjetJ: hp,
     restantProjetsJ: rem,
+    teams: normalizeTeamsArray(cap.teams),
     updatedAt
   };
 
@@ -1061,21 +1393,26 @@ function computeCoherence(cap){
 
   const hasDetail = detailSum > 0 || String(d.commentaire || "").trim().length > 0;
 
+  const tt = getTeamsTotals(cap.teams);
   const c3ok = (pot >= 0 && hp >= 0);
-  const c1ok = (hp <= pot);
+  const c1ok = (hp <= pot) && !tt.anyTeamOver;
   const c2ok = (!hasDetail) ? true : (Math.abs(detailSum - hp) <= 2);
+  const c4ok = (!tt.hasAny) ? true : (Math.abs(tt.sumPot - pot) <= 2 && Math.abs(tt.sumMco - hp) <= 2);
 
   let global = "ok";
   if (!c3ok || !c1ok) global = "bad";
-  else if (hasDetail && !c2ok) global = "warn";
+  else if ((hasDetail && !c2ok) || (tt.hasAny && !c4ok)) global = "warn";
 
   const msg =
     (!c3ok) ? "Incohérence : valeur négative." :
+    (tt.anyTeamOver) ? "Incohérence : sur au moins une équipe, la maintenance (MCO) dépasse le potentiel." :
     (!c1ok) ? "Incohérence : hors-projet > potentiel." :
+    (tt.hasAny && !c4ok) ? "Cohérence partielle : la somme des 4 équipes ne correspond pas aux totaux globaux." :
     (hasDetail && !c2ok) ? "Cohérence partielle : le détail hors-projet ne retombe pas sur le total." :
-    "Cohérence OK.";
+    (!tt.hasAny && pot > 0) ? "Capacité globale saisie. Pense à répartir les 4 équipes ci-dessous pour alimenter 4. Revue Ressources." :
+    "Cohérence OK (globale et par équipe).";
 
-  return { pot, hp, rem, detailSum, hasDetail, c1ok, c2ok, c3ok, global, msg };
+  return { pot, hp, rem, detailSum, hasDetail, tt, c1ok, c2ok, c3ok, c4ok, global, msg };
 }
 
 function setBadge(badgeEl, state, text){
@@ -1117,6 +1454,7 @@ function render(G){
   el("c1").textContent = coh.c1ok ? "✅ OK" : "⛔ KO (hors-projet > potentiel)";
   el("c2").textContent = (!coh.hasDetail) ? "—" : (coh.c2ok ? "✅ OK" : "⚠️ Écart (détail ≠ total)");
   el("c3").textContent = coh.c3ok ? "✅ OK" : "⛔ KO";
+  el("c4").textContent = (!coh.tt.hasAny) ? "— (non ventilé)" : (coh.c4ok ? "✅ OK" : "⚠️ Écart Σ équipes ≠ Global");
 
   const b = el("cohBadge");
   if (coh.global === "ok") setBadge(b, "ok", "Cohérence : OK");
@@ -1148,7 +1486,104 @@ function render(G){
   el("dOther").textContent = fmtJ(d.autres_jours);
 
   el("notesBox").textContent = cap.notes ? cap.notes : "—";
+  renderTeamsTable(cap, coh);
   applyZoomToDom();
+}
+
+
+function renderTeamsTable(cap, coh){
+  const tbody = el("teamsTableBody");
+  const tfoot = el("teamsTableFoot");
+  const migBanner = el("teamsMigBanner");
+  if(!tbody || !tfoot) return;
+
+  const tt = coh.tt;
+  if(migBanner){
+    migBanner.classList.toggle("visible", !tt.hasAny && coh.pot > 0);
+  }
+
+  tbody.innerHTML = tt.list.map(t => {
+    const meta = FIXED_TEAMS.find(f => f.code === t.code) || { icon: "⚙️", color: "#3b82f6" };
+    const pot = safeNum(t.total_jours, 0);
+    const mco = safeNum(t.run_jours, 0);
+    const over = mco > pot;
+    const prj = Math.max(0, pot - mco);
+    const mcoPct = pot > 0 ? Math.round((mco / pot) * 100) : 0;
+    const prjPct = pot > 0 ? Math.max(0, 100 - mcoPct) : 0;
+    const monthly = round1(prj / 12);
+
+    const barHtml = over
+      ? `<div class="split-bar"><div class="split-bad" style="width:100%;"></div></div><div class="split-legend"><span style="color:var(--bad);font-weight:800;">⚠️ MCO > Potentiel</span><span>0 %</span></div>`
+      : `<div class="split-bar"><div class="split-mco" style="width:${mcoPct}%;"></div><div class="split-prj" style="width:${prjPct}%;"></div></div><div class="split-legend"><span>MCO ${mcoPct}%</span><span style="color:var(--ok);font-weight:800;">Projets ${prjPct}%</span></div>`;
+
+    return `
+      <tr>
+        <td>
+          <div class="team-badge">
+            <span class="team-dot" style="background:${meta.color};"></span>
+            <span>${meta.icon} ${t.code}</span>
+          </div>
+          <div class="team-sub">${t.label}</div>
+        </td>
+        <td class="mono" style="font-weight:800;">${fmtJ(pot)}</td>
+        <td class="mono">${fmtJ(mco)} <span class="ghost" style="font-style:normal;">(${pot > 0 ? mcoPct + "%" : "—"})</span></td>
+        <td class="mono ${over ? "val-proj-bad" : "val-proj-ok"}">${fmtJ(prj)}</td>
+        <td class="mono"><span class="val-month-pill">${fmtMonthJ(monthly)}</span></td>
+        <td style="text-align:left;">${barHtml}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const totMcoPct = tt.sumPot > 0 ? Math.round((tt.sumMco / tt.sumPot) * 100) : 0;
+  const totPrjPct = tt.sumPot > 0 ? Math.max(0, 100 - totMcoPct) : 0;
+  const totMonthly = round1(tt.sumPrj / 12);
+
+  tfoot.innerHTML = `
+    <tr>
+      <td>Σ TOTAL 4 ÉQUIPES DNSI</td>
+      <td class="mono">${fmtJ(tt.sumPot)}</td>
+      <td class="mono">${fmtJ(tt.sumMco)} (${tt.sumPot > 0 ? totMcoPct + "%" : "—"})</td>
+      <td class="mono" style="color:var(--ok);">${fmtJ(tt.sumPrj)}</td>
+      <td class="mono"><span class="val-month-pill">${fmtMonthJ(totMonthly)}</span></td>
+      <td style="text-align:left;">
+        <div class="split-bar"><div class="split-mco" style="width:${totMcoPct}%;"></div><div class="split-prj" style="width:${totPrjPct}%;"></div></div>
+        <div class="split-legend"><span>MCO ${totMcoPct}%</span><span style="color:var(--ok);font-weight:800;">Projets ${totPrjPct}%</span></div>
+      </td>
+    </tr>
+  `;
+}
+
+function autoSplitGlobalToTeams(){
+  if(!GOV || !GOV.capacite) return;
+  const pot = safeNum(GOV.capacite.total_jours, 0);
+  const hp  = safeNum(GOV.capacite.run_hors_projet_jours, 0);
+  if(pot <= 0){
+    toast("Renseigne d'abord un Potentiel total avant de pré-ventiler.");
+    return;
+  }
+  if(!confirm(`Pré-ventiler le potentiel global (${pot} j) et le hors-projet (${hp} j) sur les 4 équipes (35 % ETUDES · 25 % PIIA · 25 % TIRS · 15 % SSI) ?
+
+Tu pourras ensuite ajuster chaque équipe librement.`)) return;
+
+  let remPot = pot, remHp = hp;
+  const newTeams = FIXED_TEAMS.map((ft, idx) => {
+    const isLast = idx === FIXED_TEAMS.length - 1;
+    const tPot = isLast ? Math.max(0, remPot) : Math.round(pot * ft.defaultShare);
+    const tRun = isLast ? Math.max(0, Math.min(tPot, remHp)) : Math.min(tPot, Math.round(hp * ft.defaultShare));
+    remPot -= tPot;
+    remHp  -= tRun;
+    return {
+      code: ft.code,
+      label: ft.label,
+      total_jours: tPot,
+      run_jours: tRun,
+      capacite_jours: Math.max(0, tPot - tRun)
+    };
+  });
+
+  GOV.capacite.teams = newTeams;
+  commitChanges();
+  toast("4 équipes pré-ventilées ✅ Tu peux affiner dans « ✏️ Modifier »");
 }
 
 /* =========================
@@ -1169,7 +1604,83 @@ function commitChanges(){
    - INFO en live
    - BLOQUANT au clic Appliquer
 ========================= */
+function readModalTeams(){
+  return FIXED_TEAMS.map(ft => {
+    const pot = clampMin0(el(`eTeamPot_${ft.code}`)?.value ?? 0);
+    const run = clampMin0(el(`eTeamRun_${ft.code}`)?.value ?? 0);
+    const cap = Math.max(0, pot - run);
+    return {
+      code: ft.code,
+      label: ft.label,
+      total_jours: Math.round(pot),
+      run_jours: Math.round(run),
+      capacite_jours: Math.round(cap)
+    };
+  });
+}
+
+function renderModalTeamsInputs(teams){
+  const list = normalizeTeamsArray(teams);
+  const tbody = el("modalTeamsTbody");
+  if(!tbody) return;
+  tbody.innerHTML = list.map(t => {
+    const meta = FIXED_TEAMS.find(f => f.code === t.code) || { icon: "⚙️", color: "#2563eb" };
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:900;">${meta.icon} ${t.code}</div>
+          <div style="font-size:10.5px; color:var(--muted);">${t.label}</div>
+        </td>
+        <td style="text-align:right;">
+          <input type="number" min="0" step="1" id="eTeamPot_${t.code}" value="${safeNum(t.total_jours, 0)}" />
+        </td>
+        <td style="text-align:right;">
+          <input type="number" min="0" step="1" id="eTeamRun_${t.code}" value="${safeNum(t.run_jours, 0)}" />
+        </td>
+        <td class="mono" style="text-align:right; font-weight:900;" id="mTeamPrj_${t.code}">0 j</td>
+        <td class="mono" style="text-align:right; color:#166534; font-weight:800;" id="mTeamMon_${t.code}">0 j/mois</td>
+      </tr>
+    `;
+  }).join("");
+
+  FIXED_TEAMS.forEach(ft => {
+    el(`eTeamPot_${ft.code}`)?.addEventListener("input", modalCheckInfo);
+    el(`eTeamRun_${ft.code}`)?.addEventListener("input", modalCheckInfo);
+  });
+}
+
 function getModalState(){
+  const teams = readModalTeams();
+  const tt = getTeamsTotals(teams);
+  const autoSum = !!el("chkAutoSumTeams")?.checked;
+
+  // Mise à jour live des résultats par ligne équipe dans la modale
+  teams.forEach(t => {
+    const over = t.run_jours > t.total_jours;
+    const prjEl = el(`mTeamPrj_${t.code}`);
+    const monEl = el(`mTeamMon_${t.code}`);
+    if(prjEl){
+      prjEl.textContent = over ? `⛔ −${t.run_jours - t.total_jours} j` : fmtJ(t.capacite_jours);
+      prjEl.style.color = over ? "var(--bad)" : "var(--ok)";
+    }
+    if(monEl){
+      monEl.textContent = fmtMonthJ(round1(t.capacite_jours / 12));
+    }
+  });
+  if(el("mSumPot")) el("mSumPot").textContent = fmtJ(tt.sumPot);
+  if(el("mSumMco")) el("mSumMco").textContent = fmtJ(tt.sumMco);
+  if(el("mSumPrj")) el("mSumPrj").textContent = fmtJ(tt.sumPrj);
+  if(el("mSumMonth")) el("mSumMonth").textContent = fmtMonthJ(round1(tt.sumPrj / 12));
+
+  if(autoSum){
+    el("ePot").value = tt.sumPot;
+    el("eHP").value  = tt.sumMco;
+  }
+  el("ePot").readOnly = autoSum;
+  el("eHP").readOnly  = autoSum;
+  el("ePot").style.opacity = autoSum ? "0.75" : "1";
+  el("eHP").style.opacity  = autoSum ? "0.75" : "1";
+
   const pot = clampMin0(el("ePot").value);
   const hp  = clampMin0(el("eHP").value);
 
@@ -1183,16 +1694,25 @@ function getModalState(){
   const hasDetail = dSum > 0 || String(el("eHPNote").value || "").trim().length > 0;
 
   const errs = [];
-  if (hp > pot) errs.push(`C1 — Hors-projet (${hp} j) > Potentiel (${pot} j).`);
+  teams.forEach(t => {
+    if(t.run_jours > t.total_jours){
+      errs.push(`C1 (${t.code}) — Maintenance (${t.run_jours} j) > Potentiel (${t.total_jours} j).`);
+    }
+  });
+  if (hp > pot) errs.push(`C1 — Hors-projet global (${hp} j) > Potentiel (${pot} j).`);
   if (hasDetail && Math.abs(dSum - hp) > 2){
     errs.push(`C2 — Σ détail (${dSum} j) ≠ Hors-projet total (${hp} j).`);
+  }
+  if (!autoSum && tt.hasAny && (Math.abs(tt.sumPot - pot) > 2 || Math.abs(tt.sumMco - hp) > 2)){
+    errs.push(`C4 — Σ équipes (${tt.sumPot} j / MCO ${tt.sumMco} j) ≠ Global (${pot} j / MCO ${hp} j).`);
   }
 
   const c1ok = errs.find(e => e.startsWith("C1")) ? false : true;
   const c2ok = errs.find(e => e.startsWith("C2")) ? false : true;
   const c3ok = true;
+  const c4ok = errs.find(e => e.startsWith("C4")) ? false : true;
 
-  return { pot, hp, dSum, hasDetail, errs, c1ok, c2ok, c3ok };
+  return { teams, tt, autoSum, pot, hp, dSum, hasDetail, errs, c1ok, c2ok, c3ok, c4ok };
 }
 
 function modalCheckInfo(){
@@ -1201,10 +1721,12 @@ function modalCheckInfo(){
   el("mC1").textContent = st.c1ok ? "✅ OK" : "⛔ KO";
   el("mC2").textContent = (!st.hasDetail) ? "—" : (st.c2ok ? "✅ OK" : "⛔ KO");
   el("mC3").textContent = "✅ OK";
+  el("mC4").textContent = (!st.tt.hasAny) ? "— (global seul)" : (st.c4ok ? "✅ OK" : "⛔ KO");
 
   let msg = "Tout est cohérent : tu peux appliquer.";
-  if (!st.c1ok) msg = "Le hors-projet ne peut pas dépasser le potentiel.";
+  if (!st.c1ok) msg = "La maintenance / hors-projet ne peut pas dépasser le potentiel (global ou sur une équipe).";
   else if (st.hasDetail && !st.c2ok) msg = "Le détail hors-projet doit retomber sur le total (tolérance ±2 j).";
+  else if (st.tt.hasAny && !st.c4ok) msg = "La somme des 4 équipes doit retomber sur le total global (ou coche la consolidation automatique).";
   el("mCMsg").textContent = msg;
 
   el("btnApply").disabled = false;
@@ -1229,6 +1751,14 @@ let editorSnapshot = null;
 function openEditor(G){
   const cap = G.capacite || {};
   editorSnapshot = JSON.parse(JSON.stringify(cap));
+
+  const teams = normalizeTeamsArray(cap.teams);
+  const tt = getTeamsTotals(teams);
+  renderModalTeamsInputs(teams);
+
+  // Cocher l'auto-somme si les équipes sont renseignées ou si le global est vide
+  const shouldAutoSum = tt.hasAny || safeNum(cap.total_jours, 0) === 0;
+  if(el("chkAutoSumTeams")) el("chkAutoSumTeams").checked = shouldAutoSum;
 
   el("eStart").value = cap?.periode?.debut || "";
   el("eEnd").value   = cap?.periode?.fin || "";
@@ -1270,8 +1800,9 @@ function applyEditor(){
   cap.periode.debut = el("eStart").value || cap.periode.debut || "";
   cap.periode.fin   = el("eEnd").value   || cap.periode.fin   || "";
 
-  cap.total_jours = clampMin0(el("ePot").value);
-  cap.run_hors_projet_jours = clampMin0(el("eHP").value);
+  cap.teams = st.teams;
+  cap.total_jours = st.pot;
+  cap.run_hors_projet_jours = st.hp;
   cap.capacite_projet_jours = Math.max(0, cap.total_jours - cap.run_hors_projet_jours);
 
   cap.notes = el("eNotes").value || "";
@@ -1290,7 +1821,7 @@ function applyEditor(){
   closeEditor();
 
   commitChanges();
-  toast("Capacité mise à jour ✅");
+  toast("Capacité DNSI et équipes mises à jour ✅");
 }
 
 /* =========================
@@ -1314,6 +1845,9 @@ function wireUI(){
   });
   el("btnRefresh").addEventListener("click", () => refreshAll(false));
   el("btnEdit").addEventListener("click", () => openEditor(GOV));
+  el("btnEditTeams").addEventListener("click", () => openEditor(GOV));
+  el("btnAutoSplitTeams").addEventListener("click", autoSplitGlobalToTeams);
+  el("chkAutoSumTeams").addEventListener("change", modalCheckInfo);
 
   el("btnClose").addEventListener("click", closeEditor);
   el("btnCancel").addEventListener("click", cancelEditor);
