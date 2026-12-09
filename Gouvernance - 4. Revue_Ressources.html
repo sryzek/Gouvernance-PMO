@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gouvernance — Revue Ressources DNSI (PPM V1.0)</title>
+  <meta name="theme-color" content="#C10F1A" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root{
+      --lille-red:#C10F1A;
+      --lille-red-2:#a50d16;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --border:#e2e8f0;
+      --shadow:0 10px 24px rgba(15,23,42,.06);
+      --r:16px;
+
+      --ok:#16a34a;
+      --warn:#f59e0b;
+      --bad:#dc2626;
+      --info:#2563eb;
+
+      --etudes:#2563eb;
+      --piia:#7c3aed;
+      --tirs:#0891b2;
+      --ssi:#dc2626;
+    }
+
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      padding:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      font-size:13px;
+    }
+
+    /* Impression PDF A4 Paysage */
+    @page{ size:A4 landscape; margin:8mm; }
+    @media print{
+      *{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;}
+      html,body{background:#fff !important; height:auto !important; font-size:10.5px !important;}
+      .no-print, .ppm-nav, .actions, .control-bar, .zoom-controls, .toast, .modal-backdrop, .guide-drawer, .panel-tabs-bar, .sim-banner{
+        display:none !important;
+      }
+      .topbar{
+        position:static !important;
+        box-shadow:none !important;
+        border-radius:10px !important;
+        padding:7px 14px !important;
+        margin-bottom:8px !important;
+      }
+      .brand .badge{width:30px !important; height:30px !important; font-size:11px !important;}
+      .brand .h1{font-size:14px !important;}
+      .brand .sub{font-size:10px !important;}
+      .main{max-width:100% !important; margin:0 !important; padding:0 !important; gap:8px !important;}
+      .zoom-wrap{overflow:visible !important;}
+      #zoomContent{zoom:1 !important; width:100% !important;}
+      .card{box-shadow:none !important; border:1px solid #cbd5e1 !important; padding:9px 11px !important; border-radius:10px !important; break-inside:avoid;}
+      .kpi-strip{grid-template-columns:repeat(4, 1fr) !important; gap:8px !important;}
+      .kpi-box{padding:6px 10px !important; box-shadow:none !important; border:1px solid #cbd5e1 !important;}
+      table.hm-table{min-width:0 !important; width:100% !important;}
+      table.hm-table th, table.hm-table td{padding:4px 3px !important; font-size:9px !important;}
+      .footer-ver{font-size:9.5px !important; margin-top:6px !important;}
+    }
+
+    /* Top bar uniforme DNSI */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      background:var(--lille-red);
+      color:#fff;
+      padding:12px 16px;
+      box-shadow:0 6px 18px rgba(0,0,0,.18);
+    }
+    .topbar-row{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      max-width:1420px; margin:0 auto; flex-wrap:wrap;
+    }
+    .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+    .brand .badge{
+      width:38px; height:38px; border-radius:10px;
+      background:rgba(255,255,255,.16);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900; font-size:13px; color:#fff; border:none; flex-shrink:0;
+    }
+    .brand .h1{font-weight:900; font-size:16px; line-height:1.15;}
+    .brand .sub{font-size:12px; opacity:.92;}
+    .actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+    .btn{
+      border:1px solid rgba(255,255,255,.35);
+      background:transparent;
+      color:#fff;
+      padding:7px 12px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:12px;
+      cursor:pointer;
+      display:inline-flex; align-items:center; gap:6px;
+      transition:all .15s ease;
+    }
+    .btn:hover{background:rgba(255,255,255,.14);}
+    .btn:active{transform:translateY(1px);}
+    .btn.primary{background:#fff; color:var(--lille-red); border-color:#fff;}
+    .btn.primary:hover{background:#f1f5f9;}
+    .btn.dark{background:#0f172a; border-color:#0f172a; color:#fff;}
+    .btn.dark:hover{background:#1e293b;}
+    .btn.green{background:#16a34a; border-color:#16a34a; color:#fff;}
+    .btn.green:hover{background:#15803d;}
+    #fileGovInput{display:none;}
+
+    /* Navigation 6 Piliers */
+    .ppm-nav{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      padding:8px 16px;
+    }
+    .ppm-nav-row{
+      max-width:1420px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; flex-wrap:wrap;
+    }
+    .ppm-links{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+    .ppm-link{
+      text-decoration:none;
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      color:var(--ink);
+      background:#f1f5f9;
+      border:1px solid var(--border);
+      display:inline-flex; align-items:center; gap:6px;
+    }
+    .ppm-link:hover{background:#e2e8f0;}
+    .ppm-link.active{
+      background:rgba(193,15,26,.10);
+      color:var(--lille-red);
+      border-color:rgba(193,15,26,.30);
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 10px; border-radius:999px;
+      border:1px solid var(--border); background:#f8fafc;
+      font-size:11px; font-weight:800; color:var(--muted);
+      white-space:nowrap;
+    }
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;}
+    .muted{color:var(--muted);}
+
+    /* Main */
+    .main{
+      max-width:1420px;
+      margin:14px auto 30px;
+      padding:0 14px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    /* Barre de séance (exercice + mode + reconduction + zoom) */
+    .control-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      background:#fff;
+      border:1px solid var(--border);
+      border-left:5px solid var(--lille-red);
+      border-radius:14px;
+      padding:10px 14px;
+      box-shadow:0 3px 10px rgba(15,23,42,.04);
+    }
+    .ctrl-left, .ctrl-right{
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    }
+    .year-select{
+      border:1px solid #93c5fd;
+      background:#eff6ff;
+      color:#1e3a8a;
+      border-radius:999px;
+      padding:5px 12px;
+      font-size:12.5px;
+      font-weight:900;
+      font-family:inherit;
+      cursor:pointer;
+    }
+    .seg-group{
+      display:inline-flex;
+      background:#f1f5f9;
+      padding:3px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      gap:2px;
+    }
+    .seg-btn{
+      border:none;
+      background:transparent;
+      color:var(--muted);
+      padding:5px 11px;
+      border-radius:999px;
+      font-size:11.5px;
+      font-weight:800;
+      cursor:pointer;
+      font-family:inherit;
+      transition:all .15s ease;
+    }
+    .seg-btn:hover{color:var(--ink);}
+    .seg-btn.active{
+      background:#0f172a;
+      color:#fff;
+      box-shadow:0 2px 6px rgba(0,0,0,.15);
+    }
+
+    .reconduction-pill{
+      display:none;
+      align-items:center;
+      gap:5px;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      color:#1e3a8a;
+      font-size:11px;
+      font-weight:800;
+    }
+    .reconduction-pill.visible{display:inline-flex;}
+    .reconduction-pill.is-warn{
+      background:#fffbeb;
+      border-color:#fcd34d;
+      color:#92400e;
+    }
+
+    .zoom-controls{
+      display:inline-flex;
+      align-items:center;
+      background:#f1f5f9;
+      padding:3px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      gap:2px;
+    }
+    .zoom-btn, .zoom-pct, .zoom-fit-btn{
+      border:none; background:transparent; color:var(--ink);
+      border-radius:999px; font-weight:800; font-size:12px; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center;
+    }
+    .zoom-btn{width:26px; height:26px; font-size:15px;}
+    .zoom-pct{min-width:44px; height:26px; padding:0 6px; font-size:11.5px; color:var(--muted);}
+    .zoom-fit-btn{height:26px; padding:0 10px; font-size:11.5px; background:#fff; border:1px solid var(--border); margin-left:2px;}
+    .zoom-btn:hover, .zoom-pct:hover{background:#e2e8f0;}
+    .zoom-fit-btn:hover{background:#0f172a; color:#fff; border-color:#0f172a;}
+
+    /* Guide dépliable */
+    .guide-drawer{
+      display:none;
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      border-left:4px solid #2563eb;
+      border-radius:14px;
+      padding:12px 16px;
+      color:#1e3a8a;
+    }
+    .guide-drawer.open{display:block;}
+    .guide-steps{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:12px;
+    }
+    @media (max-width: 820px){ .guide-steps{grid-template-columns:1fr;} }
+    .guide-step{
+      background:rgba(255,255,255,.82);
+      border:1px solid #dbeafe;
+      border-radius:10px;
+      padding:9px 11px;
+      font-size:12px;
+      line-height:1.42;
+    }
+    .guide-step strong{display:block; font-size:12.5px; color:#0f172a; margin-bottom:3px;}
+
+    /* Bandeau Simulation active */
+    .sim-banner{
+      display:none;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:9px 14px;
+      border-radius:12px;
+      background:#f5f3ff;
+      border:1px solid #c4b5fd;
+      border-left:5px solid #7c3aed;
+      color:#4c1d95;
+      font-size:12px;
+      font-weight:700;
+    }
+    .sim-banner.visible{display:flex;}
+
+    /* KPI Strip 4 compteurs */
+    .kpi-strip{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 900px){ .kpi-strip{grid-template-columns:repeat(2, 1fr);} }
+    @media (max-width: 500px){ .kpi-strip{grid-template-columns:1fr;} }
+    .kpi-box{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 14px;
+      box-shadow:0 3px 10px rgba(15,23,42,.04);
+      cursor:pointer;
+      text-align:left;
+      font-family:inherit;
+      transition:transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .kpi-box:hover{transform:translateY(-1px); border-color:#94a3b8; box-shadow:0 6px 14px rgba(15,23,42,.08);}
+    .kpi-box.is-alert{border-color:#fca5a5; background:#fffafa;}
+    .kpi-top{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+    .kpi-label{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--muted);}
+    .kpi-hint{font-size:10px; font-weight:800; color:var(--muted); background:#f1f5f9; padding:1px 6px; border-radius:999px;}
+    .kpi-val{font-size:22px; font-weight:900; margin-top:4px; line-height:1.1;}
+    .kpi-sub{font-size:11px; color:var(--muted); margin-top:3px;}
+
+    /* Zone Pinch-to-Zoom */
+    .zoom-wrap{
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      touch-action:pan-x pan-y;
+      width:100%;
+    }
+    #zoomContent{width:100%;}
+
+    /* Cards */
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:15px 17px;
+      box-shadow:var(--shadow);
+    }
+    .sect{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .sect-title{
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.45px;
+      font-size:12.5px;
+      color:var(--ink);
+      display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+    }
+    .sect small{color:var(--muted); font-size:11.5px; font-weight:600;}
+
+    /* Boutons inline */
+    .btn-inline{
+      border:1px solid var(--border);
+      background:#f8fafc;
+      color:var(--ink);
+      padding:5px 11px;
+      border-radius:999px;
+      font-size:11.5px;
+      font-weight:800;
+      cursor:pointer;
+      display:inline-flex; align-items:center; gap:5px;
+      font-family:inherit;
+      text-decoration:none;
+      transition:all .15s ease;
+      white-space:nowrap;
+    }
+    .btn-inline:hover{background:#e2e8f0;}
+    .btn-inline.primary{background:var(--lille-red); color:#fff; border-color:var(--lille-red);}
+    .btn-inline.primary:hover{background:var(--lille-red-2);}
+    .btn-inline.green{background:#16a34a; color:#fff; border-color:#16a34a;}
+    .btn-inline.green:hover{background:#15803d;}
+    .btn-inline.warn{background:#ea580c; color:#fff; border-color:#ea580c;}
+    .btn-inline.warn:hover{background:#c2410c;}
+    .btn-inline.blue{background:#eff6ff; color:#1d4ed8; border-color:#93c5fd;}
+    .btn-inline.blue:hover{background:#dbeafe;}
+    .btn-inline.purple{background:#f5f3ff; color:#6d28d9; border-color:#c4b5fd;}
+    .btn-inline.purple:hover{background:#ede9fe;}
+    .btn-inline.dark{background:#0f172a; color:#fff; border-color:#0f172a;}
+    .btn-inline.dark:hover{background:#1e293b;}
+    .btn-inline[disabled]{opacity:.45; cursor:not-allowed;}
+
+    /* HEATMAP MENSUELLE CONSOLIDÉE */
+    .hm-wrap{
+      overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+    table.hm-table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      min-width:980px;
+    }
+    table.hm-table th, table.hm-table td{
+      border:1px solid #e2e8f0;
+      padding:6px 5px;
+      text-align:center;
+      vertical-align:middle;
+    }
+    table.hm-table th{
+      background:#f8fafc;
+      font-size:11.5px;
+      font-weight:900;
+      color:var(--ink);
+    }
+    table.hm-table th.hm-sub{
+      font-size:9.5px;
+      font-weight:700;
+      color:var(--muted);
+      background:#fcfdff;
+      padding:3px 4px;
+    }
+    table.hm-table th.hm-sub.is-low{
+      background:#fff7ed;
+      color:#9a3412;
+      font-weight:800;
+    }
+    table.hm-table td.hm-team{
+      text-align:left;
+      padding:8px 11px;
+      background:#f8fafc;
+      min-width:136px;
+      font-weight:900;
+    }
+    table.hm-table td.hm-cell{
+      cursor:pointer;
+      transition:transform .1s ease, box-shadow .15s ease, filter .15s ease;
+      position:relative;
+      min-width:66px;
+    }
+    table.hm-table td.hm-cell:hover{
+      filter:brightness(0.96);
+      box-shadow:inset 0 0 0 2px #0f172a;
+      z-index:2;
+    }
+    table.hm-table td.hm-cell.selected{
+      box-shadow:inset 0 0 0 3px #0f172a !important;
+      z-index:3;
+    }
+    table.hm-table td.hm-empty{background:#ffffff; color:#cbd5e1;}
+    table.hm-table td.hm-ok{background:#ecfdf5; color:#14532d;}
+    table.hm-table td.hm-warn{background:#fffbeb; color:#92400e;}
+    table.hm-table td.hm-bad{background:#fef2f2; color:#991b1b; border-color:#fca5a5;}
+    table.hm-table td.hm-nocap{background:#f8fafc; color:#475569;}
+
+    .hm-val{font-size:12px; font-weight:900; line-height:1.15;}
+    .hm-cap{font-size:9.5px; opacity:.82; margin-top:1px;}
+    .hm-pct{
+      display:inline-block;
+      margin-top:3px;
+      padding:1px 6px;
+      border-radius:999px;
+      font-size:9.5px;
+      font-weight:900;
+    }
+    .hm-ok .hm-pct{background:#bbf7d0; color:#166534;}
+    .hm-warn .hm-pct{background:#fde68a; color:#92400e;}
+    .hm-bad .hm-pct{background:#dc2626; color:#fff;}
+    .hm-nocap .hm-pct{background:#e2e8f0; color:#334155;}
+    .hm-sim-dot{
+      position:absolute;
+      top:3px; right:3px;
+      width:7px; height:7px;
+      border-radius:50%;
+      background:#7c3aed;
+    }
+    table.hm-table td.hm-tot{
+      background:#f1f5f9;
+      font-weight:900;
+      min-width:86px;
+    }
+    table.hm-table tfoot td{
+      background:#f1f5f9;
+      border-top:2px solid #94a3b8;
+      font-weight:900;
+    }
+
+    .hm-legend{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:8px;
+      font-size:11.5px;
+      color:var(--muted);
+    }
+    .hm-legend-pills{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+    .leg-dot{
+      display:inline-flex; align-items:center; gap:4px;
+      padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800;
+    }
+    .ld-ok{background:#ecfdf5; color:#166534; border:1px solid #86efac;}
+    .ld-warn{background:#fffbeb; color:#92400e; border:1px solid #fcd34d;}
+    .ld-bad{background:#fef2f2; color:#991b1b; border:1px solid #fca5a5;}
+
+    /* PANNEAU CONTEXTUEL INFÉRIEUR (2 VUES : FOCUS PIC MENSUEL / DOSSIERS PROJETS) */
+    .bottom-card{margin-top:14px;}
+    .panel-tabs-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      border-bottom:2px solid var(--border);
+      padding-bottom:10px;
+      margin-bottom:12px;
+    }
+    .panel-tabs{
+      display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+    }
+    .ptab-btn{
+      border:1px solid var(--border);
+      background:#f8fafc;
+      color:#334155;
+      padding:7px 14px;
+      border-radius:999px;
+      font-size:12.5px;
+      font-weight:900;
+      cursor:pointer;
+      font-family:inherit;
+      display:inline-flex; align-items:center; gap:6px;
+      transition:all .15s ease;
+    }
+    .ptab-btn:hover{background:#e2e8f0;}
+    .ptab-btn.active{
+      background:var(--lille-red);
+      color:#fff;
+      border-color:var(--lille-red);
+      box-shadow:0 3px 10px rgba(193,15,26,.22);
+    }
+    .ptab-count{
+      padding:1px 6px;
+      border-radius:999px;
+      font-size:10.5px;
+      font-weight:900;
+      background:rgba(15,23,42,.10);
+      color:var(--ink);
+    }
+    .ptab-btn.active .ptab-count{background:rgba(255,255,255,.25); color:#fff;}
+
+    /* Focus Pic Mensuel */
+    .peak-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:10px 13px;
+      border-radius:12px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-left:5px solid #2563eb;
+      margin-bottom:10px;
+    }
+    .peak-header.pk-bad{background:#fef2f2; border-color:#fecaca; border-left-color:#dc2626;}
+    .peak-header.pk-warn{background:#fffbeb; border-color:#fde68a; border-left-color:#f59e0b;}
+    .peak-header.pk-ok{background:#ecfdf5; border-color:#bbf7d0; border-left-color:#16a34a;}
+    .peak-title{font-weight:900; font-size:14px;}
+    .peak-sub{font-size:12px; color:#334155; margin-top:2px;}
+
+    /* Tables de travail */
+    .data-table-wrap{
+      overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    table.data-table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      min-width:920px;
+    }
+    table.data-table th, table.data-table td{
+      padding:9px 9px;
+      border-bottom:1px solid #f1f5f9;
+      font-size:12px;
+      vertical-align:middle;
+      text-align:left;
+    }
+    table.data-table th{
+      background:#f8fafc;
+      font-size:10.5px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.4px;
+      color:var(--muted);
+      border-bottom:2px solid var(--border);
+    }
+    table.data-table tr:hover td{background:#fafcff;}
+    table.data-table tr.is-sim-row td{background:#faf5ff;}
+
+    .date-inline-group{
+      display:flex;
+      align-items:center;
+      gap:4px;
+      flex-wrap:wrap;
+    }
+    .date-mini{
+      border:1px solid #cbd5e1;
+      border-radius:7px;
+      padding:4px 6px;
+      font-size:11.5px;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background:#fff;
+      color:var(--ink);
+    }
+    .date-mini:focus{border-color:#7c3aed; outline:none; box-shadow:0 0 0 2px rgba(124,58,237,.16);}
+    .shift-chip{
+      border:1px solid #cbd5e1;
+      background:#f8fafc;
+      color:#334155;
+      border-radius:6px;
+      padding:3px 6px;
+      font-size:10.5px;
+      font-weight:800;
+      cursor:pointer;
+      font-family:inherit;
+    }
+    .shift-chip:hover{background:#ede9fe; border-color:#c4b5fd; color:#6d28d9;}
+
+    .comment-snippet{
+      margin-top:4px;
+      padding:4px 8px;
+      border-radius:8px;
+      background:#eff6ff;
+      border:1px solid #dbeafe;
+      color:#1e3a8a;
+      font-size:11px;
+      line-height:1.35;
+      max-width:310px;
+    }
+
+    /* Badges */
+    .badge{
+      display:inline-flex; align-items:center; gap:4px;
+      padding:2px 8px; border-radius:999px;
+      font-size:10.5px; font-weight:800;
+      border:1px solid var(--border); background:#fff;
+      white-space:nowrap;
+    }
+    .b-etudes{background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.32); color:#1d4ed8;}
+    .b-piia{background:rgba(124,58,237,.10); border-color:rgba(124,58,237,.32); color:#6d28d9;}
+    .b-tirs{background:rgba(8,145,178,.10); border-color:rgba(8,145,178,.32); color:#0e7490;}
+    .b-ssi{background:rgba(220,38,38,.10); border-color:rgba(220,38,38,.32); color:#b91b1b;}
+
+    .b-prio1{border-color:#fca5a5; background:#fef2f2; color:#b91c1c;}
+    .b-prio2{border-color:#fdba74; background:#fff7ed; color:#c2410c;}
+    .b-prio3{border-color:#93c5fd; background:#eff6ff; color:#1d4ed8;}
+    .b-prio4{border-color:#cbd5e1; background:#f8fafc; color:#475569;}
+
+    .b-wf-soumise{border-color:#93c5fd; background:#dbeafe; color:#1d4ed8;}
+    .b-wf-validee{border-color:#86efac; background:#dcfce7; color:#166534;}
+    .b-wf-rev{border-color:#fdba74; background:#ffedd5; color:#9a3412;}
+    .b-wf-draft{border-color:#cbd5e1; background:#f1f5f9; color:#475569;}
+    .b-wf-bad{border-color:#fca5a5; background:#fee2e2; color:#991b1b;}
+
+    .fdr-badge{
+      display:inline-flex; align-items:center; gap:3px;
+      padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; white-space:nowrap;
+    }
+    .fdr-ok{background:#ecfdf5; color:#166534; border:1px solid #86efac;}
+    .fdr-warn{background:#fffbeb; color:#92400e; border:1px solid #fcd34d;}
+    .fdr-bad{background:#fef2f2; color:#991b1b; border:1px solid #fca5a5;}
+
+    .id-link{
+      border:1px solid rgba(193,15,26,.28);
+      background:rgba(193,15,26,.07);
+      color:var(--lille-red);
+      padding:2px 7px;
+      border-radius:7px;
+      font-size:11px;
+      font-weight:900;
+      cursor:pointer;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space:nowrap;
+    }
+    .id-link:hover{background:rgba(193,15,26,.16); border-color:var(--lille-red);}
+
+    /* Filtres Vue Dossiers */
+    .filter-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+      background:#f8fafc;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+    }
+    .filter-row input, .filter-row select{
+      border:1px solid #cbd5e1;
+      border-radius:999px;
+      padding:6px 12px;
+      font-size:12px;
+      font-family:inherit;
+      background:#fff;
+      color:var(--ink);
+    }
+    .filter-row input{min-width:220px; flex:1;}
+
+    /* État vide */
+    .empty-box{
+      text-align:center;
+      padding:26px 18px;
+      border:1px dashed #cbd5e1;
+      border-radius:14px;
+      background:#f8fafc;
+      color:var(--muted);
+    }
+    .empty-box h3{margin:6px 0; color:var(--ink); font-size:16px;}
+
+    /* Modale d'arbitrage projet */
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background:rgba(15,23,42,.58);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      z-index:9999;
+    }
+    .modal-backdrop.open{display:flex;}
+    .modal{
+      width:min(1120px, 100%);
+      max-height:92vh;
+      overflow:auto;
+      background:#fff;
+      border-radius:18px;
+      border:1px solid var(--border);
+      box-shadow:0 24px 60px rgba(0,0,0,.30);
+      padding:18px 20px;
+    }
+    .modal-head{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px;
+      padding-bottom:12px; border-bottom:1px solid var(--border);
+    }
+    .modal-title{font-weight:900; font-size:16px; margin:0;}
+    .modal-sub{font-size:12px; color:var(--muted); margin-top:3px;}
+    .modal-impact-bar{
+      margin-top:10px;
+      padding:9px 13px;
+      border-radius:11px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      font-size:12px;
+    }
+    .modal-impact-bar.imp-good{background:#ecfdf5; border-color:#86efac; color:#166534;}
+    .modal-impact-bar.imp-bad{background:#fef2f2; border-color:#fca5a5; color:#991b1b;}
+
+    .modal-meta-grid{
+      display:grid;
+      grid-template-columns:1fr 2fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 720px){ .modal-meta-grid{grid-template-columns:1fr;} }
+    .field label{display:block; font-size:11.5px; font-weight:800; color:var(--muted); margin-bottom:4px;}
+    .field input, .field textarea, .field select{
+      width:100%;
+      border:1px solid #cbd5e1;
+      border-radius:10px;
+      padding:7px 10px;
+      font-size:12.5px;
+      font-family:inherit;
+      background:#f8fafc;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus{
+      background:#fff; border-color:#64748b; outline:none;
+    }
+    .field textarea{min-height:54px; resize:vertical;}
+
+    table.arb-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    table.arb-table th, table.arb-table td{
+      padding:8px 8px;
+      border-bottom:1px solid #f1f5f9;
+      font-size:11.5px;
+      vertical-align:top;
+      text-align:left;
+    }
+    table.arb-table th{
+      background:#f8fafc;
+      font-size:10px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.35px;
+      color:var(--muted);
+      border-bottom:2px solid var(--border);
+    }
+    table.arb-table tr.is-shifted td{background:#fffaf5;}
+    table.arb-table tr.is-red-line td:first-child{border-left:4px solid #dc2626;}
+
+    .arb-motif-input{
+      width:100%;
+      min-width:150px;
+      border:1px solid #fdba74;
+      border-radius:7px;
+      padding:5px 7px;
+      font-size:11.5px;
+      font-family:inherit;
+      background:#fff;
+      margin-top:4px;
+    }
+    .modal-foot{
+      position:sticky; bottom:-18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0), #fff 32%);
+      padding:14px 0 4px;
+      margin-top:14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      border-top:1px solid var(--border);
+    }
+    .btn2{
+      padding:9px 16px; border-radius:999px; font-weight:900; font-size:12.5px;
+      cursor:pointer; border:1px solid var(--border); background:#fff; color:var(--ink);
+      display:inline-flex; align-items:center; gap:6px; font-family:inherit;
+    }
+    .btn2:hover{background:#f1f5f9;}
+    .btn2.green{background:#16a34a; color:#fff; border-color:#16a34a;}
+    .btn2.green:hover{background:#15803d;}
+    .btn2.warn{background:#ea580c; color:#fff; border-color:#ea580c;}
+    .btn2.warn:hover{background:#c2410c;}
+    .btn2.dark{background:#0f172a; color:#fff; border-color:#0f172a;}
+    .btn2:disabled{opacity:.45; cursor:not-allowed;}
+
+    .footer-ver{
+      text-align:center; color:var(--muted); font-size:11.5px; margin-top:6px;
+    }
+    .toast{
+      position:fixed; left:16px; bottom:16px;
+      background:#0f172a; color:#fff;
+      padding:10px 16px; border-radius:999px;
+      font-size:12.5px; font-weight:800;
+      z-index:99999; box-shadow:0 10px 24px rgba(0,0,0,.22);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TOPBAR UNIFORME DNSI -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="badge">DNSI</div>
+        <div>
+          <div class="h1">Revue Ressources DNSI — PPM V1.0</div>
+          <div class="sub" id="subDate">Consolidation mensuelle par équipe • Arbitrage par décalage à charge constante</div>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <button class="btn green" id="btnExportSessionLot" style="display:none;" title="Télécharger tous les fichiers pivots .json arbitrés durant cette séance (prêts à déposer dans Teams)">📤 Exporter lot arbitré (<span id="sessionLotCount">0</span>)</button>
+        <button class="btn" id="btnRefresh">🔄 Réactualiser</button>
+        <button class="btn" id="btnImportGov">📥 Importer (.json)</button>
+        <button class="btn primary" id="btnSaveGov">💾 Sauvegarder (.json)</button>
+        <button class="btn dark" id="btnPdf">🖨️ Export PDF</button>
+        <input id="fileGovInput" type="file" accept="application/json,.json" />
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION 6 PILIERS (Option A) -->
+  <nav class="ppm-nav no-print">
+    <div class="ppm-nav-row">
+      <div class="ppm-links">
+        <a class="ppm-link" href="Gouvernance - 0. Synthese.html">📊 0. Synthèse CODIR</a>
+        <a class="ppm-link" href="Gouvernance - 1. Programmes.html">🎯 1. Programmes</a>
+        <a class="ppm-link" href="Gouvernance - 2. Portefeuille.html">📚 2. Portefeuille Projets</a>
+        <a class="ppm-link" href="Gouvernance - 3. Capacite.html">⚙️ 3. Capacité DNSI</a>
+        <a class="ppm-link active" href="Gouvernance - 4. Revue_Ressources.html">👥 4. Revue Ressources</a>
+        <a class="ppm-link" href="Gouvernance - 5. Strategie.html">🧠 5. Stratégie & Arbitrage</a>
+      </div>
+      <div>
+        <span class="chip" id="chipSync">Synchronisation : —</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main" id="printRoot">
+
+    <!-- BARRE DE PILOTAGE DE SÉANCE -->
+    <section class="control-bar no-print">
+      <div class="ctrl-left">
+        <span style="font-weight:900; font-size:12.5px;">📅 Exercice :</span>
+        <select id="selYear" class="year-select" title="Choisir l'année analysée dans la Heatmap mensuelle"></select>
+        <span class="reconduction-pill" id="reconductionPill">↺ Capacité reconduite</span>
+
+        <div class="seg-group" id="scopeGroup" role="group" aria-label="Périmètre de la Heatmap">
+          <button type="button" class="seg-btn active" data-scope="seance" title="Affiche les dossiers validés + soumis à arbitrer + révisions en cours">⚖️ Séance PMO (Validé + Soumis)</button>
+          <button type="button" class="seg-btn" data-scope="valide" title="Affiche uniquement les dossiers déjà validés en revue PMO">🟢 Validé seul</button>
+          <button type="button" class="seg-btn" data-scope="all" title="Inclut également les brouillons CDP en préparation">🔍 Tout (+ Brouillons)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-right">
+        <button type="button" class="btn-inline blue" id="btnToggleGuide" aria-expanded="false">❓ Démarche séance</button>
+        <div class="zoom-controls" title="Zoom / Dézoom (ou pincement à 2 doigts)">
+          <button type="button" class="zoom-btn" id="btnZoomOut">−</button>
+          <button type="button" class="zoom-pct" id="btnZoomReset">100%</button>
+          <button type="button" class="zoom-btn" id="btnZoomIn">+</button>
+          <button type="button" class="zoom-fit-btn" id="btnZoomFit">⊡ Ajuster</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIDE PÉDAGOGIQUE DÉPLIABLE (replié par défaut) -->
+    <section class="guide-drawer no-print" id="guideDrawer">
+      <div class="guide-steps">
+        <div class="guide-step">
+          <strong>1. 🔥 Repérer les pics rouges dans la Heatmap</strong>
+          Chaque case compare la somme des demandes projets au plafond réaliste de l'équipe (jours ouvrés × saisonnalité congés). Clique sur une <b>case rouge</b> pour isoler immédiatement les tâches responsables, triées de <b>P1 à P4</b>.
+        </div>
+        <div class="guide-step">
+          <strong>2. ⚖️ Simuler un décalage à charge constante</strong>
+          En revue PMO, <b>on ne réduit jamais la charge estimée par le CDP</b> : on propose un autre créneau de dates sur les projets moins prioritaires (ex. P3/P4) pour repasser sous 100 %. La Heatmap se recalcule en direct.
+        </div>
+        <div class="guide-step">
+          <strong>3. 📤 Retour Teams → CDP (maître de sa FDR)</strong>
+          Valide les dossiers sans surcharge en 1 clic ou enregistre tes propositions de décalage, puis exporte les pivots <span class="mono">.json</span> arbitrés vers Teams. Côté CDP, <b>GOLD_Ressources</b> signale l'impact Feuille de route pour calage métier.
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDEAU SIMULATION EN COURS -->
+    <section class="sim-banner no-print" id="simBanner">
+      <div id="simBannerText">🧪 Simulation en cours : les décalages de dates testés dans le panneau ci-dessous sont reflétés en direct sur la Heatmap (non encore enregistrés).</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn-inline purple" id="btnCommitSimProject">💾 Enregistrer les décalages simulés…</button>
+        <button type="button" class="btn-inline" id="btnResetAllSim">↩️ Annuler simulation</button>
+      </div>
+    </section>
+
+    <!-- KPI STRIP (4 COMPTEURS CLIQUABLES) -->
+    <section class="kpi-strip">
+      <button type="button" class="kpi-box" id="kpiCardOverload" title="Cliquer pour inspecter le 1er pic mensuel en surcharge">
+        <div class="kpi-top">
+          <span class="kpi-label">🔴 Pics en surcharge</span>
+          <span class="kpi-hint no-print">Inspecter</span>
+        </div>
+        <div class="kpi-val" id="kpiOverloadCount" style="color:var(--bad);">0</div>
+        <div class="kpi-sub" id="kpiOverloadSub">Mois × Équipe &gt; 100 %</div>
+      </button>
+
+      <button type="button" class="kpi-box" id="kpiCardSoumise" title="Afficher les dossiers soumis en attente d'arbitrage">
+        <div class="kpi-top">
+          <span class="kpi-label">📤 À arbitrer (Soumises)</span>
+          <span class="kpi-hint no-print">Voir</span>
+        </div>
+        <div class="kpi-val" id="kpiSoumiseCount" style="color:var(--info);">0</div>
+        <div class="kpi-sub" id="kpiSoumiseSub">Demandes CDP prêtes</div>
+      </button>
+
+      <button type="button" class="kpi-box" id="kpiCardRevision" title="Afficher les révisions proposées en attente de réponse CDP">
+        <div class="kpi-top">
+          <span class="kpi-label">🟠 Révisions en cours</span>
+          <span class="kpi-hint no-print">Voir</span>
+        </div>
+        <div class="kpi-val" id="kpiRevisionCount" style="color:#ea580c;">0</div>
+        <div class="kpi-sub">En attente retour CDP</div>
+      </button>
+
+      <button type="button" class="kpi-box" id="kpiCardValidee" title="Afficher les dossiers validés en revue PMO">
+        <div class="kpi-top">
+          <span class="kpi-label">🟢 Dossiers validés</span>
+          <span class="kpi-hint no-print">Voir</span>
+        </div>
+        <div class="kpi-val" id="kpiValideeCount" style="color:var(--ok);">0</div>
+        <div class="kpi-sub" id="kpiSessionExportSub">0 pivot arbitré en séance</div>
+      </button>
+    </section>
+
+    <!-- ZONE PINCH-TO-ZOOM -->
+    <div class="zoom-wrap" id="zoomZone">
+      <div id="zoomContent">
+
+        <!-- 1. HEATMAP MENSUELLE CONSOLIDÉE (JAN-DÉC × 4 ÉQUIPES) -->
+        <section class="card">
+          <div class="sect">
+            <div class="sect-title">
+              <span>📆 Charge consolidée vs Plafonds mensuels — Exercice <span class="mono" id="hmYearTitle">—</span></span>
+              <span class="chip mono" id="hmScopeChip">Validé + Soumis</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" class="no-print">
+              <small>Clique sur une cellule pour explorer les chantiers contributeurs (P1 → P4)</small>
+              <a class="btn-inline" href="Gouvernance - 3. Capacite.html">⚙️ Ajuster plafonds (3. Capacité)</a>
+            </div>
+          </div>
+
+          <div class="hm-wrap" id="heatmapWrap"></div>
+
+          <div class="hm-legend">
+            <div class="hm-legend-pills">
+              <span class="leg-dot ld-ok">🟢 ≤ 85 % confortable</span>
+              <span class="leg-dot ld-warn">🟠 85 – 100 % tendu</span>
+              <span class="leg-dot ld-bad">🔴 &gt; 100 % surcharge (à arbitrer)</span>
+            </div>
+            <div id="hmSummaryNote" class="mono">Prorata jours ouvrés réels (Lun–Ven)</div>
+          </div>
+        </section>
+
+        <!-- 2. PANNEAU CONTEXTUEL INFÉRIEUR (FOCUS PIC MENSUEL / DOSSIERS PROJETS) -->
+        <section class="card bottom-card">
+          <div class="panel-tabs-bar no-print">
+            <div class="panel-tabs">
+              <button type="button" class="ptab-btn active" id="btnTabPeak" data-view="peak">
+                <span>🔥 Focus pic mensuel</span>
+                <span class="ptab-count mono" id="badgePeakTab">—</span>
+              </button>
+              <button type="button" class="ptab-btn" id="btnTabDossiers" data-view="dossiers">
+                <span>📋 Dossiers projets</span>
+                <span class="ptab-count mono" id="badgeDossiersTab">0</span>
+              </button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="peakNavBtns">
+              <button type="button" class="btn-inline" id="btnPrevPeak" style="display:none;">◀ Pic précédent</button>
+              <button type="button" class="btn-inline" id="btnNextPeak" style="display:none;">Pic suivant ▶</button>
+            </div>
+          </div>
+
+          <!-- VUE A : FOCUS PIC MENSUEL (CLIC SUR CASE HEATMAP) -->
+          <div id="viewPeak">
+            <div id="peakContent"></div>
+          </div>
+
+          <!-- VUE B : DOSSIERS PROJETS (ORDRE DU JOUR DE SÉANCE) -->
+          <div id="viewDossiers" style="display:none;">
+            <div class="filter-row no-print">
+              <input type="text" id="fltSearch" placeholder="🔍 Rechercher (ID, projet, CDP…)" />
+              <select id="fltStatus" title="Filtrer par statut de revue Ressources">
+                <option value="all">📂 Tous les dossiers avec ressources</option>
+                <option value="soumise">📤 À arbitrer (Soumises)</option>
+                <option value="revision_proposee">🟠 Révisions PMO en cours</option>
+                <option value="validee">🟢 Validées PMO</option>
+                <option value="desynchronisee">⚠️ Désynchronisées (avenant)</option>
+                <option value="brouillon">📝 Brouillons CDP</option>
+              </select>
+              <select id="fltTeam" title="Filtrer les dossiers sollicitant une équipe">
+                <option value="all">👥 Toutes équipes</option>
+                <option value="ETUDES">📐 ETUDES</option>
+                <option value="PIIA">🔗 PIIA</option>
+                <option value="TIRS">🖥️ TIRS</option>
+                <option value="SSI">🛡️ SSI</option>
+              </select>
+              <button type="button" class="btn-inline" id="btnResetFilters">✖ Réinitialiser</button>
+            </div>
+            <div id="dossiersContent"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="footer-ver">Gouvernance DNSI — Support 4 : Revue Ressources (PPM V1.0) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
+  </main>
+
+  <!-- MODALE D'ARBITRAGE PROJET (À CHARGE STRICTEMENT CONSTANTE) -->
+  <div class="modal-backdrop no-print" id="arbBackdrop" role="dialog" aria-modal="true" aria-labelledby="arbModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="arbModalTitle">⚖️ Arbitrage Ressources</h3>
+          <div class="modal-sub" id="arbModalSub">Arbitrage à charge constante : valide les créneaux ou propose un décalage de dates sur les lignes en tension.</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn-inline" id="btnArbOpenFiche" title="Ouvrir la Fiche projet dans Gestion-supports-projet-">📄 Fiche projet ↗</button>
+          <button type="button" class="btn2" id="btnArbClose" style="padding:6px 12px;">✕ Fermer</button>
+        </div>
+      </div>
+
+      <div class="modal-impact-bar" id="arbImpactBar">Analyse de l'impact sur les surcharges…</div>
+
+      <div id="arbCdpNoteBox" style="display:none; margin-top:8px; padding:8px 11px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:12px;"></div>
+
+      <div class="modal-meta-grid">
+        <div class="field">
+          <label for="arbReviewer">Instance / Arbitre PMO</label>
+          <input type="text" id="arbReviewer" value="Revue PMO DNSI" placeholder="Ex. Revue PMO DNSI / Comité Ressources" />
+        </div>
+        <div class="field">
+          <label for="arbSummary">Synthèse de séance PMO (visible par le CDP)</label>
+          <textarea id="arbSummary" placeholder="Ex. Charge confirmée ; décalage proposé sur PIIA en juin pour absorber la priorité P1 réglementaire…"></textarea>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="arb-table">
+          <thead>
+            <tr>
+              <th style="min-width:190px;">Chantier / Tâche &amp; Justificatif CDP</th>
+              <th>Équipe</th>
+              <th>Charge</th>
+              <th>Dates demandées</th>
+              <th style="min-width:270px;">Décision PMO &amp; Créneau proposé</th>
+              <th style="min-width:160px;">Impact Feuille de route</th>
+            </tr>
+          </thead>
+          <tbody id="arbTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-foot">
+        <label style="display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:800; cursor:pointer;">
+          <input type="checkbox" id="chkAutoDownloadPivot" checked style="width:15px; height:15px; accent-color:#16a34a;" />
+          <span>Télécharger le <span class="mono">.json</span> arbitré pour Teams à l'enregistrement</span>
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn2" id="btnArbCancel">Annuler</button>
+          <button type="button" class="btn2 green" id="btnArbValidateAll" title="Confirme toutes les dates demandées par le CDP et passe le dossier au statut Validée">🟢 Tout valider (sans décalage)</button>
+          <button type="button" class="btn2 warn" id="btnArbSaveProposal" title="Enregistre la proposition de décalage de dates à charge constante (statut Révision proposée)">🟠 Enregistrer proposition de décalage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const APP_VERSION = "V1.0";
+const STORAGE_KEY = "GOUVERNANCE_JSON";
+const SUPPORT_PROJECT_URL = "https://sryzek.github.io/Gestion-supports-projet-/";
+const ZOOM_MIN = 0.35;
+const ZOOM_MAX = 2.0;
+
+const TEAMS = [
+  { code: "ETUDES", label: "Études / Pilotage",           icon: "📐", color: "#2563eb", bCls: "b-etudes" },
+  { code: "PIIA",   label: "PIIA / Données / Interfaces", icon: "🔗", color: "#7c3aed", bCls: "b-piia"   },
+  { code: "TIRS",   label: "TIRS / Infra / Réseau",       icon: "🖥️", color: "#0891b2", bCls: "b-tirs"   },
+  { code: "SSI",    label: "SSI",                         icon: "🛡️", color: "#dc2626", bCls: "b-ssi"    }
+];
+
+const DEFAULT_SEASONALITY = [100, 95, 100, 95, 85, 100, 80, 60, 100, 95, 95, 80];
+const MONTH_SHORT_FR = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
+const MONTH_LONG_FR  = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+
+let GOV = null;
+let currentZoom = 1;
+let activeYear = null;
+let heatmapScope = "seance"; // "seance" | "valide" | "all"
+let activeBottomView = "peak"; // "peak" | "dossiers"
+let selectedCell = null; // { pole, ym }
+let simulatedOverrides = {}; // key `${projectId}::${demandId}` -> { projectId, demandId, startPropose, endPropose, motif }
+let sessionExportQueue = new Set(); // projectIds arbitrés durant cette séance
+let modalProjectId = null;
+let modalDraftLines = {}; // demandId -> { statut: "acceptee"|"decalage_propose", startPropose, endPropose, motif }
+
+const el = id => document.getElementById(id);
+
+function nowISO(){ return new Date().toISOString(); }
+function todayFr(){ return new Date().toLocaleDateString("fr-FR"); }
+function safeNum(v, fb=0){ const n = Number(v); return Number.isFinite(n) ? n : fb; }
+function round1(n){ return Math.round(safeNum(n, 0) * 10) / 10; }
+function fmtJ(n){ return round1(n).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " j"; }
+function escapeHtml(s){
+  return String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[m]));
+}
+function normalizeStr(s){
+  return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function toFR(iso){
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || "—");
+}
+function parseIsoDate(iso){
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+}
+function dateToIso(d){
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function shiftIsoRange(startIso, endIso, { days=0, months=0 } = {}){
+  const s = parseIsoDate(startIso);
+  const e = parseIsoDate(endIso || startIso);
+  if(!s || !e) return { start: startIso, end: endIso || startIso };
+  const durationMs = Math.max(0, e.getTime() - s.getTime());
+  const ns = new Date(s.getTime());
+  if(months) ns.setMonth(ns.getMonth() + months);
+  if(days)   ns.setDate(ns.getDate() + days);
+  const ne = new Date(ns.getTime() + durationMs);
+  return { start: dateToIso(ns), end: dateToIso(ne) };
+}
+function normalizePriority(v){
+  const s = String(v || "").trim().toUpperCase();
+  const m = s.match(/P\s*0*([1-4])/) || s.match(/^([1-4])$/);
+  return m ? `P${m[1]}` : "P2";
+}
+function prioRank(v){
+  const p = normalizePriority(v);
+  return { P1: 1, P2: 2, P3: 3, P4: 4 }[p] || 3;
+}
+function prioBadgeHtml(v){
+  const p = normalizePriority(v);
+  const cls = { P1: "b-prio1", P2: "b-prio2", P3: "b-prio3", P4: "b-prio4" }[p] || "b-prio2";
+  return `<span class="badge ${cls}">${p}</span>`;
+}
+function toast(msg, bg="#0f172a"){
+  const prev = document.querySelector(".toast");
+  if(prev) prev.remove();
+  const d = document.createElement("div");
+  d.className = "toast";
+  d.style.background = bg;
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2800);
+}
+
+/* =========================================================
+   Zoom tactile & boutons
+========================================================= */
+function clampZoom(val){ return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(val * 100) / 100)); }
+function applyZoomToDom(){
+  if(el("btnZoomReset")) el("btnZoomReset").textContent = `${Math.round(currentZoom * 100)}%`;
+  if(el("zoomContent")) el("zoomContent").style.zoom = currentZoom;
+}
+function setZoom(val){ currentZoom = clampZoom(val); applyZoomToDom(); }
+function fitZoomToScreen(){
+  const zone = el("zoomZone");
+  const availW = zone ? zone.clientWidth : window.innerWidth;
+  if(currentZoom < 0.98){ setZoom(1); toast("Zoom réinitialisé à 100 %"); return; }
+  const target = availW < 520 ? 0.60 : availW < 960 ? 0.78 : 0.88;
+  setZoom(target);
+  toast(`Affichage ajusté (${Math.round(currentZoom * 100)}%)`);
+}
+function setupPinchToZoom(){
+  const zone = el("zoomZone");
+  if(!zone) return;
+  let startDist = 0, startZoom = 1;
+  zone.addEventListener("touchstart", e => {
+    if(e.touches.length === 2){
+      startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      startZoom = currentZoom;
+    }
+  }, { passive: true });
+  zone.addEventListener("touchmove", e => {
+    if(e.touches.length === 2 && startDist > 0){
+      e.preventDefault();
+      const cur = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      currentZoom = clampZoom(startZoom * (cur / startDist));
+      applyZoomToDom();
+    }
+  }, { passive: false });
+  const endP = e => { if(e.touches.length < 2) startDist = 0; };
+  zone.addEventListener("touchend", endP, { passive: true });
+  zone.addEventListener("touchcancel", endP, { passive: true });
+}
+window.addEventListener("beforeprint", () => { if(el("zoomContent")) el("zoomContent").style.zoom = 1; });
+window.addEventListener("afterprint", applyZoomToDom);
+
+/* =========================================================
+   Accès GOUVERNANCE_JSON & Sync Temps Réel
+========================================================= */
+function loadGov(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const obj = JSON.parse(raw);
+    if(!obj || typeof obj !== "object") return null;
+    obj.meta = obj.meta || { schema: "gouvernance-dnsi", version: "4.1" };
+    obj.portefeuille = obj.portefeuille || { projets: [], pivotsById: {} };
+    obj.portefeuille.projets = Array.isArray(obj.portefeuille.projets) ? obj.portefeuille.projets : [];
+    obj.portefeuille.pivotsById = (obj.portefeuille.pivotsById && typeof obj.portefeuille.pivotsById === "object") ? obj.portefeuille.pivotsById : {};
+    obj.capacite = obj.capacite || {};
+    return obj;
+  }catch(e){ return null; }
+}
+
+function saveGov(g){
+  if(!g) return;
+  const ts = nowISO();
+  g.meta = g.meta || {};
+  g.meta.lastUpdatedAt = ts;
+  g.meta.dernier_enregistrement = ts;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(g));
+  try{
+    const bc = new BroadcastChannel("dnsi-gouvernance");
+    bc.postMessage({ type: "GOUVERNANCE_UPDATED", source: "revue_ressources" });
+    bc.close();
+  }catch(e){}
+}
+
+function downloadJsonFile(filename, obj){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 0);
+}
+
+function openProjectSupport(projectId){
+  const id = String(projectId || "").trim();
+  if(!id || !GOV) return;
+  saveGov(GOV);
+  try{
+    const piv = GOV?.portefeuille?.pivotsById?.[id];
+    if(piv && typeof piv === "object"){
+      localStorage.setItem("currentProjectJson", JSON.stringify(piv));
+      localStorage.removeItem("SIGF_FICHE_PROJET_AUTOSAVE");
+    }
+  }catch(e){}
+  window.open(`${SUPPORT_PROJECT_URL}?id=${encodeURIComponent(id)}&from=ppm`, "_blank");
+}
+
+/* =========================================================
+   Moteur Capacité mensuelle (avec reconduction tacite non bloquante)
+========================================================= */
+function normalizeSeasonality(raw){
+  if(!Array.isArray(raw) || raw.length !== 12) return DEFAULT_SEASONALITY.slice();
+  return raw.map((v, i) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : DEFAULT_SEASONALITY[i];
+  });
+}
+
+function getMonthWorkdays(year, monthIndex0){
+  const y = Number(year);
+  const d = new Date(y, monthIndex0, 1);
+  let wd = 0;
+  while(d.getMonth() === monthIndex0){
+    const dow = d.getDay();
+    if(dow !== 0 && dow !== 6) wd++;
+    d.setDate(d.getDate() + 1);
+  }
+  return wd;
+}
+
+function computeMonthlyDistribution(annualProjDays, year, seasonality){
+  const tot = Math.max(0, round1(annualProjDays));
+  const coefs = normalizeSeasonality(seasonality);
+  const months = [];
+  for(let m = 0; m < 12; m++){
+    const wd = getMonthWorkdays(year, m);
+    months.push({ ym: `${year}-${String(m + 1).padStart(2, "0")}`, wd, pct: coefs[m], weight: wd * (coefs[m] / 100) });
+  }
+  const out = {};
+  if(tot <= 0){
+    months.forEach(mm => { out[mm.ym] = 0; });
+    return out;
+  }
+  const sumW = months.reduce((s, mm) => s + mm.weight, 0);
+  const normW = sumW > 0 ? months.map(mm => mm.weight / sumW) : months.map(() => 1 / 12);
+  const totalTenths = Math.round(tot * 10);
+  const exact = normW.map(w => totalTenths * w);
+  const floors = exact.map(x => Math.floor(x));
+  let rem = totalTenths - floors.reduce((a, b) => a + b, 0);
+  const order = exact.map((x, idx) => ({ idx, frac: x - floors[idx], w: normW[idx] }))
+    .sort((a, b) => (b.frac - a.frac) || (b.w - a.w) || (a.idx - b.idx));
+  for(let i = 0; i < rem && i < order.length; i++){
+    floors[order[i].idx] += 1;
+  }
+  months.forEach((mm, i) => { out[mm.ym] = floors[i] / 10; });
+  return out;
+}
+
+/* Résout les plafonds mensuels d'une année : si l'année n'est pas dans capacite.byYear, reconduit automatiquement la dernière année connue */
+function resolveYearCapacity(G, yearStr){
+  const y = String(yearStr);
+  const capRoot = G?.capacite || {};
+  const byYear = (capRoot.byYear && typeof capRoot.byYear === "object") ? capRoot.byYear : {};
+  const knownYears = Object.keys(byYear).filter(k => /^\d{4}$/.test(k)).sort();
+
+  let srcCap = null;
+  let sourceYear = null;
+  let isReconduit = false;
+
+  if(byYear[y]){
+    srcCap = byYear[y];
+    sourceYear = y;
+    isReconduit = false;
+  } else if(knownYears.length > 0){
+    // Prend l'année connue la plus proche antérieure, sinon la plus proche disponible
+    const prevYears = knownYears.filter(k => Number(k) <= Number(y));
+    sourceYear = prevYears.length ? prevYears[prevYears.length - 1] : knownYears[0];
+    srcCap = byYear[sourceYear];
+    isReconduit = true;
+  } else if(Array.isArray(capRoot.teams) && capRoot.teams.length > 0){
+    srcCap = capRoot;
+    const m = String(capRoot?.periode?.debut || "").match(/^(\d{4})/);
+    sourceYear = m ? m[1] : String(G?.meta?.annee_cible || y);
+    isReconduit = sourceYear !== y;
+  }
+
+  const seasonality = normalizeSeasonality(srcCap?.seasonality);
+  const monthsMeta = [];
+  for(let m = 0; m < 12; m++){
+    monthsMeta.push({
+      m,
+      ym: `${y}-${String(m + 1).padStart(2, "0")}`,
+      short: MONTH_SHORT_FR[m],
+      long: MONTH_LONG_FR[m],
+      workdays: getMonthWorkdays(y, m),
+      pct: seasonality[m]
+    });
+  }
+
+  const byPole = {};
+  let hasAnyCapacity = false;
+
+  TEAMS.forEach(t => {
+    const rawT = (Array.isArray(srcCap?.teams) ? srcCap.teams : []).find(x => String(x?.code || "").toUpperCase() === t.code);
+    const annualProj = rawT
+      ? Math.max(0, round1(rawT.capacite_jours ?? (safeNum(rawT.total_jours, 0) - safeNum(rawT.run_jours, 0))))
+      : 0;
+    if(annualProj > 0) hasAnyCapacity = true;
+
+    // Si année exacte et monthly_proj_jours déjà présent, l'utiliser ; sinon recalculer sur les vrais jours ouvrés de `y`
+    let monthly = null;
+    if(!isReconduit && rawT?.monthly_proj_jours && typeof rawT.monthly_proj_jours === "object" && Object.keys(rawT.monthly_proj_jours).some(k => k.startsWith(y + "-"))){
+      monthly = {};
+      monthsMeta.forEach(mm => { monthly[mm.ym] = round1(rawT.monthly_proj_jours[mm.ym] ?? 0); });
+    } else {
+      monthly = computeMonthlyDistribution(annualProj, y, seasonality);
+    }
+
+    byPole[t.code] = { annualProj, monthly };
+  });
+
+  return { year: y, sourceYear, isReconduit, hasAnyCapacity, seasonality, monthsMeta, byPole };
+}
+
+/* =========================================================
+   Moteur Projets, Empreinte FDR & Prorata mensuel (compatible GOLD_Ressources V2.5)
+========================================================= */
+function getFdrPhases(model){
+  if(model?.feuilleDeRoute && Array.isArray(model.feuilleDeRoute.phases) && model.feuilleDeRoute.phases.length){
+    return model.feuilleDeRoute.phases;
+  }
+  if(Array.isArray(model?.phases) && model.phases.length) return model.phases;
+  if(model?.feuilleDeRoute && Array.isArray(model.feuilleDeRoute.actions) && model.feuilleDeRoute.actions.length){
+    return [{
+      phase: "Feuille de route",
+      tasks: model.feuilleDeRoute.actions.map(a => ({
+        title: a.label || a.title || "",
+        start: a.start ? (a.start.length === 7 ? a.start + "-01" : a.start) : "",
+        end:   a.end   ? (a.end.length === 7   ? a.end + "-28"   : a.end)   : ""
+      }))
+    }];
+  }
+  return [];
+}
+
+/* Formule strictement identique à GOLD_Ressources V2.5 & GOLD_FicheProjet V1.21 */
+function computeDemandesFingerprint(model){
+  const dems = (model?.chargesProjet?.demandes || []).map(d =>
+    `${d.scope}|${normalizeStr(d.phase)}|${normalizeStr(d.chantierTitle)}|${String(d.pole || "").toUpperCase()}|${String(d.start || "").slice(0, 10)}|${String(d.end || d.start || "").slice(0, 10)}|${round1(d.joursDemandes)}`
+  ).sort().join(";");
+  const fdrTasks = [];
+  getFdrPhases(model).forEach(ph => {
+    const pName = normalizeStr(ph.phase || ph.name || "");
+    (ph.tasks || []).forEach(t => {
+      fdrTasks.push(`${pName}|${normalizeStr(t.title || t.label || "")}|${String(t.start || "").slice(0, 10)}|${String(t.end || t.start || "").slice(0, 10)}`);
+    });
+  });
+  fdrTasks.sort();
+  return `${dems}##FDR:${fdrTasks.join(";")}`;
+}
+
+function getEffectiveWorkflowStatus(pivot){
+  const cp = pivot?.chargesProjet;
+  if(!cp || typeof cp !== "object") return "none";
+  const wf = cp.workflow;
+  const dems = Array.isArray(cp.demandes) ? cp.demandes : [];
+  if(!wf) return dems.length > 0 ? "brouillon" : "none";
+  if(wf.statut === "validee" && wf.fingerprintValide){
+    if(computeDemandesFingerprint(pivot) !== wf.fingerprintValide) return "desynchronisee";
+  }
+  return wf.statut || (dems.length > 0 ? "brouillon" : "none");
+}
+
+function getProjectFdrBounds(pivot){
+  let start = String(pivot?.project?.start || "").slice(0, 10);
+  let end   = String(pivot?.project?.end || "").slice(0, 10);
+  const dates = [];
+  getFdrPhases(pivot).forEach(ph => {
+    (ph.tasks || []).forEach(t => {
+      if(t.start) dates.push(String(t.start).slice(0, 10));
+      if(t.end)   dates.push(String(t.end).slice(0, 10));
+    });
+  });
+  dates.sort();
+  if(!start && dates.length) start = dates[0];
+  if(!end && dates.length)   end   = dates[dates.length - 1];
+  return { start, end };
+}
+
+function computeFdrImpact(pivot, d, propStart, propEnd){
+  const ps = parseIsoDate(propStart);
+  const pe = parseIsoDate(propEnd || propStart);
+  if(!ps || !pe) return { lvl: "warn", label: "Dates incomplètes" };
+
+  if(d.scope === "transverse"){
+    const b = getProjectFdrBounds(pivot);
+    const be = parseIsoDate(b.end);
+    if(be && pe > be){
+      const diff = Math.round((pe - be) / 86400000);
+      return { lvl: "bad", label: `⚠️ Dépasse fin projet (+${diff} j)` };
+    }
+    return { lvl: "ok", label: "✅ Dans la fenêtre projet" };
+  }
+
+  let matchedTask = null;
+  const wantPh = normalizeStr(d.phase);
+  const wantTi = normalizeStr(d.chantierTitle);
+  getFdrPhases(pivot).forEach(ph => {
+    const pName = normalizeStr(ph.phase || ph.name || "");
+    (ph.tasks || []).forEach(t => {
+      if(pName === wantPh && normalizeStr(t.title || t.label || "") === wantTi){
+        matchedTask = t;
+      }
+    });
+  });
+
+  if(!matchedTask || !parseIsoDate(matchedTask.start) || !parseIsoDate(matchedTask.end || matchedTask.start)){
+    return { lvl: "warn", label: "Chantier FDR sans dates" };
+  }
+  const cs = parseIsoDate(matchedTask.start);
+  const ce = parseIsoDate(matchedTask.end || matchedTask.start);
+  const late  = pe > ce ? Math.round((pe - ce) / 86400000) : 0;
+  const early = ps < cs ? Math.round((cs - ps) / 86400000) : 0;
+  if(late > 0) return { lvl: "bad", label: `⚠️ +${late} j hors FDR (fin ${toFR(matchedTask.end)})` };
+  if(early > 0) return { lvl: "warn", label: `⚠️ −${early} j avant FDR (${toFR(matchedTask.start)})` };
+  return { lvl: "ok", label: "✅ Compatible FDR" };
+}
+
+function distributeRangeByMonth(days, startIso, endIso){
+  const eff = Math.max(0, round1(days));
+  if(eff <= 0) return {};
+  const s = parseIsoDate(startIso);
+  const e = parseIsoDate(endIso || startIso);
+  if(!s || !e || e < s) return {};
+
+  const wdByMonth = {};
+  let totalWd = 0;
+  const cur = new Date(s.getTime());
+  while(cur <= e){
+    const dow = cur.getDay();
+    const ym = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}`;
+    if(dow !== 0 && dow !== 6){
+      wdByMonth[ym] = (wdByMonth[ym] || 0) + 1;
+      totalWd++;
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  if(totalWd === 0){
+    const ym = `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}`;
+    return { [ym]: eff };
+  }
+  const out = {};
+  for(const [ym, wd] of Object.entries(wdByMonth)){
+    out[ym] = eff * (wd / totalWd);
+  }
+  return out;
+}
+
+function getActorLabel(pivot, actorId){
+  if(!actorId) return "";
+  const arr = Array.isArray(pivot?.actors) ? pivot.actors : [];
+  const found = arr.find(a => String(a.id) === String(actorId));
+  return found ? (found.shortName || found.name || actorId) : actorId;
+}
+
+function getDossiersList(G){
+  const pivots = G?.portefeuille?.pivotsById || {};
+  const pfList = Array.isArray(G?.portefeuille?.projets) ? G.portefeuille.projets : [];
+  const pfById = new Map(pfList.map(p => [String(p.id), p]));
+
+  const dossiers = [];
+  Object.entries(pivots).forEach(([pid, piv]) => {
+    if(!piv || typeof piv !== "object" || !piv.project) return;
+    const cp = piv.chargesProjet;
+    const dems = Array.isArray(cp?.demandes) ? cp.demandes : [];
+    const wfStatut = getEffectiveWorkflowStatus(piv);
+    if(dems.length === 0 && wfStatut === "none") return;
+
+    const pf = pfById.get(String(pid)) || {};
+    const priority = normalizePriority(pf.priorite || piv.project.priority || "P2");
+    const cdp = pf.cdp_nom || piv.project?.actors?.moe || piv.project?.owner || "Non renseigné";
+    const title = pf.nom || piv.project.title || pid;
+    const byPole = { ETUDES: 0, PIIA: 0, TIRS: 0, SSI: 0 };
+    dems.forEach(d => {
+      const code = String(d.pole || "").toUpperCase();
+      if(Object.prototype.hasOwnProperty.call(byPole, code)){
+        byPole[code] = round1(byPole[code] + Math.max(0, round1(d.joursDemandes ?? 0)));
+      }
+    });
+    const totalJours = round1(TEAMS.reduce((s, t) => s + byPole[t.code], 0));
+
+    dossiers.push({
+      id: String(pid),
+      title,
+      priority,
+      prioRank: prioRank(priority),
+      cdp,
+      direction: pf.direction || piv.project.domain || "",
+      phase: pf.phase || piv.project.phaseCourante || "",
+      wfStatut,
+      revision: Number(cp?.workflow?.revision || 0),
+      pmoSyncVersion: Number(cp?.workflow?.pmoSyncVersion || 0),
+      soumiseLe: cp?.workflow?.soumiseLe || "",
+      revueLe: cp?.workflow?.revueLe || "",
+      noteSoumission: cp?.workflow?.noteSoumission || "",
+      commentaireRevue: cp?.workflow?.commentaireRevue || "",
+      demandes: dems,
+      byPole,
+      totalJours,
+      pivot: piv
+    });
+  });
+
+  // Tri : Priorité P1->P4, puis Soumises en premier, puis Titre
+  const stOrder = { soumise: 1, revision_proposee: 2, desynchronisee: 3, validee: 4, brouillon: 5, none: 6 };
+  dossiers.sort((a, b) =>
+    (a.prioRank - b.prioRank) ||
+    ((stOrder[a.wfStatut] || 9) - (stOrder[b.wfStatut] || 9)) ||
+    a.title.localeCompare(b.title)
+  );
+  return dossiers;
+}
+
+function getEffectiveDatesForDemand(dossier, d, { useSimulation=true, useModalDraft=false } = {}){
+  const simKey = `${dossier.id}::${d.id}`;
+  if(useModalDraft && modalProjectId === dossier.id && modalDraftLines[d.id]){
+    const ml = modalDraftLines[d.id];
+    if(ml.statut === "decalage_propose" && ml.startPropose && ml.endPropose){
+      return { start: ml.startPropose, end: ml.endPropose, isSimulated: true, isProposed: true, motif: ml.motif || "" };
+    }
+    return { start: d.start, end: d.end || d.start, isSimulated: false, isProposed: false, motif: "" };
+  }
+  if(useSimulation && simulatedOverrides[simKey]){
+    const ov = simulatedOverrides[simKey];
+    const changed = ov.startPropose !== d.start || ov.endPropose !== (d.end || d.start);
+    return { start: ov.startPropose, end: ov.endPropose, isSimulated: changed, isProposed: changed, motif: ov.motif || "" };
+  }
+  if(dossier.wfStatut === "revision_proposee" && d.decisionPMO?.statut === "decalage_propose" && d.decisionPMO.startPropose){
+    return { start: d.decisionPMO.startPropose, end: d.decisionPMO.endPropose || d.decisionPMO.startPropose, isSimulated: false, isProposed: true, motif: d.decisionPMO.motif || "" };
+  }
+  return { start: d.start, end: d.end || d.start, isSimulated: false, isProposed: false, motif: d.decisionPMO?.motif || "" };
+}
+
+function dossierIncludedInScope(dossier, scope){
+  if(scope === "all") return true;
+  if(scope === "valide") return dossier.wfStatut === "validee";
+  // mode "seance" : tout sauf brouillon pur
+  return ["soumise", "validee", "revision_proposee", "desynchronisee"].includes(dossier.wfStatut);
+}
+
+/* Calcule toute la matrice consolidée (Heatmap + détails par cellule + liste des pics rouges) */
+function computeConsolidatedMatrix(G, yearStr, scope, { useSimulation=true, useModalDraft=false } = {}){
+  const cap = resolveYearCapacity(G, yearStr);
+  const dossiers = getDossiersList(G);
+  const matrix = {}; // matrix[pole][ym] = { load, cap, pct, delta, items: [], hasSimulated }
+
+  TEAMS.forEach(t => {
+    matrix[t.code] = {};
+    cap.monthsMeta.forEach(mm => {
+      matrix[t.code][mm.ym] = {
+        pole: t.code,
+        ym: mm.ym,
+        monthLabel: mm.long,
+        load: 0,
+        cap: round1(cap.byPole[t.code]?.monthly?.[mm.ym] || 0),
+        pct: 0,
+        delta: 0,
+        items: [],
+        hasSimulated: false
+      };
+    });
+  });
+
+  dossiers.forEach(dos => {
+    if(!dossierIncludedInScope(dos, scope)) return;
+    dos.demandes.forEach(d => {
+      const pole = String(d.pole || "").toUpperCase();
+      if(!matrix[pole]) return;
+      const days = Math.max(0, round1(d.joursDemandes ?? 0));
+      if(days <= 0) return;
+
+      const eff = getEffectiveDatesForDemand(dos, d, { useSimulation, useModalDraft });
+      const dist = distributeRangeByMonth(days, eff.start, eff.end);
+
+      for(const [ym, mDays] of Object.entries(dist)){
+        if(!ym.startsWith(yearStr + "-")) continue;
+        const cell = matrix[pole][ym];
+        if(!cell) continue;
+        cell.load = round1(cell.load + mDays);
+        if(eff.isSimulated) cell.hasSimulated = true;
+        cell.items.push({
+          dossier: dos,
+          demand: d,
+          monthDays: round1(mDays),
+          effStart: eff.start,
+          effEnd: eff.end,
+          isSimulated: eff.isSimulated,
+          isProposed: eff.isProposed,
+          motif: eff.motif
+        });
+      }
+    });
+  });
+
+  const overloads = []; // cellules > 100 %
+  const overloadByProject = {}; // projectId -> Set of `${pole}|${ym}`
+
+  TEAMS.forEach(t => {
+    cap.monthsMeta.forEach(mm => {
+      const cell = matrix[t.code][mm.ym];
+      cell.items.sort((a, b) =>
+        (a.dossier.prioRank - b.dossier.prioRank) ||
+        (b.monthDays - a.monthDays) ||
+        a.dossier.title.localeCompare(b.dossier.title)
+      );
+      if(cell.cap > 0){
+        cell.pct = Math.round((cell.load / cell.cap) * 100);
+        cell.delta = round1(cell.load - cell.cap);
+      } else {
+        cell.pct = cell.load > 0 ? 999 : 0;
+        cell.delta = cell.load;
+      }
+      if(cell.load > 0 && (cell.cap === 0 || cell.load > cell.cap + 0.05)){
+        overloads.push(cell);
+        cell.items.forEach(it => {
+          if(!overloadByProject[it.dossier.id]) overloadByProject[it.dossier.id] = new Set();
+          overloadByProject[it.dossier.id].add(`${t.code}|${mm.ym}`);
+        });
+      }
+    });
+  });
+
+  return { cap, dossiers, matrix, overloads, overloadByProject };
+}
+
+function collectAllYears(G){
+  const yrs = new Set();
+  const byYear = G?.capacite?.byYear || {};
+  Object.keys(byYear).filter(k => /^\d{4}$/.test(k)).forEach(y => yrs.add(y));
+  if(G?.meta?.annee_cible) yrs.add(String(G.meta.annee_cible));
+
+  const pivots = G?.portefeuille?.pivotsById || {};
+  Object.values(pivots).forEach(piv => {
+    (piv?.chargesProjet?.demandes || []).forEach(d => {
+      const s = parseIsoDate(d.start);
+      const e = parseIsoDate(d.end || d.start);
+      if(s && e && e >= s){
+        for(let y = s.getFullYear(); y <= e.getFullYear(); y++){
+          if(y >= 2024 && y <= 2035) yrs.add(String(y));
+        }
+      }
+    });
+  });
+
+  if(yrs.size === 0) yrs.add(String(new Date().getFullYear()));
+  return Array.from(yrs).sort();
+}
+
+/* =========================================================
+   Rendus UI
+========================================================= */
+function wfBadgeHtml(statut, rev){
+  const r = rev ? ` V${rev}` : "";
+  if(statut === "soumise")           return `<span class="badge b-wf-soumise">📤 Soumise${r}</span>`;
+  if(statut === "validee")           return `<span class="badge b-wf-validee">🟢 Validée${r}</span>`;
+  if(statut === "revision_proposee") return `<span class="badge b-wf-rev">🟠 Révision PMO${r}</span>`;
+  if(statut === "desynchronisee")    return `<span class="badge b-wf-bad">⚠️ Avenant requis${r}</span>`;
+  return `<span class="badge b-wf-draft">📝 Brouillon</span>`;
+}
+
+function renderAll(){
+  if(!GOV){
+    GOV = { meta: { schema: "gouvernance-dnsi", version: "4.1" }, portefeuille: { projets: [], pivotsById: {} }, capacite: {} };
+  }
+
+  const years = collectAllYears(GOV);
+  if(!activeYear || !years.includes(String(activeYear))){
+    const pref = String(GOV?.meta?.annee_cible || new Date().getFullYear());
+    activeYear = years.includes(pref) ? pref : years[0];
+  }
+
+  const selY = el("selYear");
+  selY.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+  selY.value = activeYear;
+
+  const lastIso = GOV?.meta?.lastUpdatedAt || GOV?.meta?.dernier_enregistrement || "";
+  if(lastIso){
+    const dt = new Date(lastIso);
+    el("chipSync").textContent = isNaN(dt.getTime()) ? "Source : Gouvernance.json" : `Dernière MAJ : ${dt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  } else {
+    el("chipSync").textContent = "Source : Gouvernance.json";
+  }
+  el("subDate").textContent = `Exercice ${activeYear} • Consolidation mensuelle par équipe • Édition du ${todayFr()}`;
+
+  // Met à jour les boutons de portée
+  document.querySelectorAll("#scopeGroup .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-scope") === heatmapScope);
+  });
+  const scopeLabels = { seance: "Validé + Soumis", valide: "Validé seul", all: "Tout (+ Brouillons)" };
+  el("hmScopeChip").textContent = scopeLabels[heatmapScope] || "Validé + Soumis";
+
+  // Bouton Export lot arbitré en séance
+  const lotCnt = sessionExportQueue.size;
+  el("btnExportSessionLot").style.display = lotCnt > 0 ? "inline-flex" : "none";
+  el("sessionLotCount").textContent = String(lotCnt);
+  el("kpiSessionExportSub").textContent = lotCnt > 0
+    ? `${lotCnt} pivot(s) arbitré(s) prêt(s) pour Teams`
+    : "0 pivot arbitré en séance";
+
+  const state = computeConsolidatedMatrix(GOV, activeYear, heatmapScope, { useSimulation: true, useModalDraft: false });
+
+  // Pastille reconduction tacite non bloquante
+  const recPill = el("reconductionPill");
+  recPill.className = "reconduction-pill";
+  if(!state.cap.hasAnyCapacity){
+    recPill.classList.add("visible", "is-warn");
+    recPill.textContent = "⚠️ Aucun plafond défini dans 3. Capacité";
+  } else if(state.cap.isReconduit){
+    recPill.classList.add("visible");
+    recPill.textContent = `↺ Capacité reconduite depuis ${state.cap.sourceYear} (jours ouvrés ${activeYear})`;
+  }
+
+  // Bandeau Simulation en cours
+  const simEntries = Object.values(simulatedOverrides).filter(ov => {
+    const dos = state.dossiers.find(x => x.id === ov.projectId);
+    const dem = dos?.demandes.find(x => x.id === ov.demandId);
+    return dem && (ov.startPropose !== dem.start || ov.endPropose !== (dem.end || dem.start));
+  });
+  const simBanner = el("simBanner");
+  if(simEntries.length > 0){
+    const projIds = [...new Set(simEntries.map(x => x.projectId))];
+    simBanner.classList.add("visible");
+    el("simBannerText").innerHTML = `🧪 <b>Simulation en direct active :</b> ${simEntries.length} décalage(s) testé(s) sur <b>${projIds.length} projet(s)</b> (${projIds.map(escapeHtml).join(", ")}). Les valeurs de la Heatmap reflètent cette simulation.`;
+  } else {
+    simBanner.classList.remove("visible");
+  }
+
+  // KPIs
+  const nbOver = state.overloads.length;
+  const nbSoum = state.dossiers.filter(d => d.wfStatut === "soumise").length;
+  const nbRev  = state.dossiers.filter(d => d.wfStatut === "revision_proposee").length;
+  const nbVal  = state.dossiers.filter(d => d.wfStatut === "validee").length;
+
+  el("kpiOverloadCount").textContent = String(nbOver);
+  el("kpiOverloadCount").style.color = nbOver > 0 ? "var(--bad)" : "var(--ok)";
+  el("kpiOverloadSub").textContent = nbOver > 0 ? "Mois × Équipe > 100 % (cliquer)" : "Aucune surcharge sur " + activeYear;
+  el("kpiCardOverload").classList.toggle("is-alert", nbOver > 0);
+
+  el("kpiSoumiseCount").textContent = String(nbSoum);
+  el("kpiRevisionCount").textContent = String(nbRev);
+  el("kpiValideeCount").textContent = String(nbVal);
+
+  // Sélection par défaut intelligente d'une cellule (1er pic rouge, sinon 1re cellule chargée)
+  if(!selectedCell || !selectedCell.ym.startsWith(activeYear + "-")){
+    if(state.overloads.length > 0){
+      selectedCell = { pole: state.overloads[0].pole, ym: state.overloads[0].ym };
+    } else {
+      let firstNonEmpty = null;
+      for(const t of TEAMS){
+        for(const mm of state.cap.monthsMeta){
+          if(state.matrix[t.code][mm.ym].load > 0){
+            firstNonEmpty = { pole: t.code, ym: mm.ym };
+            break;
+          }
+        }
+        if(firstNonEmpty) break;
+      }
+      selectedCell = firstNonEmpty;
+    }
+  }
+
+  renderHeatmap(state);
+  renderBottomTabs(state);
+  if(activeBottomView === "peak") renderPeakFocus(state);
+  else renderDossiersList(state);
+
+  applyZoomToDom();
+}
+
+function renderHeatmap(state){
+  el("hmYearTitle").textContent = state.cap.year;
+  const months = state.cap.monthsMeta;
+  const monthTotLoad = {};
+  const monthTotCap = {};
+  months.forEach(mm => { monthTotLoad[mm.ym] = 0; monthTotCap[mm.ym] = 0; });
+  let grandLoad = 0, grandCap = 0;
+
+  const rowsHtml = TEAMS.map(t => {
+    let rowLoad = 0, rowCap = 0;
+    const cellsHtml = months.map(mm => {
+      const c = state.matrix[t.code][mm.ym];
+      rowLoad = round1(rowLoad + c.load);
+      rowCap  = round1(rowCap + c.cap);
+      monthTotLoad[mm.ym] = round1(monthTotLoad[mm.ym] + c.load);
+      monthTotCap[mm.ym]  = round1(monthTotCap[mm.ym] + c.cap);
+
+      const isSel = selectedCell && selectedCell.pole === t.code && selectedCell.ym === mm.ym;
+      let cls = "hm-empty";
+      let content = `<div class="hm-val">—</div><div class="hm-cap">${c.cap > 0 ? "/ " + c.cap + " j" : ""}</div>`;
+
+      if(c.load > 0){
+        if(c.cap <= 0){
+          cls = "hm-nocap";
+          content = `<div class="hm-val mono">${c.load.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} j</div><div class="hm-pct">sans cap.</div>`;
+        } else {
+          cls = c.load > c.cap + 0.05 ? "hm-bad" : (c.pct >= 85 ? "hm-warn" : "hm-ok");
+          const overTxt = c.load > c.cap + 0.05 ? ` (+${round1(c.load - c.cap)} j)` : "";
+          content = `
+            <div class="hm-val mono">${c.load.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} j</div>
+            <div class="hm-cap mono">/ ${c.cap.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} j</div>
+            <div class="hm-pct mono">${c.pct}%${overTxt}</div>
+          `;
+        }
+      }
+
+      const simDot = c.hasSimulated ? `<span class="hm-sim-dot" title="Valeur modifiée par la simulation en cours"></span>` : "";
+      const tip = `${t.code} · ${mm.long} ${state.cap.year} : ${c.load} j demandés / ${c.cap} j plafond (${c.items.length} sollicitation(s))`;
+      return `<td class="hm-cell ${cls} ${isSel ? "selected" : ""}" data-hm-pole="${t.code}" data-hm-ym="${mm.ym}" title="${escapeHtml(tip)}">${simDot}${content}</td>`;
+    }).join("");
+
+    grandLoad = round1(grandLoad + rowLoad);
+    grandCap  = round1(grandCap + rowCap);
+    const rowPct = rowCap > 0 ? Math.round((rowLoad / rowCap) * 100) : 0;
+    const rowCls = rowCap > 0 && rowLoad > rowCap + 0.05 ? "color:var(--bad);" : (rowPct >= 85 ? "color:#b45309;" : "color:var(--ok);");
+
+    return `
+      <tr>
+        <td class="hm-team">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="width:9px; height:9px; border-radius:50%; background:${t.color}; display:inline-block;"></span>
+            <span>${t.icon} ${t.code}</span>
+          </div>
+          <div class="muted" style="font-size:10px; font-weight:600; margin-top:2px;">${t.label}</div>
+        </td>
+        ${cellsHtml}
+        <td class="hm-tot mono">
+          <div style="${rowCls}">${fmtJ(rowLoad)}</div>
+          <div style="font-size:10px; color:var(--muted); font-weight:700;">/ ${fmtJ(rowCap)}${rowCap > 0 ? ` (${rowPct}%)` : ""}</div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const footCells = months.map(mm => {
+    const l = monthTotLoad[mm.ym];
+    const cp = monthTotCap[mm.ym];
+    const pct = cp > 0 ? Math.round((l / cp) * 100) : 0;
+    const col = (cp > 0 && l > cp + 0.05) ? "color:var(--bad);" : "";
+    return `<td class="mono" style="${col}"><div>${l > 0 ? l.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " j" : "—"}</div><div style="font-size:9.5px; color:var(--muted); font-weight:700;">${cp > 0 ? "/ " + cp + " j (" + pct + "%)" : ""}</div></td>`;
+  }).join("");
+
+  const grandPct = grandCap > 0 ? Math.round((grandLoad / grandCap) * 100) : 0;
+
+  el("heatmapWrap").innerHTML = `
+    <table class="hm-table">
+      <thead>
+        <tr>
+          <th rowspan="2" style="text-align:left; padding-left:11px;">Équipe DNSI</th>
+          ${months.map(mm => `<th>${mm.short}</th>`).join("")}
+          <th rowspan="2">Total ${state.cap.year}</th>
+        </tr>
+        <tr>
+          ${months.map(mm => `<th class="hm-sub ${mm.pct <= 80 ? "is-low" : ""}" title="${mm.workdays} j ouvrés · présence ${mm.pct}%">${mm.workdays}j · ${mm.pct}%</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <td class="hm-team">Σ TOTAL DNSI</td>
+          ${footCells}
+          <td class="hm-tot mono">
+            <div>${fmtJ(grandLoad)}</div>
+            <div style="font-size:10px; color:var(--muted);">/ ${fmtJ(grandCap)}${grandCap > 0 ? ` (${grandPct}%)` : ""}</div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  `;
+
+  el("heatmapWrap").querySelectorAll("td.hm-cell").forEach(td => {
+    td.addEventListener("click", () => {
+      selectedCell = {
+        pole: td.getAttribute("data-hm-pole"),
+        ym: td.getAttribute("data-hm-ym")
+      };
+      activeBottomView = "peak";
+      renderAll();
+    });
+  });
+}
+
+function renderBottomTabs(state){
+  el("btnTabPeak").classList.toggle("active", activeBottomView === "peak");
+  el("btnTabDossiers").classList.toggle("active", activeBottomView === "dossiers");
+  el("viewPeak").style.display = activeBottomView === "peak" ? "block" : "none";
+  el("viewDossiers").style.display = activeBottomView === "dossiers" ? "block" : "none";
+
+  if(selectedCell){
+    const mIdx = Number(selectedCell.ym.slice(5, 7)) - 1;
+    el("badgePeakTab").textContent = `${selectedCell.pole} · ${MONTH_SHORT_FR[mIdx] || selectedCell.ym}`;
+  } else {
+    el("badgePeakTab").textContent = "—";
+  }
+  el("badgeDossiersTab").textContent = String(state.dossiers.length);
+
+  const showPeakNav = activeBottomView === "peak" && state.overloads.length > 1;
+  el("btnPrevPeak").style.display = showPeakNav ? "inline-flex" : "none";
+  el("btnNextPeak").style.display = showPeakNav ? "inline-flex" : "none";
+}
+
+function renderPeakFocus(state){
+  const cont = el("peakContent");
+  if(state.dossiers.length === 0){
+    cont.innerHTML = `
+      <div class="empty-box">
+        <div style="font-size:34px;">👥</div>
+        <h3>Aucune demande de ressources datée dans la gouvernance</h3>
+        <p style="max-width:560px; margin:6px auto 14px;">
+          Importe les fichiers pivots <span class="mono">.json</span> de tes chefs de projet dans <b>2. Portefeuille Projets</b> (guichet unique Teams), ou importe un fichier <span class="mono">Gouvernance.json</span> contenant des projets équipés de demandes datées.
+        </p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <a class="btn-inline primary" href="Gouvernance - 2. Portefeuille.html">📚 Aller dans 2. Portefeuille</a>
+          <button type="button" class="btn-inline blue" onclick="el('btnImportGov').click()">📥 Importer Gouvernance.json</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if(!selectedCell || !state.matrix[selectedCell.pole]?.[selectedCell.ym]){
+    cont.innerHTML = `
+      <div class="empty-box">
+        <h3>Sélectionne une case dans la Heatmap ci-dessus</h3>
+        <p>Clique sur un mois d'une équipe (en priorité une case rouge 🔴) pour afficher les tâches responsables de la charge et simuler un décalage à charge constante.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const cell = state.matrix[selectedCell.pole][selectedCell.ym];
+  const pMeta = TEAMS.find(t => t.code === cell.pole) || TEAMS[0];
+  const isOver = cell.load > 0 && (cell.cap === 0 || cell.load > cell.cap + 0.05);
+  const isWarn = !isOver && cell.cap > 0 && cell.pct >= 85;
+  const hdrCls = isOver ? "pk-bad" : (isWarn ? "pk-warn" : "pk-ok");
+  const statusTxt = isOver
+    ? (cell.cap > 0 ? `🔴 Surcharge de +${fmtJ(cell.delta)} (${cell.pct}%) — décale une tâche P3/P4 pour repasser sous ${fmtJ(cell.cap)}` : `⚠️ ${fmtJ(cell.load)} demandés sans plafond défini dans 3. Capacité`)
+    : isWarn
+      ? `🟠 Mois tendu (${cell.pct}%) — marge restante : ${fmtJ(Math.max(0, cell.cap - cell.load))}`
+      : `🟢 Capacité confortable (${cell.cap > 0 ? cell.pct + "%" : "—"}) — marge disponible : ${fmtJ(Math.max(0, cell.cap - cell.load))}`;
+
+  let rowsHtml = "";
+  if(cell.items.length === 0){
+    rowsHtml = `<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--muted);">Aucune sollicitation sur ${pMeta.code} en ${cell.monthLabel} ${state.cap.year} dans le périmètre sélectionné.</td></tr>`;
+  } else {
+    rowsHtml = cell.items.map(it => {
+      const dos = it.dossier;
+      const d = it.demand;
+      const simKey = `${dos.id}::${d.id}`;
+      const fdrImp = computeFdrImpact(dos.pivot, d, it.effStart, it.effEnd);
+      const actorStr = getActorLabel(dos.pivot, d.actorId);
+      const subTags = [d.competence, actorStr].filter(Boolean).join(" · ");
+
+      return `
+        <tr class="${it.isSimulated ? "is-sim-row" : ""}">
+          <td>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              ${prioBadgeHtml(dos.priority)}
+              <button type="button" class="id-link" data-open-proj="${escapeHtml(dos.id)}" title="Ouvrir ${escapeHtml(dos.id)} dans Supports Projet">${escapeHtml(dos.id)} ↗</button>
+              ${wfBadgeHtml(dos.wfStatut, dos.revision)}
+            </div>
+            <div style="font-weight:800; margin-top:4px;">${escapeHtml(dos.title)}</div>
+            <div class="muted" style="font-size:11px;">CDP : ${escapeHtml(dos.cdp)} · PMO #${dos.pmoSyncVersion}</div>
+          </td>
+          <td>
+            <div style="font-weight:800;">${escapeHtml(d.chantierTitle)}</div>
+            <div class="muted" style="font-size:11px;">${escapeHtml(d.phase)}${subTags ? " · " + escapeHtml(subTags) : ""}</div>
+            ${d.comment ? `<div class="comment-snippet">💬 <b>Justificatif CDP :</b> ${escapeHtml(d.comment)}</div>` : ""}
+          </td>
+          <td class="mono" style="white-space:nowrap;">
+            <div style="font-weight:900; font-size:13px; color:${isOver ? "var(--bad)" : "var(--ink)"};">${fmtJ(it.monthDays)} <span style="font-size:10px; font-weight:700;">ce mois</span></div>
+            <div class="muted" style="font-size:10.5px;">Total tâche : <b>${fmtJ(d.joursDemandes)}</b> (inchangé)</div>
+          </td>
+          <td>
+            <div class="muted mono" style="font-size:10.5px; margin-bottom:4px;">Demandé : ${toFR(d.start)} ➔ ${toFR(d.end)}</div>
+            <div class="date-inline-group">
+              <input type="date" class="date-mini" data-sim-start="${escapeHtml(simKey)}" value="${escapeHtml(it.effStart)}" title="Date de début simulée" />
+              <span>➔</span>
+              <input type="date" class="date-mini" data-sim-end="${escapeHtml(simKey)}" value="${escapeHtml(it.effEnd)}" title="Date de fin simulée" />
+              <button type="button" class="shift-chip" data-sim-shift="${escapeHtml(simKey)}" data-months="1" title="Décaler d'un mois tout en gardant la durée">+1m</button>
+              <button type="button" class="shift-chip" data-sim-shift="${escapeHtml(simKey)}" data-months="2" title="Décaler de 2 mois tout en gardant la durée">+2m</button>
+              ${it.isSimulated ? `<button type="button" class="shift-chip" data-sim-reset="${escapeHtml(simKey)}" title="Revenir aux dates demandées">↩️</button>` : ""}
+            </div>
+            <div style="margin-top:4px;"><span class="fdr-badge fdr-${fdrImp.lvl}">${escapeHtml(fdrImp.label)}</span></div>
+          </td>
+          <td style="white-space:nowrap;">
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <button type="button" class="btn-inline ${it.isSimulated ? "warn" : "primary"}" data-open-arb="${escapeHtml(dos.id)}">
+                ${it.isSimulated ? "💾 Finaliser décalage" : "⚖️ Arbitrer dossier"}
+              </button>
+              ${dos.wfStatut === "soumise" && !it.isSimulated ? `<button type="button" class="btn-inline green" data-quick-val="${escapeHtml(dos.id)}">🟢 Tout valider</button>` : ""}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  cont.innerHTML = `
+    <div class="peak-header ${hdrCls}">
+      <div>
+        <div class="peak-title">${pMeta.icon} ${pMeta.code} — ${cell.monthLabel} ${state.cap.year} : <span class="mono">${fmtJ(cell.load)} / ${fmtJ(cell.cap)}</span></div>
+        <div class="peak-sub">${statusTxt}</div>
+      </div>
+      <div class="chip mono">${cell.items.length} sollicitation(s) contributrice(s)</div>
+    </div>
+
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">Projet (tri P1 ➔ P4)</th>
+            <th style="width:26%;">Chantier &amp; Justificatif CDP</th>
+            <th style="width:14%;">Charge (constante)</th>
+            <th style="width:24%;">Simulation de décalage en direct</th>
+            <th style="width:12%;">Décision PMO</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+
+  wirePeakEvents(cont, state);
+}
+
+function wirePeakEvents(cont, state){
+  cont.querySelectorAll("[data-open-proj]").forEach(btn => {
+    btn.addEventListener("click", () => openProjectSupport(btn.getAttribute("data-open-proj")));
+  });
+  cont.querySelectorAll("[data-open-arb]").forEach(btn => {
+    btn.addEventListener("click", () => openArbitrageModal(btn.getAttribute("data-open-arb")));
+  });
+  cont.querySelectorAll("[data-quick-val]").forEach(btn => {
+    btn.addEventListener("click", () => quickValidateProject(btn.getAttribute("data-quick-val")));
+  });
+
+  const applySimDates = (simKey, newStart, newEnd) => {
+    const [projectId, demandId] = simKey.split("::");
+    const dos = state.dossiers.find(x => x.id === projectId);
+    const dem = dos?.demandes.find(x => x.id === demandId);
+    if(!dem || !newStart) return;
+    const endSafe = (newEnd && newEnd >= newStart) ? newEnd : newStart;
+    if(newStart === dem.start && endSafe === (dem.end || dem.start)){
+      delete simulatedOverrides[simKey];
+    } else {
+      simulatedOverrides[simKey] = {
+        projectId,
+        demandId,
+        startPropose: newStart,
+        endPropose: endSafe,
+        motif: simulatedOverrides[simKey]?.motif || `Ajustement capacitaire ${dem.pole} (${selectedCell?.ym || activeYear})`
+      };
+    }
+    renderAll();
+  };
+
+  cont.querySelectorAll("[data-sim-start]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const k = inp.getAttribute("data-sim-start");
+      const endInp = cont.querySelector(`[data-sim-end="${CSS.escape(k)}"]`);
+      applySimDates(k, inp.value, endInp?.value || inp.value);
+    });
+  });
+  cont.querySelectorAll("[data-sim-end]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const k = inp.getAttribute("data-sim-end");
+      const startInp = cont.querySelector(`[data-sim-start="${CSS.escape(k)}"]`);
+      applySimDates(k, startInp?.value || inp.value, inp.value);
+    });
+  });
+  cont.querySelectorAll("[data-sim-shift]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-sim-shift");
+      const mDelta = Number(btn.getAttribute("data-months") || 1);
+      const startInp = cont.querySelector(`[data-sim-start="${CSS.escape(k)}"]`);
+      const endInp = cont.querySelector(`[data-sim-end="${CSS.escape(k)}"]`);
+      const shifted = shiftIsoRange(startInp?.value, endInp?.value, { months: mDelta });
+      applySimDates(k, shifted.start, shifted.end);
+    });
+  });
+  cont.querySelectorAll("[data-sim-reset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      delete simulatedOverrides[btn.getAttribute("data-sim-reset")];
+      renderAll();
+    });
+  });
+}
+
+function renderDossiersList(state){
+  const cont = el("dossiersContent");
+  const q = (el("fltSearch")?.value || "").toLowerCase().trim();
+  const stFlt = el("fltStatus")?.value || "all";
+  const tmFlt = el("fltTeam")?.value || "all";
+
+  const filtered = state.dossiers.filter(dos => {
+    if(stFlt !== "all" && dos.wfStatut !== stFlt) return false;
+    if(tmFlt !== "all" && (dos.byPole[tmFlt] || 0) <= 0) return false;
+    if(q && !`${dos.id} ${dos.title} ${dos.cdp} ${dos.direction}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if(filtered.length === 0){
+    cont.innerHTML = `<div class="empty-box">Aucun dossier projet ne correspond aux filtres sélectionnés.</div>`;
+    return;
+  }
+
+  const rowsHtml = filtered.map(dos => {
+    const overSet = state.overloadByProject[dos.id];
+    const overCount = overSet ? overSet.size : 0;
+    const overBadge = overCount > 0
+      ? `<span class="badge b-wf-bad">🔴 Touche ${overCount} pic(s) rouge(s)</span>`
+      : `<span class="badge b-wf-validee">🟢 Sans surcharge</span>`;
+    const isSessionExported = sessionExportQueue.has(dos.id);
+
+    const polePills = TEAMS.filter(t => dos.byPole[t.code] > 0)
+      .map(t => `<span class="badge ${t.bCls} mono">${t.code} ${fmtJ(dos.byPole[t.code])}</span>`)
+      .join(" ");
+
+    return `
+      <tr>
+        <td style="text-align:center;">${prioBadgeHtml(dos.priority)}</td>
+        <td>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="id-link" data-open-proj="${escapeHtml(dos.id)}">${escapeHtml(dos.id)} ↗</button>
+            <b>${escapeHtml(dos.title)}</b>
+          </div>
+          <div class="muted" style="font-size:11px; margin-top:2px;">
+            CDP : <b>${escapeHtml(dos.cdp)}</b>${dos.direction ? " · " + escapeHtml(dos.direction) : ""} · Socle PMO #${dos.pmoSyncVersion}
+            ${isSessionExported ? ` · <b style="color:var(--ok);">✓ Arbitré en séance</b>` : ""}
+          </div>
+          ${dos.noteSoumission ? `<div class="comment-snippet" style="max-width:440px;">📝 <b>Note CDP :</b> ${escapeHtml(dos.noteSoumission)}</div>` : ""}
+        </td>
+        <td>
+          <div>${wfBadgeHtml(dos.wfStatut, dos.revision)}</div>
+          <div style="margin-top:4px;">${overBadge}</div>
+        </td>
+        <td>
+          <div class="mono" style="font-weight:900;">${fmtJ(dos.totalJours)} <span class="muted" style="font-weight:600; font-size:10.5px;">(${dos.demandes.length} lig.)</span></div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">${polePills || '<span class="muted">0 j</span>'}</div>
+        </td>
+        <td style="white-space:nowrap;">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${dos.wfStatut === "soumise" ? `<button type="button" class="btn-inline green" data-quick-val="${escapeHtml(dos.id)}" title="Valider toutes les dates demandées sans décalage">🟢 Tout valider</button>` : ""}
+            <button type="button" class="btn-inline primary" data-open-arb="${escapeHtml(dos.id)}">⚖️ Arbitrer</button>
+            <button type="button" class="btn-inline" data-export-one="${escapeHtml(dos.id)}" title="Exporter le JSON pivot de ce projet pour Teams">📤 .json</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  cont.innerHTML = `
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:62px; text-align:center;">Prio</th>
+            <th style="width:36%;">Projet &amp; CDP</th>
+            <th style="width:18%;">Statut &amp; Tension</th>
+            <th style="width:22%;">Charges (4 équipes)</th>
+            <th style="width:18%;">Actions PMO</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+
+  cont.querySelectorAll("[data-open-proj]").forEach(btn => {
+    btn.addEventListener("click", () => openProjectSupport(btn.getAttribute("data-open-proj")));
+  });
+  cont.querySelectorAll("[data-open-arb]").forEach(btn => {
+    btn.addEventListener("click", () => openArbitrageModal(btn.getAttribute("data-open-arb")));
+  });
+  cont.querySelectorAll("[data-quick-val]").forEach(btn => {
+    btn.addEventListener("click", () => quickValidateProject(btn.getAttribute("data-quick-val")));
+  });
+  cont.querySelectorAll("[data-export-one]").forEach(btn => {
+    btn.addEventListener("click", () => exportProjectPivotJson(btn.getAttribute("data-export-one")));
+  });
+}
+
+/* =========================================================
+   Arbitrage Projet : Validation rapide & Modale détaillée
+========================================================= */
+function appendPmoHistory(pivot, { action, statutResultant, resume, details=[] }){
+  const cp = pivot.chargesProjet;
+  cp.historique = Array.isArray(cp.historique) ? cp.historique : [];
+  const parPole = { ETUDES: 0, PIIA: 0, TIRS: 0, SSI: 0 };
+  (cp.demandes || []).forEach(d => {
+    const p = String(d.pole || "").toUpperCase();
+    if(Object.prototype.hasOwnProperty.call(parPole, p)){
+      parPole[p] = round1(parPole[p] + Math.max(0, round1(d.joursDemandes ?? 0)));
+    }
+  });
+  const totalJours = round1(TEAMS.reduce((s, t) => s + parPole[t.code], 0));
+  cp.historique.push({
+    id: `HIST-${String(cp.historique.length + 1).padStart(3, "0")}`,
+    date: nowISO(),
+    revision: Number(cp.workflow?.revision || 1),
+    pmoSyncVersion: Number(cp.workflow?.pmoSyncVersion || 1),
+    auteur: "PMO",
+    action,
+    statutResultant,
+    totalJours,
+    parPole,
+    resume,
+    details
+  });
+}
+
+function clearSimulationsForProject(projectId){
+  Object.keys(simulatedOverrides).forEach(k => {
+    if(k.startsWith(projectId + "::")) delete simulatedOverrides[k];
+  });
+}
+
+function quickValidateProject(projectId){
+  const state = computeConsolidatedMatrix(GOV, activeYear, heatmapScope, { useSimulation: false });
+  const dos = state.dossiers.find(x => x.id === projectId);
+  if(!dos) return;
+
+  const overCnt = state.overloadByProject[projectId]?.size || 0;
+  const warnTxt = overCnt > 0
+    ? `\n\n⚠️ Attention : ce projet touche actuellement ${overCnt} mois en surcharge rouge. Valider tout de même sans décalage ?`
+    : `\n\nToutes les dates et charges demandées seront confirmées (Socle PMO #${dos.pmoSyncVersion + 1}).`;
+
+  if(!confirm(`Valider intégralement la demande de ressources V${dos.revision || 1} de « ${dos.title} » ?${warnTxt}`)) return;
+
+  const piv = dos.pivot;
+  const cp = piv.chargesProjet;
+  cp.workflow = cp.workflow || { revision: 1, pmoSyncVersion: 0 };
+  cp.workflow.pmoSyncVersion = Number(cp.workflow.pmoSyncVersion || 0) + 1;
+  cp.workflow.statut = "validee";
+  cp.workflow.revueLe = nowISO();
+  cp.workflow.revuePar = (el("arbReviewer")?.value || "Revue PMO DNSI").trim();
+  cp.workflow.commentaireRevue = "Demande validée intégralement en revue PMO.";
+  cp.workflow.reponseNonLue = true;
+  cp.workflow.memoRevue = null;
+
+  (cp.demandes || []).forEach(d => {
+    d.decisionPMO = { statut: "acceptee", startPropose: "", endPropose: "", motif: "" };
+  });
+  cp.workflow.fingerprintValide = computeDemandesFingerprint(piv);
+
+  appendPmoHistory(piv, {
+    action: "validation_pmo",
+    statutResultant: "validee",
+    resume: `Validation intégrale en revue PMO (${cp.demandes.length} sollicitation(s) confirmée(s))`
+  });
+
+  clearSimulationsForProject(projectId);
+  sessionExportQueue.add(projectId);
+  saveGov(GOV);
+  renderAll();
+  toast(`Projet ${projectId} validé (PMO #${cp.workflow.pmoSyncVersion}) 🟢`, "#16a34a");
+}
+
+function openArbitrageModal(projectId){
+  const dossiers = getDossiersList(GOV);
+  const dos = dossiers.find(x => x.id === projectId);
+  if(!dos) return;
+
+  modalProjectId = projectId;
+  modalDraftLines = {};
+
+  dos.demandes.forEach(d => {
+    const simKey = `${projectId}::${d.id}`;
+    const sim = simulatedOverrides[simKey];
+    if(sim && (sim.startPropose !== d.start || sim.endPropose !== (d.end || d.start))){
+      modalDraftLines[d.id] = {
+        statut: "decalage_propose",
+        startPropose: sim.startPropose,
+        endPropose: sim.endPropose,
+        motif: sim.motif || `Ajustement capacitaire ${d.pole}`
+      };
+    } else if(d.decisionPMO?.statut === "decalage_propose" && d.decisionPMO.startPropose){
+      modalDraftLines[d.id] = {
+        statut: "decalage_propose",
+        startPropose: d.decisionPMO.startPropose,
+        endPropose: d.decisionPMO.endPropose || d.decisionPMO.startPropose,
+        motif: d.decisionPMO.motif || ""
+      };
+    } else {
+      modalDraftLines[d.id] = {
+        statut: "acceptee",
+        startPropose: d.start,
+        endPropose: d.end || d.start,
+        motif: ""
+      };
+    }
+  });
+
+  el("arbModalTitle").textContent = `⚖️ Arbitrage — ${dos.id} · ${dos.title}`;
+  el("arbModalSub").textContent = `Priorité ${dos.priority} · CDP : ${dos.cdp} · Révision V${dos.revision || 1} · Socle actuel PMO #${dos.pmoSyncVersion} · Arbitrage strictement à charge constante.`;
+
+  const noteBox = el("arbCdpNoteBox");
+  if(dos.noteSoumission){
+    noteBox.style.display = "block";
+    noteBox.innerHTML = `📝 <b>Note de soumission du CDP :</b> ${escapeHtml(dos.noteSoumission)}`;
+  } else {
+    noteBox.style.display = "none";
+  }
+
+  el("arbSummary").value = dos.commentaireRevue || "";
+  renderArbitrageModalBody(dos);
+  el("arbBackdrop").classList.add("open");
+}
+
+function closeArbitrageModal(){
+  el("arbBackdrop").classList.remove("open");
+  modalProjectId = null;
+  modalDraftLines = {};
+}
+
+function renderArbitrageModalBody(dos){
+  const baseState = computeConsolidatedMatrix(GOV, activeYear, heatmapScope, { useSimulation: true, useModalDraft: false });
+  const simState  = computeConsolidatedMatrix(GOV, activeYear, heatmapScope, { useSimulation: true, useModalDraft: true });
+
+  const beforeOver = baseState.overloadByProject[dos.id]?.size || 0;
+  const afterOver  = simState.overloadByProject[dos.id]?.size || 0;
+  const shiftedCount = Object.values(modalDraftLines).filter(x => x.statut === "decalage_propose").length;
+
+  const impBar = el("arbImpactBar");
+  impBar.className = "modal-impact-bar " + (afterOver === 0 ? "imp-good" : "imp-bad");
+  impBar.innerHTML = `
+    <div>
+      <b>Impact sur les surcharges ${activeYear} :</b>
+      ${afterOver === 0
+        ? `🟢 <b>0 pic rouge</b> touché par ce projet${beforeOver > 0 ? ` (résorbe ${beforeOver} pic(s) !)` : ""}.`
+        : `🔴 <b>${afterOver} pic(s) rouge(s)</b> encore touché(s) (${Array.from(simState.overloadByProject[dos.id]).map(x => x.replace("|", " ")).join(", ")}).`}
+    </div>
+    <div class="mono"><b>${shiftedCount}</b> décalage(s) proposé(s) · charge totale <b>${fmtJ(dos.totalJours)}</b> (intacte)</div>
+  `;
+
+  el("btnArbSaveProposal").disabled = shiftedCount === 0;
+
+  // Repérer les lignes qui touchent un mois rouge dans la projection courante
+  const redLines = new Map(); // demandId -> [ym labels]
+  simState.overloads.forEach(cell => {
+    cell.items.forEach(it => {
+      if(it.dossier.id === dos.id){
+        if(!redLines.has(it.demand.id)) redLines.set(it.demand.id, []);
+        redLines.get(it.demand.id).push(`${cell.monthLabel.slice(0, 3)} ${cell.ym.slice(0, 4)}`);
+      }
+    });
+  });
+
+  el("arbTbody").innerHTML = dos.demandes.map(d => {
+    const ml = modalDraftLines[d.id] || { statut: "acceptee", startPropose: d.start, endPropose: d.end || d.start, motif: "" };
+    const isShifted = ml.statut === "decalage_propose";
+    const pMeta = TEAMS.find(t => t.code === d.pole) || TEAMS[0];
+    const redMonths = redLines.get(d.id) || [];
+    const fdr = isShifted
+      ? computeFdrImpact(dos.pivot, d, ml.startPropose, ml.endPropose)
+      : { lvl: "ok", label: "✅ Dates initiales" };
+    const actorStr = getActorLabel(dos.pivot, d.actorId);
+    const subStr = [d.phase, d.competence, actorStr].filter(Boolean).join(" · ");
+
+    return `
+      <tr class="${isShifted ? "is-shifted" : ""} ${redMonths.length ? "is-red-line" : ""}">
+        <td>
+          <div style="font-weight:800;">${escapeHtml(d.chantierTitle)}</div>
+          <div class="muted" style="font-size:10.5px;">${escapeHtml(subStr)}</div>
+          ${redMonths.length ? `<div style="margin-top:3px;"><span class="badge b-wf-bad">🔴 Pic : ${escapeHtml(redMonths.join(", "))}</span></div>` : ""}
+          ${d.comment ? `<div class="comment-snippet">💬 ${escapeHtml(d.comment)}</div>` : ""}
+        </td>
+        <td><span class="badge ${pMeta.bCls}">${pMeta.icon} ${d.pole}</span></td>
+        <td class="mono" style="font-weight:900; white-space:nowrap;">${fmtJ(d.joursDemandes)}<div style="font-size:9.5px; color:var(--ok); font-weight:700;">inchangée</div></td>
+        <td class="mono" style="white-space:nowrap;">${toFR(d.start)}<br/>➔ ${toFR(d.end)}</td>
+        <td>
+          <select data-arb-st="${escapeHtml(d.id)}" style="padding:5px 8px; border-radius:8px; border:1px solid #cbd5e1; font-weight:800; font-size:11.5px; background:${isShifted ? "#fff7ed" : "#ecfdf5"};">
+            <option value="acceptee" ${!isShifted ? "selected" : ""}>✅ Valider les dates demandées</option>
+            <option value="decalage_propose" ${isShifted ? "selected" : ""}>📅 Proposer un décalage de dates</option>
+          </select>
+          ${isShifted ? `
+            <div class="date-inline-group" style="margin-top:6px;">
+              <input type="date" class="date-mini" data-arb-start="${escapeHtml(d.id)}" value="${escapeHtml(ml.startPropose)}" />
+              <span>➔</span>
+              <input type="date" class="date-mini" data-arb-end="${escapeHtml(d.id)}" value="${escapeHtml(ml.endPropose)}" />
+              <button type="button" class="shift-chip" data-arb-shift="${escapeHtml(d.id)}" data-days="14">+2s</button>
+              <button type="button" class="shift-chip" data-arb-shift="${escapeHtml(d.id)}" data-months="1">+1m</button>
+              <button type="button" class="shift-chip" data-arb-shift="${escapeHtml(d.id)}" data-months="2">+2m</button>
+            </div>
+            <input type="text" class="arb-motif-input" data-arb-motif="${escapeHtml(d.id)}" value="${escapeHtml(ml.motif)}" placeholder="Motif PMO (ex. Surcharge ${d.pole} en juin — priorité P1)" />
+          ` : ""}
+        </td>
+        <td><span class="fdr-badge fdr-${fdr.lvl}">${escapeHtml(fdr.label)}</span></td>
+      </tr>
+    `;
+  }).join("");
+
+  // Events dans la modale
+  const body = el("arbTbody");
+  body.querySelectorAll("[data-arb-st]").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const id = sel.getAttribute("data-arb-st");
+      const dem = dos.demandes.find(x => x.id === id);
+      modalDraftLines[id].statut = sel.value;
+      if(sel.value === "decalage_propose" && modalDraftLines[id].startPropose === dem.start && modalDraftLines[id].endPropose === (dem.end || dem.start)){
+        const sh = shiftIsoRange(dem.start, dem.end, { months: 1 });
+        modalDraftLines[id].startPropose = sh.start;
+        modalDraftLines[id].endPropose   = sh.end;
+        if(!modalDraftLines[id].motif) modalDraftLines[id].motif = `Ajustement capacitaire ${dem.pole}`;
+      }
+      renderArbitrageModalBody(dos);
+    });
+  });
+  body.querySelectorAll("[data-arb-start]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const id = inp.getAttribute("data-arb-start");
+      modalDraftLines[id].startPropose = inp.value;
+      if(modalDraftLines[id].endPropose < inp.value) modalDraftLines[id].endPropose = inp.value;
+      renderArbitrageModalBody(dos);
+    });
+  });
+  body.querySelectorAll("[data-arb-end]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const id = inp.getAttribute("data-arb-end");
+      modalDraftLines[id].endPropose = inp.value;
+      renderArbitrageModalBody(dos);
+    });
+  });
+  body.querySelectorAll("[data-arb-shift]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-arb-shift");
+      const sh = shiftIsoRange(modalDraftLines[id].startPropose, modalDraftLines[id].endPropose, {
+        days: Number(btn.getAttribute("data-days") || 0),
+        months: Number(btn.getAttribute("data-months") || 0)
+      });
+      modalDraftLines[id].startPropose = sh.start;
+      modalDraftLines[id].endPropose   = sh.end;
+      renderArbitrageModalBody(dos);
+    });
+  });
+  body.querySelectorAll("[data-arb-motif]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      modalDraftLines[inp.getAttribute("data-arb-motif")].motif = inp.value;
+    });
+  });
+}
+
+function commitModalArbitrage(mode){
+  if(!modalProjectId) return;
+  const dos = getDossiersList(GOV).find(x => x.id === modalProjectId);
+  if(!dos) return;
+
+  const piv = dos.pivot;
+  const cp = piv.chargesProjet;
+  const reviewer = (el("arbReviewer").value || "Revue PMO DNSI").trim();
+  const summary  = (el("arbSummary").value || "").trim();
+
+  if(mode === "proposal"){
+    const shifted = dos.demandes.filter(d => modalDraftLines[d.id]?.statut === "decalage_propose");
+    if(shifted.length === 0){
+      alert("Sélectionne au moins une ligne en « Proposer un décalage de dates », ou clique sur « 🟢 Tout valider ».");
+      return;
+    }
+    for(const d of shifted){
+      const ml = modalDraftLines[d.id];
+      if(!ml.startPropose || !ml.endPropose || ml.endPropose < ml.startPropose){
+        alert(`Dates proposées invalides sur « ${d.chantierTitle} ».`);
+        return;
+      }
+    }
+
+    cp.workflow = cp.workflow || { revision: 1, pmoSyncVersion: 0 };
+    cp.workflow.pmoSyncVersion = Number(cp.workflow.pmoSyncVersion || 0) + 1;
+    cp.workflow.statut = "revision_proposee";
+    cp.workflow.revueLe = nowISO();
+    cp.workflow.revuePar = reviewer;
+    cp.workflow.commentaireRevue = summary || `Proposition de décalage de dates sur ${shifted.length} sollicitation(s) à charge constante.`;
+    cp.workflow.reponseNonLue = true;
+
+    const details = [];
+    dos.demandes.forEach(d => {
+      const ml = modalDraftLines[d.id];
+      if(ml && ml.statut === "decalage_propose"){
+        d.decisionPMO = {
+          statut: "decalage_propose",
+          startPropose: ml.startPropose,
+          endPropose: ml.endPropose,
+          motif: (ml.motif || "Ajustement de charge équipe").trim()
+        };
+        details.push(`${d.chantierTitle} [${d.pole}] : ${toFR(d.start)}→${toFR(d.end)} ⇒ proposé ${toFR(ml.startPropose)}→${toFR(ml.endPropose)} (${d.decisionPMO.motif})`);
+      } else {
+        d.decisionPMO = { statut: "acceptee", startPropose: "", endPropose: "", motif: "" };
+      }
+    });
+
+    appendPmoHistory(piv, {
+      action: "proposition_pmo",
+      statutResultant: "revision_proposee",
+      resume: cp.workflow.commentaireRevue,
+      details
+    });
+  } else {
+    cp.workflow = cp.workflow || { revision: 1, pmoSyncVersion: 0 };
+    cp.workflow.pmoSyncVersion = Number(cp.workflow.pmoSyncVersion || 0) + 1;
+    cp.workflow.statut = "validee";
+    cp.workflow.revueLe = nowISO();
+    cp.workflow.revuePar = reviewer;
+    cp.workflow.commentaireRevue = summary || "Demande validée intégralement en revue PMO.";
+    cp.workflow.reponseNonLue = true;
+    cp.workflow.memoRevue = null;
+
+    dos.demandes.forEach(d => {
+      d.decisionPMO = { statut: "acceptee", startPropose: "", endPropose: "", motif: "" };
+    });
+    cp.workflow.fingerprintValide = computeDemandesFingerprint(piv);
+
+    appendPmoHistory(piv, {
+      action: "validation_pmo",
+      statutResultant: "validee",
+      resume: cp.workflow.commentaireRevue
+    });
+  }
+
+  const savedId = dos.id;
+  const shouldDl = !!el("chkAutoDownloadPivot")?.checked;
+  clearSimulationsForProject(savedId);
+  sessionExportQueue.add(savedId);
+  saveGov(GOV);
+  closeArbitrageModal();
+  renderAll();
+
+  if(shouldDl) exportProjectPivotJson(savedId);
+  toast(mode === "proposal" ? `Proposition PMO #${cp.workflow.pmoSyncVersion} enregistrée pour ${savedId} 🟠` : `Validation PMO #${cp.workflow.pmoSyncVersion} enregistrée pour ${savedId} 🟢`, mode === "proposal" ? "#ea580c" : "#16a34a");
+}
+
+function exportProjectPivotJson(projectId){
+  const piv = GOV?.portefeuille?.pivotsById?.[projectId];
+  if(!piv){ toast("Pivot introuvable pour ce projet."); return; }
+  const wf = piv?.chargesProjet?.workflow || {};
+  const tag = wf.statut === "validee" ? "ARBITRE_VALIDE" : (wf.statut === "revision_proposee" ? "ARBITRE_REVISION" : "PMO");
+  const slug = String(projectId).replace(/[^\w\-]+/g, "-");
+  const dt = new Date().toISOString().slice(0, 10);
+  downloadJsonFile(`GOLD_Pivot_${slug}_${tag}_PMO${wf.pmoSyncVersion || 0}_${dt}.json`, piv);
+  toast(`Pivot ${projectId} exporté pour Teams 📤`);
+}
+
+function exportSessionLot(){
+  const ids = Array.from(sessionExportQueue);
+  if(ids.length === 0){ toast("Aucun projet arbitré durant cette séance."); return; }
+  if(ids.length > 1 && !confirm(`Télécharger les ${ids.length} fichiers pivots .json arbitrés durant cette séance (prêts à déposer dans Teams) ?`)) return;
+  ids.forEach((id, i) => {
+    setTimeout(() => exportProjectPivotJson(id), i * 350);
+  });
+}
+
+function cyclePeak(dir){
+  const state = computeConsolidatedMatrix(GOV, activeYear, heatmapScope, { useSimulation: true });
+  if(state.overloads.length === 0) return;
+  let idx = selectedCell ? state.overloads.findIndex(c => c.pole === selectedCell.pole && c.ym === selectedCell.ym) : -1;
+  idx = idx < 0 ? 0 : (idx + dir + state.overloads.length) % state.overloads.length;
+  selectedCell = { pole: state.overloads[idx].pole, ym: state.overloads[idx].ym };
+  activeBottomView = "peak";
+  renderAll();
+}
+
+/* =========================================================
+   Wiring & Boot
+========================================================= */
+function wireUI(){
+  el("selYear").addEventListener("change", e => {
+    activeYear = e.target.value;
+    selectedCell = null;
+    renderAll();
+  });
+
+  document.querySelectorAll("#scopeGroup .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      heatmapScope = btn.getAttribute("data-scope") || "seance";
+      renderAll();
+    });
+  });
+
+  el("btnToggleGuide").addEventListener("click", () => {
+    const isOpen = el("guideDrawer").classList.toggle("open");
+    el("btnToggleGuide").setAttribute("aria-expanded", String(isOpen));
+  });
+
+  el("btnTabPeak").addEventListener("click", () => { activeBottomView = "peak"; renderAll(); });
+  el("btnTabDossiers").addEventListener("click", () => { activeBottomView = "dossiers"; renderAll(); });
+  el("btnPrevPeak").addEventListener("click", () => cyclePeak(-1));
+  el("btnNextPeak").addEventListener("click", () => cyclePeak(1));
+
+  // KPI shortcuts
+  el("kpiCardOverload").addEventListener("click", () => {
+    const st = computeConsolidatedMatrix(GOV, activeYear, heatmapScope, { useSimulation: true });
+    if(st.overloads.length > 0){
+      selectedCell = { pole: st.overloads[0].pole, ym: st.overloads[0].ym };
+    }
+    activeBottomView = "peak";
+    renderAll();
+  });
+  const jumpDossiersFilter = (val) => {
+    activeBottomView = "dossiers";
+    el("fltStatus").value = val;
+    renderAll();
+  };
+  el("kpiCardSoumise").addEventListener("click", () => jumpDossiersFilter("soumise"));
+  el("kpiCardRevision").addEventListener("click", () => jumpDossiersFilter("revision_proposee"));
+  el("kpiCardValidee").addEventListener("click", () => jumpDossiersFilter("validee"));
+
+  // Filtres Dossiers
+  ["fltSearch", "fltStatus", "fltTeam"].forEach(id => {
+    el(id).addEventListener("input", renderAll);
+    el(id).addEventListener("change", renderAll);
+  });
+  el("btnResetFilters").addEventListener("click", () => {
+    el("fltSearch").value = "";
+    el("fltStatus").value = "all";
+    el("fltTeam").value = "all";
+    renderAll();
+  });
+
+  // Simulation Banner
+  el("btnResetAllSim").addEventListener("click", () => {
+    simulatedOverrides = {};
+    renderAll();
+    toast("Simulation annulée ↩️");
+  });
+  el("btnCommitSimProject").addEventListener("click", () => {
+    const first = Object.values(simulatedOverrides)[0];
+    if(first) openArbitrageModal(first.projectId);
+  });
+
+  // Modale Arbitrage
+  el("btnArbClose").addEventListener("click", closeArbitrageModal);
+  el("btnArbCancel").addEventListener("click", closeArbitrageModal);
+  el("arbBackdrop").addEventListener("click", e => { if(e.target === el("arbBackdrop")) closeArbitrageModal(); });
+  el("btnArbOpenFiche").addEventListener("click", () => { if(modalProjectId) openProjectSupport(modalProjectId); });
+  el("btnArbValidateAll").addEventListener("click", () => commitModalArbitrage("validate"));
+  el("btnArbSaveProposal").addEventListener("click", () => commitModalArbitrage("proposal"));
+
+  // Topbar actions
+  el("btnExportSessionLot").addEventListener("click", exportSessionLot);
+  el("btnRefresh").addEventListener("click", () => { GOV = loadGov() || GOV; renderAll(); toast("Revue Ressources réactualisée 🔄"); });
+  el("btnSaveGov").addEventListener("click", () => { saveGov(GOV); downloadJsonFile("Gouvernance.json", GOV); toast("Gouvernance.json sauvegardé ✅", "#16a34a"); });
+  el("btnPdf").addEventListener("click", () => { if(el("zoomContent")) el("zoomContent").style.zoom = 1; window.print(); });
+
+  el("btnImportGov").addEventListener("click", () => { el("fileGovInput").value = ""; el("fileGovInput").click(); });
+  el("fileGovInput").addEventListener("change", async e => {
+    const f = e.target.files?.[0];
+    if(!f) return;
+    try{
+      const parsed = JSON.parse(await f.text());
+      if(!parsed || typeof parsed !== "object"){ alert("JSON invalide."); return; }
+      GOV = parsed;
+      GOV.portefeuille = GOV.portefeuille || { projets: [], pivotsById: {} };
+      GOV.portefeuille.projets = Array.isArray(GOV.portefeuille.projets) ? GOV.portefeuille.projets : [];
+      GOV.portefeuille.pivotsById = (GOV.portefeuille.pivotsById && typeof GOV.portefeuille.pivotsById === "object") ? GOV.portefeuille.pivotsById : {};
+      simulatedOverrides = {};
+      activeYear = null;
+      selectedCell = null;
+      saveGov(GOV);
+      renderAll();
+      toast("Gouvernance.json importé ✅", "#16a34a");
+    }catch(err){
+      alert("Erreur de lecture du fichier JSON.");
+    }
+  });
+
+  // Zoom
+  el("btnZoomOut").addEventListener("click", () => setZoom(currentZoom - 0.10));
+  el("btnZoomIn").addEventListener("click", () => setZoom(currentZoom + 0.10));
+  el("btnZoomReset").addEventListener("click", () => { setZoom(1); toast("Zoom réinitialisé à 100 %"); });
+  el("btnZoomFit").addEventListener("click", fitZoomToScreen);
+
+  // Escape ferme la modale
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && el("arbBackdrop").classList.contains("open")) closeArbitrageModal();
+  });
+
+  // Sync inter-onglets
+  window.addEventListener("storage", ev => {
+    if(ev.key === STORAGE_KEY){ GOV = loadGov() || GOV; renderAll(); }
+  });
+  try{
+    const bc = new BroadcastChannel("dnsi-gouvernance");
+    bc.onmessage = ev => {
+      if(ev?.data?.type === "GOUVERNANCE_UPDATED" && ev?.data?.source !== "revue_ressources"){
+        GOV = loadGov() || GOV;
+        renderAll();
+      }
+    };
+  }catch(e){}
+}
+
+(function boot(){
+  GOV = loadGov();
+  setupPinchToZoom();
+  wireUI();
+  renderAll();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
