@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gouvernance — Capacité DNSI par Équipe (V4.0)</title>
+  <title>Gouvernance — Capacité DNSI Pluriannuelle (V4.1)</title>
   <meta name="theme-color" content="#C10F1A" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
@@ -77,6 +77,10 @@
       table.teams-table{min-width:0 !important; width:100% !important;}
       table.teams-table th, table.teams-table td{padding:4px 6px !important; font-size:10px !important;}
       .val-month-pill{font-size:9.5px !important; padding:1px 6px !important;}
+      .year-bar{display:none !important;}
+      .monthly-card{margin-top:8px !important;}
+      table.monthly-table{min-width:0 !important; width:100% !important;}
+      table.monthly-table th, table.monthly-table td{padding:3px 3px !important; font-size:9px !important;}
       .rules-box{
         margin-top:8px !important;
         padding:8px 12px !important;
@@ -590,6 +594,217 @@
     }
     .chk-autosum input{width:15px; height:15px; accent-color:#2563eb; cursor:pointer;}
 
+
+    /* === V4.1 : PLURIANNUEL, AIDE ETP, SAISONNALITÉ MENSUELLE & DEMANDE PORTEFEUILLE === */
+    .year-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      background:#fff;
+      border:1px solid var(--border);
+      border-left:5px solid var(--lille-red);
+      border-radius:14px;
+      padding:10px 14px;
+      box-shadow:0 3px 10px rgba(15,23,42,.04);
+    }
+    .year-bar-left{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .year-select{
+      border:1px solid #93c5fd;
+      background:#eff6ff;
+      color:#1e3a8a;
+      border-radius:999px;
+      padding:5px 12px;
+      font-size:12.5px;
+      font-weight:900;
+      font-family:inherit;
+      cursor:pointer;
+    }
+    .year-target-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:800;
+      background:#fefce8;
+      border:1px solid #fde047;
+      color:#854d0e;
+    }
+    .year-bar-right{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+    .btn-inline.warn{
+      background:#fffbeb;
+      color:#b45309;
+      border-color:#fcd34d;
+    }
+    .btn-inline.warn:hover{background:#fef3c7;}
+    .btn-inline.danger{
+      background:#fff5f5;
+      color:#b91c1c;
+      border-color:#fca5a5;
+    }
+    .btn-inline.danger:hover{background:#fee2e2;}
+
+    .dem-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:800;
+      white-space:nowrap;
+      border:1px solid var(--border);
+      background:#f8fafc;
+      color:#334155;
+    }
+    .dem-pill.dp-ok{background:#ecfdf5; border-color:#86efac; color:#166534;}
+    .dem-pill.dp-warn{background:#fffbeb; border-color:#fcd34d; color:#b45309;}
+    .dem-pill.dp-over{background:#fef2f2; border-color:#fca5a5; color:#b91c1c;}
+
+    /* Tableau des plafonds mensuels (Jan-Déc) */
+    .monthly-card{margin-top:16px;}
+    .monthly-table-wrap{
+      overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+    table.monthly-table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      min-width:860px;
+    }
+    table.monthly-table th, table.monthly-table td{
+      padding:7px 6px;
+      border:1px solid #e2e8f0;
+      font-size:11.5px;
+      text-align:center;
+      white-space:nowrap;
+    }
+    table.monthly-table th{
+      background:#f8fafc;
+      color:var(--ink);
+      font-weight:900;
+    }
+    table.monthly-table th.m-sub{
+      font-size:9.5px;
+      font-weight:700;
+      color:var(--muted);
+      background:#fcfdff;
+      padding:4px 4px;
+    }
+    table.monthly-table th.m-sub.is-low{
+      background:#fff7ed;
+      color:#9a3412;
+      font-weight:800;
+    }
+    table.monthly-table td.m-team{
+      text-align:left;
+      font-weight:900;
+      background:#f8fafc;
+      padding:7px 10px;
+      min-width:120px;
+    }
+    table.monthly-table td.m-low{
+      background:#fffaf5;
+      color:#9a3412;
+      font-weight:800;
+    }
+    table.monthly-table td.m-tot{
+      font-weight:900;
+      background:#f1f5f9;
+      color:var(--ok);
+    }
+    table.monthly-table tfoot td{
+      font-weight:900;
+      background:#f1f5f9;
+      border-top:2px solid #94a3b8;
+    }
+
+    /* Modale V4.1 : Paramètre jours/ETP & grille saisonnalité 12 mois */
+    .etp-param-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:8px 11px;
+      border-radius:10px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      margin-bottom:8px;
+      font-size:12px;
+    }
+    .etp-param-bar input{
+      width:74px;
+      border:1px solid #cbd5e1;
+      border-radius:8px;
+      padding:4px 7px;
+      font-weight:900;
+      text-align:right;
+      background:#fff;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .modal-teams-table input.in-etp{width:66px; background:#eff6ff; border-color:#bfdbfe; color:#1e3a8a;}
+    .modal-teams-table input.in-pct{width:62px; background:#fffbeb; border-color:#fde68a; color:#92400e;}
+    .modal-teams-table input.in-days{width:84px;}
+
+    .season-grid{
+      display:grid;
+      grid-template-columns:repeat(6, 1fr);
+      gap:8px;
+      margin-top:8px;
+    }
+    @media(max-width:720px){ .season-grid{grid-template-columns:repeat(4, 1fr);} }
+    @media(max-width:480px){ .season-grid{grid-template-columns:repeat(3, 1fr);} }
+    .season-item{
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:6px 8px;
+      background:#f8fafc;
+      text-align:center;
+    }
+    .season-item.is-low{
+      background:#fff7ed;
+      border-color:#fdba74;
+    }
+    .season-item label{
+      display:block;
+      font-size:11px;
+      font-weight:900;
+      color:var(--ink);
+      margin-bottom:4px;
+    }
+    .season-item .s-wd{
+      font-size:9.5px;
+      color:var(--muted);
+      margin-top:3px;
+    }
+    .season-item input{
+      width:62px;
+      border:1px solid #cbd5e1;
+      border-radius:7px;
+      padding:4px 5px;
+      font-size:12px;
+      font-weight:800;
+      text-align:center;
+      background:#fff;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
     /* ===== Editor Modal ===== */
     .editor-backdrop{
       position:fixed; inset:0;
@@ -687,7 +902,7 @@
       <div class="brand">
         <div class="badge">DNSI</div>
         <div>
-          <div class="h1">Capacité DNSI par Équipe — PPM V4.0</div>
+          <div class="h1">Capacité DNSI Pluriannuelle — PPM V4.1</div>
           <div class="sub" id="subDate">Hors-projet (maintenance) • Réserve projets (résultat) • Contrôles cohérence</div>
         </div>
       </div>
@@ -720,6 +935,22 @@
   </nav>
 
   <main class="main" id="printRoot">
+
+    <!-- BARRE PLURIANNUELLE (V4.1 : SÉLECTION D'EXERCICE & DUPLICATION N -> N+1) -->
+    <section class="year-bar no-print" id="yearBar">
+      <div class="year-bar-left">
+        <span style="font-weight:900; font-size:12.5px;">📅 Exercice affiché :</span>
+        <select id="selYear" class="year-select" title="Basculer entre les exercices annuels de capacité DNSI"></select>
+        <span class="year-target-pill" id="yearTargetBadge">⭐ Exercice principal CODIR</span>
+        <span class="chip mono" id="yearEtpRefChip">Base : 205 j / ETP</span>
+      </div>
+      <div class="year-bar-right">
+        <button type="button" class="btn-inline warn" id="btnSetTargetYear" style="display:none;" title="Définir cet exercice comme année de référence pour 0. Synthèse et 5. Stratégie">⭐ Définir comme exercice principal</button>
+        <button type="button" class="btn-inline blue" id="btnDuplicateNextYear" title="Duplique les équipes, effectifs, MCO et saisonnalité de cet exercice vers l'année suivante">📋 Dupliquer vers <span id="dupNextYearLabel">N+1</span></button>
+        <button type="button" class="btn-inline" id="btnAddYear" title="Créer un nouvel exercice annuel vierge ou cloné">➕ Ajouter un exercice</button>
+        <button type="button" class="btn-inline danger" id="btnDeleteYear" style="display:none;" title="Supprimer cet exercice annuel">🗑️ Supprimer</button>
+      </div>
+    </section>
 
     <!-- BARRE CONTEXTUELLE + CONTROLES ZOOM -->
     <section class="control-bar no-print">
@@ -773,7 +1004,7 @@
                 <div class="cap-item hp">
                   <div style="min-width:0;">
                     <div class="title2">Hors-projet (MCO / RUN)</div>
-                    <div class="sub2">RUN/MCO, SSI, réglementaire, transverse…</div>
+                    <div class="sub2">RUN/MCO, réglementaire, transverse, support…</div>
                   </div>
                   <div class="val mono" id="vHP">—</div>
                 </div>
@@ -836,9 +1067,8 @@
             </div>
 
             <div class="kv2"><div class="k">RUN / MCO</div><div class="mono" id="dRun">—</div></div>
-            <div class="kv2"><div class="k">Réglementaire</div><div class="mono" id="dReg">—</div></div>
-            <div class="kv2"><div class="k">SSI</div><div class="mono" id="dSsi">—</div></div>
-            <div class="kv2"><div class="k">Transverse</div><div class="mono" id="dTrans">—</div></div>
+            <div class="kv2"><div class="k">Réglementaire &amp; Conformité</div><div class="mono" id="dReg">—</div></div>
+            <div class="kv2"><div class="k">Transverse / Pilotage</div><div class="mono" id="dTrans">—</div></div>
             <div class="kv2"><div class="k">Autres</div><div class="mono" id="dOther">—</div></div>
 
             <div class="note" id="detailNote" style="margin-top:10px;">
@@ -856,13 +1086,13 @@
         </div>
 
 
-        <!-- CAPACITÉ PAR ÉQUIPE DNSI (V4.0 : 4 ÉQUIPES FIXES — MAINTENANCE MCO VS PROJET) -->
+        <!-- CAPACITÉ PAR ÉQUIPE DNSI (V4.1 : 4 ÉQUIPES FIXES — ETP, MCO, RÉSERVE & DEMANDE PORTEFEUILLE) -->
         <section class="card teams-card">
           <div class="sect" style="align-items:center;">
-            <div>👥 Capacité par équipe DNSI (Maintenance MCO vs Projets)</div>
+            <div>👥 Capacité par équipe DNSI — Exercice <span class="mono" id="teamsYearTitle">—</span></div>
             <div class="teams-head-actions no-print">
-              <small class="mono">Plafonds mensuels = Réserve annuelle ÷ 12 (alimente 4. Revue Ressources)</small>
-              <button type="button" class="btn-inline primary" id="btnEditTeams">✏️ Éditer les 4 équipes</button>
+              <small class="mono" id="demandSourceHint">Comparatif indicatif avec le Portefeuille</small>
+              <button type="button" class="btn-inline primary" id="btnEditTeams">✏️ Éditer équipes &amp; ETP</button>
             </div>
           </div>
 
@@ -877,17 +1107,35 @@
             <table class="teams-table">
               <thead>
                 <tr>
-                  <th style="width:24%;">Équipe DNSI</th>
-                  <th style="width:13%;">Potentiel annuel</th>
-                  <th style="width:15%;">Maintenance / MCO</th>
-                  <th style="width:14%;">Réserve Projets</th>
-                  <th style="width:14%;">Capacité / mois</th>
-                  <th style="width:20%; text-align:left;">Répartition MCO / Projet</th>
+                  <th style="width:21%;">Équipe DNSI</th>
+                  <th style="width:8%;">ETP</th>
+                  <th style="width:12%;">Potentiel annuel</th>
+                  <th style="width:13%;">Maintenance / MCO</th>
+                  <th style="width:12%;">Réserve Projets</th>
+                  <th style="width:16%;">Demande Portefeuille</th>
+                  <th style="width:18%; text-align:left;">Répartition MCO / Projet</th>
                 </tr>
               </thead>
               <tbody id="teamsTableBody"></tbody>
               <tfoot id="teamsTableFoot"></tfoot>
             </table>
+          </div>
+        </section>
+
+        <!-- PLAFONDS MENSUELS RÉALISTES (V4.1 : JOURS OUVRÉS RÉELS × SAISONNALITÉ CONGÉS) -->
+        <section class="card monthly-card">
+          <div class="sect" style="align-items:center;">
+            <div>📆 Plafonds mensuels mobilisables Projets — <span class="mono" id="monthlyYearTitle">—</span> (jours ouvrés × saisonnalité)</div>
+            <div class="teams-head-actions no-print">
+              <small class="mono">Consommé directement par 4. Revue Ressources</small>
+              <button type="button" class="btn-inline blue" id="btnEditSeasonality">🎚️ Ajuster saisonnalité congés</button>
+              <a class="btn-inline" href="Gouvernance - 4. Revue_Ressources.html" style="text-decoration:none;">👥 Ouvrir 4. Revue Ressources ➔</a>
+            </div>
+          </div>
+
+          <div class="monthly-table-wrap" id="monthlyTableWrap"></div>
+          <div class="note" style="margin-top:8px;">
+            💡 Chaque mois est pondéré par ses <b>jours ouvrés réels (lundi → vendredi)</b> et son <b>coefficient de présence (%)</b> (congés d'été, ponts de mai, fin d'année). La somme des 12 mois retombe exactement sur la Réserve Projets annuelle de chaque équipe.
           </div>
         </section>
 
@@ -897,7 +1145,7 @@
           <ul>
             <li>La capacité est <strong>déclarative</strong> (choix managérial).</li>
             <li>La <strong>maintenance / RUN</strong> est une <strong>contrainte prioritaire</strong>.</li>
-            <li>Chaque équipe DNSI (<b>ETUDES</b>, <b>PIIA</b>, <b>TIRS</b>, <b>SSI</b>) isole sa <strong>maintenance / MCO</strong> pour dégager sa <strong>réserve projets annuelle et mensuelle (÷ 12)</strong>.</li>
+            <li>Chaque équipe DNSI (<b>ETUDES</b>, <b>PIIA</b>, <b>TIRS</b>, <b>SSI</b>) est définie par exercice (en <b>ETP</b> ou en <b>jours</b>) et isole sa <strong>maintenance / MCO</strong> pour dégager sa <strong>réserve projets annuelle</strong>, déclinée mois par mois selon les <b>jours ouvrés réels et la saisonnalité congés</b>.</li>
             <li>Les alertes signalent des <strong>tensions ou incohérences</strong>, sans bloquer.</li>
           </ul>
         </section>
@@ -905,7 +1153,7 @@
       </div>
     </div>
 
-    <div class="footer-ver">Gouvernance DNSI — Support 3 : Capacité DNSI par Équipe (V4.0) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
+    <div class="footer-ver">Gouvernance DNSI — Support 3 : Capacité DNSI Pluriannuelle (V4.1) • Source : <span class="mono">GOUVERNANCE_JSON</span></div>
   </main>
 
   <!-- Editor Modal -->
@@ -913,37 +1161,52 @@
     <div class="editor">
       <div class="editor-head">
         <div>
-          <h3 class="editor-title">✏️ Modifier la capacité DNSI</h3>
+          <h3 class="editor-title">✏️ Modifier la capacité DNSI — Exercice <span class="mono" id="mEditorYear">—</span></h3>
           <div class="editor-sub">
-            Saisie DNSI : <b>Potentiel total</b> et <b>Hors-projet</b>. La <b>Réserve projets</b> est calculée automatiquement.
+            Saisie par équipe (en <b>ETP</b> ou en <b>jours</b>) + <b>% ou jours Maintenance/MCO</b> + <b>saisonnalité congés</b>.
           </div>
         </div>
         <button class="btn2" id="btnClose">✖ Fermer</button>
       </div>
 
       <div class="sectionbox">
-        <div class="h">1. Capacité par équipe DNSI (Potentiel / Maintenance MCO / Projets)</div>
-        <table class="modal-teams-table">
-          <thead>
-            <tr>
-              <th>Équipe DNSI</th>
-              <th style="text-align:right;">Potentiel (j/an)</th>
-              <th style="text-align:right;">Maintenance / MCO (j/an)</th>
-              <th style="text-align:right;">Réserve Projets</th>
-              <th style="text-align:right;">Capacité / mois</th>
-            </tr>
-          </thead>
-          <tbody id="modalTeamsTbody"></tbody>
-          <tfoot>
-            <tr>
-              <td>Σ TOTAL 4 ÉQUIPES</td>
-              <td class="mono" style="text-align:right;" id="mSumPot">0 j</td>
-              <td class="mono" style="text-align:right;" id="mSumMco">0 j</td>
-              <td class="mono" style="text-align:right; color:var(--ok);" id="mSumPrj">0 j</td>
-              <td class="mono" style="text-align:right; color:#166534;" id="mSumMonth">0 j/mois</td>
-            </tr>
-          </tfoot>
-        </table>
+        <div class="h">1. Capacité par équipe DNSI (Aide ETP ➔ Jours · Maintenance MCO ➔ Réserve Projets)</div>
+        <div class="etp-param-bar">
+          <div>
+            <b>Base de conversion ETP :</b>
+            <input type="number" id="eJoursParEtp" min="100" max="260" step="1" value="205" />
+            <span>jours ouvrés nets / ETP / an</span>
+          </div>
+          <span class="smallhint" style="margin:0;">Modifier l'ETP recalcule le Potentiel ; modifier % MCO recalcule la Maintenance (et inversement).</span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="modal-teams-table">
+            <thead>
+              <tr>
+                <th>Équipe DNSI</th>
+                <th style="text-align:right;">ETP</th>
+                <th style="text-align:right;">Potentiel (j/an)</th>
+                <th style="text-align:right;">% MCO</th>
+                <th style="text-align:right;">MCO (j/an)</th>
+                <th style="text-align:right;">Réserve Projets</th>
+                <th style="text-align:right;">Moy. / mois</th>
+              </tr>
+            </thead>
+            <tbody id="modalTeamsTbody"></tbody>
+            <tfoot>
+              <tr>
+                <td>Σ TOTAL 4 ÉQUIPES</td>
+                <td class="mono" style="text-align:right; color:#1e3a8a;" id="mSumEtp">0</td>
+                <td class="mono" style="text-align:right;" id="mSumPot">0 j</td>
+                <td class="mono" style="text-align:right; color:#92400e;" id="mSumMcoPct">0%</td>
+                <td class="mono" style="text-align:right;" id="mSumMco">0 j</td>
+                <td class="mono" style="text-align:right; color:var(--ok);" id="mSumPrj">0 j</td>
+                <td class="mono" style="text-align:right; color:#166534;" id="mSumMonth">0 j/mois</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
 
         <label class="chk-autosum">
           <input type="checkbox" id="chkAutoSumTeams" checked />
@@ -951,13 +1214,27 @@
         </label>
       </div>
 
+      <div class="sectionbox" id="secSeasonality">
+        <div class="h" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span>2. Saisonnalité mensuelle — Taux de présence (%) pour congés &amp; jours fériés</span>
+          <span style="display:inline-flex; gap:6px; text-transform:none; letter-spacing:0;">
+            <button type="button" class="btn-inline blue" id="btnSeasonDefault">🏖️ Profil DNSI (congés)</button>
+            <button type="button" class="btn-inline" id="btnSeasonFlat">📏 Linéaire (100 %)</button>
+          </span>
+        </div>
+        <div class="season-grid" id="modalSeasonGrid"></div>
+        <div class="smallhint" id="mSeasonHint" style="margin-top:6px;">
+          Les plafonds mensuels de chaque équipe combinent les jours ouvrés réels (Lun–Ven) de chaque mois et ces taux de présence.
+        </div>
+      </div>
+
       <div class="sectionbox">
-        <div class="h">2. Période, valeurs globales &amp; notes</div>
+        <div class="h">3. Période, valeurs globales &amp; notes</div>
         <div class="form">
           <div class="field">
             <label>Période — début</label>
             <input id="eStart" type="date" />
-            <div class="smallhint">Optionnel, pour contextualiser (ex : année N+1).</div>
+            <div class="smallhint">Par défaut du 01/01 au 31/12 de l'exercice sélectionné.</div>
           </div>
           <div class="field">
             <label>Période — fin</label>
@@ -985,12 +1262,11 @@
       </div>
 
       <div class="sectionbox">
-        <div class="h">3. Détail analytique du hors-projet (optionnel)</div>
+        <div class="h">4. Détail analytique du hors-projet (optionnel)</div>
         <div class="form">
           <div class="field"><label>RUN / MCO (jours)</label><input id="eRun" type="number" min="0" step="1" /></div>
-          <div class="field"><label>Réglementaire (jours)</label><input id="eReg" type="number" min="0" step="1" /></div>
-          <div class="field"><label>SSI (jours)</label><input id="eSsi" type="number" min="0" step="1" /></div>
-          <div class="field"><label>Transverse (jours)</label><input id="eTrans" type="number" min="0" step="1" /></div>
+          <div class="field"><label>Réglementaire &amp; Conformité (jours)</label><input id="eReg" type="number" min="0" step="1" /></div>
+          <div class="field"><label>Transverse / Pilotage (jours)</label><input id="eTrans" type="number" min="0" step="1" /></div>
           <div class="field"><label>Autres (jours)</label><input id="eOther" type="number" min="0" step="1" /></div>
           <div class="field" style="grid-column:1/-1;">
             <label>Commentaire hors-projet</label>
@@ -998,13 +1274,13 @@
           </div>
         </div>
         <div class="smallhint">
-          Contrôle : si tu renseignes le détail, on vérifie <b>Σ détail ≈ hors-projet total</b> (tolérance ±2 jours).
+          Contrôle : si tu renseignes le détail, on vérifie <b>Σ détail ≈ hors-projet total</b> (tolérance ±2 jours). La charge de l'équipe SSI est désormais suivie directement dans le tableau des 4 équipes ci-dessus.
         </div>
       </div>
 
       <!-- Contrôles (info en live, mais blocage au clic Appliquer) -->
       <div class="sectionbox">
-        <div class="h">4. Contrôles de cohérence (info en direct)</div>
+        <div class="h">5. Contrôles de cohérence (info en direct)</div>
         <div class="kv2"><div class="k">C1 — Hors-projet ≤ Potentiel (global &amp; par équipe)</div><div class="mono" id="mC1">—</div></div>
         <div class="kv2"><div class="k">C2 — Σ détail ≈ Hors-projet (si détaillé)</div><div class="mono" id="mC2">—</div></div>
         <div class="kv2"><div class="k">C3 — Valeurs non négatives</div><div class="mono" id="mC3">—</div></div>
@@ -1023,7 +1299,7 @@
 /* =========================
    Keys & version
 ========================= */
-const APP_VERSION = "V4.0";
+const APP_VERSION = "V4.1";
 const STORAGE_KEY = "GOUVERNANCE_JSON";
 const ZOOM_MIN = 0.35;
 const ZOOM_MAX = 2.0;
@@ -1139,11 +1415,82 @@ const FIXED_TEAMS = [
   { code: "SSI",    label: "SSI",                         icon: "🛡️", color: "#dc2626", defaultShare: 0.15 }
 ];
 
+const DEFAULT_JOURS_PAR_ETP = 205;
+const DEFAULT_SEASONALITY = [100, 95, 100, 95, 85, 100, 80, 60, 100, 95, 95, 80];
+const MONTH_SHORT_FR = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
+
+let selectedYear = null;
+
 function round1(n){ return Math.round(safeNum(n, 0) * 10) / 10; }
+function round2(n){ return Math.round(safeNum(n, 0) * 100) / 100; }
 function fmtMonthJ(n){ return round1(n).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " j/mois"; }
 
-function normalizeTeamsArray(rawTeams){
+function normalizeSeasonality(raw){
+  if(!Array.isArray(raw) || raw.length !== 12) return DEFAULT_SEASONALITY.slice();
+  return raw.map((v, i) => {
+    const n = Number(v);
+    if(!Number.isFinite(n)) return DEFAULT_SEASONALITY[i];
+    return Math.max(0, Math.min(100, Math.round(n)));
+  });
+}
+
+function getMonthWorkdays(year, monthIndex0){
+  const y = Number(year);
+  const m = Number(monthIndex0);
+  if(!Number.isFinite(y) || y < 2000 || y > 2100) return 21;
+  const d = new Date(y, m, 1);
+  let wd = 0;
+  while(d.getMonth() === m){
+    const dow = d.getDay();
+    if(dow !== 0 && dow !== 6) wd++;
+    d.setDate(d.getDate() + 1);
+  }
+  return wd;
+}
+
+function getYearMonthlyWeights(year, seasonality){
+  const coefs = normalizeSeasonality(seasonality);
+  const months = [];
+  for(let m = 0; m < 12; m++){
+    const wd = getMonthWorkdays(year, m);
+    const pct = coefs[m];
+    const ym = `${year}-${String(m + 1).padStart(2, "0")}`;
+    months.push({ m, ym, label: MONTH_SHORT_FR[m], workdays: wd, pct, weight: wd * (pct / 100) });
+  }
+  return months;
+}
+
+/* Répartit une réserve annuelle sur 12 mois selon jours ouvrés × saisonnalité avec somme exacte à 0,1 j près */
+function computeMonthlyDistribution(annualProjDays, year, seasonality){
+  const tot = Math.max(0, round1(annualProjDays));
+  const months = getYearMonthlyWeights(year, seasonality);
+  const out = {};
+  if(tot <= 0){
+    months.forEach(mm => { out[mm.ym] = 0; });
+    return out;
+  }
+  const sumW = months.reduce((s, mm) => s + mm.weight, 0);
+  const normW = sumW > 0 ? months.map(mm => mm.weight / sumW) : months.map(() => 1 / 12);
+
+  // Arrondi Hamilton au dixième (0,1 j) pour retomber exactement sur tot
+  const totalTenths = Math.round(tot * 10);
+  const exact = normW.map(w => totalTenths * w);
+  const floors = exact.map(x => Math.floor(x));
+  let rem = totalTenths - floors.reduce((a, b) => a + b, 0);
+  const order = exact.map((x, idx) => ({ idx, frac: x - floors[idx], w: normW[idx] }))
+    .sort((a, b) => (b.frac - a.frac) || (b.w - a.w) || (a.idx - b.idx));
+  for(let i = 0; i < rem && i < order.length; i++){
+    floors[order[i].idx] += 1;
+  }
+  months.forEach((mm, i) => {
+    out[mm.ym] = floors[i] / 10;
+  });
+  return out;
+}
+
+function normalizeTeamsArray(rawTeams, { year=null, seasonality=null, joursParEtp=DEFAULT_JOURS_PAR_ETP } = {}){
   const src = Array.isArray(rawTeams) ? rawTeams : [];
+  const jEtp = Math.max(100, safeNum(joursParEtp, DEFAULT_JOURS_PAR_ETP));
   return FIXED_TEAMS.map(ft => {
     const found = src.find(t => String(t?.code || t?.id || "").trim().toUpperCase() === ft.code) || {};
     let tot = clampMin0(found.total_jours ?? found.total ?? 0);
@@ -1155,32 +1502,148 @@ function normalizeTeamsArray(rawTeams){
     } else {
       cap = Math.max(0, tot - run);
     }
-    return {
+    const rawEtp = Number(found.etp);
+    const etp = Number.isFinite(rawEtp) && rawEtp >= 0
+      ? round2(rawEtp)
+      : (tot > 0 ? round2(tot / jEtp) : 0);
+
+    const rec = {
       code: ft.code,
       label: ft.label,
+      etp,
       total_jours: Math.round(tot),
       run_jours: Math.round(run),
       capacite_jours: Math.round(cap)
     };
+    if(year){
+      rec.monthly_proj_jours = computeMonthlyDistribution(rec.capacite_jours, year, seasonality);
+    }
+    return rec;
   });
 }
 
 function getTeamsTotals(teams){
   const list = normalizeTeamsArray(teams);
+  const sumEtp = round2(list.reduce((s, t) => s + safeNum(t.etp, 0), 0));
   const sumPot = list.reduce((s, t) => s + safeNum(t.total_jours, 0), 0);
   const sumMco = list.reduce((s, t) => s + safeNum(t.run_jours, 0), 0);
   const sumPrj = list.reduce((s, t) => s + Math.max(0, safeNum(t.total_jours, 0) - safeNum(t.run_jours, 0)), 0);
   const hasAny = sumPot > 0 || sumMco > 0 || sumPrj > 0;
   const anyTeamOver = list.some(t => safeNum(t.run_jours, 0) > safeNum(t.total_jours, 0));
-  return { list, sumPot, sumMco, sumPrj, hasAny, anyTeamOver };
+  return { list, sumEtp, sumPot, sumMco, sumPrj, hasAny, anyTeamOver };
+}
+
+function makeEmptyYearCap(year){
+  const y = String(year);
+  return {
+    periode: { debut: `${y}-01-01`, fin: `${y}-12-31` },
+    total_jours: 0,
+    run_hors_projet_jours: 0,
+    capacite_projet_jours: 0,
+    jours_par_etp: DEFAULT_JOURS_PAR_ETP,
+    seasonality: DEFAULT_SEASONALITY.slice(),
+    teams: normalizeTeamsArray([], { year: y, seasonality: DEFAULT_SEASONALITY, joursParEtp: DEFAULT_JOURS_PAR_ETP }),
+    notes: "",
+    detail_hors_projet: {
+      run_mco_jours: 0,
+      reglementaire_jours: 0,
+      ssi_jours: 0,
+      transverse_jours: 0,
+      autres_jours: 0,
+      commentaire: ""
+    }
+  };
+}
+
+function normalizeYearCap(year, rawCap){
+  const y = String(year);
+  const src = (rawCap && typeof rawCap === "object") ? rawCap : {};
+  const jEtp = Math.max(100, Math.min(260, Math.round(safeNum(src.jours_par_etp, DEFAULT_JOURS_PAR_ETP))));
+  const season = normalizeSeasonality(src.seasonality);
+  const teams = normalizeTeamsArray(src.teams, { year: y, seasonality: season, joursParEtp: jEtp });
+  const tt = getTeamsTotals(teams);
+
+  let tot = clampMin0(src.total_jours ?? 0);
+  let hp  = clampMin0(src.run_hors_projet_jours ?? 0);
+  if(tt.hasAny && tot === 0){
+    tot = tt.sumPot;
+    hp  = tt.sumMco;
+  }
+
+  // Migration douce de l'ancien champ detail_hors_projet.ssi_jours vers reglementaire_jours (évite doublon avec l'équipe SSI)
+  const rawD = (src.detail_hors_projet && typeof src.detail_hors_projet === "object") ? src.detail_hors_projet : {};
+  const legacySsi = clampMin0(rawD.ssi_jours ?? 0);
+  const detail = {
+    run_mco_jours: clampMin0(rawD.run_mco_jours ?? 0),
+    reglementaire_jours: clampMin0(rawD.reglementaire_jours ?? 0) + legacySsi,
+    ssi_jours: 0,
+    transverse_jours: clampMin0(rawD.transverse_jours ?? 0),
+    autres_jours: clampMin0(rawD.autres_jours ?? 0),
+    commentaire: String(rawD.commentaire || "")
+  };
+
+  return {
+    periode: {
+      debut: String(src?.periode?.debut || `${y}-01-01`).slice(0, 10),
+      fin:   String(src?.periode?.fin   || `${y}-12-31`).slice(0, 10)
+    },
+    total_jours: Math.round(tot),
+    run_hors_projet_jours: Math.round(hp),
+    capacite_projet_jours: Math.max(0, Math.round(tot - hp)),
+    jours_par_etp: jEtp,
+    seasonality: season,
+    teams,
+    notes: String(src.notes || ""),
+    detail_hors_projet: detail
+  };
+}
+
+function getAvailableYears(G){
+  const byYear = G?.capacite?.byYear || {};
+  return Object.keys(byYear).filter(k => /^\d{4}$/.test(k)).sort();
+}
+
+function getActiveYearKey(G){
+  const years = getAvailableYears(G);
+  if(selectedYear && years.includes(String(selectedYear))) return String(selectedYear);
+  const metaY = String(G?.capacite?.activeYear || G?.meta?.annee_cible || "");
+  if(metaY && years.includes(metaY)) return metaY;
+  return years[0] || String(new Date().getFullYear());
+}
+
+function getActiveYearCap(G){
+  const y = getActiveYearKey(G);
+  if(!G.capacite.byYear) G.capacite.byYear = {};
+  if(!G.capacite.byYear[y]) G.capacite.byYear[y] = makeEmptyYearCap(y);
+  return G.capacite.byYear[y];
+}
+
+/* Synchronise les champs racine G.capacite.* depuis l'année cible CODIR (rétrocompatibilité 0. Synthèse & 5. Stratégie) */
+function syncRootCapacityFromTargetYear(G){
+  const years = getAvailableYears(G);
+  const targetY = years.includes(String(G?.meta?.annee_cible)) ? String(G.meta.annee_cible) : (years[0] || String(new Date().getFullYear()));
+  G.meta.annee_cible = Number(targetY);
+  const ref = G.capacite.byYear[targetY] || makeEmptyYearCap(targetY);
+  G.capacite.activeYear = targetY;
+  G.capacite.periode = { ...ref.periode };
+  G.capacite.total_jours = ref.total_jours;
+  G.capacite.run_hors_projet_jours = ref.run_hors_projet_jours;
+  G.capacite.capacite_projet_jours = ref.capacite_projet_jours;
+  G.capacite.jours_par_etp = ref.jours_par_etp;
+  G.capacite.seasonality = ref.seasonality.slice();
+  G.capacite.teams = JSON.parse(JSON.stringify(ref.teams));
+  G.capacite.notes = ref.notes;
+  G.capacite.detail_hors_projet = { ...ref.detail_hors_projet };
 }
 
 function defaultGov(){
-  const year = new Date().getFullYear() + 1;
+  const year = new Date().getFullYear();
+  const yStr = String(year);
+  const yCap = makeEmptyYearCap(yStr);
   return {
     meta: {
       schema: "gouvernance-dnsi",
-      version: "4.0",
+      version: "4.1",
       perimetre: "DNSI",
       annee_cible: year,
       dernier_enregistrement: "",
@@ -1189,20 +1652,17 @@ function defaultGov(){
     programmes: [],
     portefeuille: { projets: [], pivotsById: {} },
     capacite: {
-      periode: { debut: `${year}-01-01`, fin: `${year}-12-31` },
+      activeYear: yStr,
+      periode: { ...yCap.periode },
       total_jours: 0,
       run_hors_projet_jours: 0,
       capacite_projet_jours: 0,
-      teams: normalizeTeamsArray([]),
+      jours_par_etp: DEFAULT_JOURS_PAR_ETP,
+      seasonality: DEFAULT_SEASONALITY.slice(),
+      teams: JSON.parse(JSON.stringify(yCap.teams)),
       notes: "",
-      detail_hors_projet: {
-        run_mco_jours: 0,
-        reglementaire_jours: 0,
-        ssi_jours: 0,
-        transverse_jours: 0,
-        autres_jours: 0,
-        commentaire: ""
-      }
+      detail_hors_projet: { ...yCap.detail_hors_projet },
+      byYear: { [yStr]: yCap }
     },
     strategie_courante: {
       id: "STRAT-COURANTE",
@@ -1230,18 +1690,25 @@ function normalizeGovernance(raw){
   if (Array.isArray(raw.programmes)) out.programmes = raw.programmes;
   if (Array.isArray(raw.politiques)) out.politiques = raw.politiques;
   if (raw.portefeuille && raw.portefeuille.pivotsById) out.portefeuille.pivotsById = raw.portefeuille.pivotsById;
-  if (raw.capacite && Array.isArray(raw.capacite.teams)) out.capacite.teams = raw.capacite.teams;
 
-  out.capacite.teams = normalizeTeamsArray(out.capacite.teams);
-  const tt = getTeamsTotals(out.capacite.teams);
-  if(tt.hasAny && safeNum(out.capacite.total_jours, 0) === 0){
-    out.capacite.total_jours = tt.sumPot;
-    out.capacite.run_hors_projet_jours = tt.sumMco;
+  // Construire capacite.byYear (migration automatique depuis format V3.4/V4.0 mono-année)
+  const rawByYear = (raw.capacite && raw.capacite.byYear && typeof raw.capacite.byYear === "object") ? raw.capacite.byYear : null;
+  const byYear = {};
+
+  if(rawByYear && Object.keys(rawByYear).some(k => /^\d{4}$/.test(k))){
+    Object.keys(rawByYear).filter(k => /^\d{4}$/.test(k)).sort().forEach(yKey => {
+      byYear[yKey] = normalizeYearCap(yKey, rawByYear[yKey]);
+    });
+  } else {
+    const startYearMatch = String(raw?.capacite?.periode?.debut || "").match(/^(\d{4})/);
+    const inferredYear = startYearMatch
+      ? startYearMatch[1]
+      : String(raw?.meta?.annee_cible || new Date().getFullYear());
+    byYear[inferredYear] = normalizeYearCap(inferredYear, raw.capacite || {});
   }
-  out.capacite.detail_hors_projet = { ...base.capacite.detail_hors_projet, ...(out.capacite.detail_hors_projet || {}) };
-  out.capacite.capacite_projet_jours = Math.max(0,
-    safeNum(out.capacite.total_jours, 0) - safeNum(out.capacite.run_hors_projet_jours, 0)
-  );
+
+  out.capacite.byYear = byYear;
+  syncRootCapacityFromTargetYear(out);
   return out;
 }
 
@@ -1279,6 +1746,7 @@ async function readJsonFile(file){
    Exports for Fiche gouvernance & Stratégie
 ========================= */
 function writeSupportExports(G){
+  syncRootCapacityFromTargetYear(G);
   const cap = G.capacite || {};
   const pot = safeNum(cap.total_jours, 0);
   const hp  = safeNum(cap.run_hors_projet_jours, 0);
@@ -1287,13 +1755,17 @@ function writeSupportExports(G){
 
   const full = {
     version: APP_VERSION,
+    activeYear: cap.activeYear || String(G?.meta?.annee_cible || ""),
     periode: cap.periode || null,
+    joursParEtp: cap.jours_par_etp || DEFAULT_JOURS_PAR_ETP,
+    seasonality: cap.seasonality || DEFAULT_SEASONALITY.slice(),
     dnsiSynthese: {
       potentielTotalJours: pot,
       horsProjetTotalJours: hp,
       capaciteRestanteProjetsJours: rem
     },
-    teams: normalizeTeamsArray(cap.teams),
+    teams: cap.teams || [],
+    byYear: cap.byYear || {},
     detailHorsProjet: cap.detail_hors_projet || {},
     notes: cap.notes || "",
     updatedAt
@@ -1301,10 +1773,12 @@ function writeSupportExports(G){
 
   const summary = {
     version: APP_VERSION,
+    activeYear: cap.activeYear || String(G?.meta?.annee_cible || ""),
     potentielTotalJ: pot,
     horsProjetJ: hp,
     restantProjetsJ: rem,
-    teams: normalizeTeamsArray(cap.teams),
+    teams: cap.teams || [],
+    byYear: cap.byYear || {},
     updatedAt
   };
 
@@ -1378,6 +1852,89 @@ function drawPie({pot, hp, rem}){
 /* =========================
    Coherence compute (lecture)
 ========================= */
+/* Calcul de la demande Portefeuille consolidée par équipe pour un exercice donné (repère indicatif non bloquant) */
+function computePortfolioDemandForYear(G, yearStr){
+  const byPole = { ETUDES: 0, PIIA: 0, TIRS: 0, SSI: 0 };
+  const pivots = G?.portefeuille?.pivotsById || {};
+  const projets = Array.isArray(G?.portefeuille?.projets) ? G.portefeuille.projets : [];
+  let datedCount = 0;
+  let macroCount = 0;
+  const targetYear = String(yearStr);
+
+  const parseIso = (iso) => {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  };
+
+  const addDatedDemandes = (demandes) => {
+    let touched = false;
+    (demandes || []).forEach(d => {
+      const pole = String(d?.pole || "").toUpperCase();
+      const j = Math.max(0, round1(d?.joursDemandes ?? 0));
+      if(!Object.prototype.hasOwnProperty.call(byPole, pole) || j <= 0) return;
+      const s = parseIso(d.start);
+      const e = parseIso(d.end || d.start);
+      if(!s || !e || e < s) return;
+      if(s.getFullYear() > Number(targetYear) || e.getFullYear() < Number(targetYear)) return;
+
+      let wdTot = 0, wdY = 0;
+      const cur = new Date(s.getTime());
+      while(cur <= e){
+        const dow = cur.getDay();
+        if(dow !== 0 && dow !== 6){
+          wdTot++;
+          if(String(cur.getFullYear()) === targetYear) wdY++;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      if(wdTot === 0){
+        if(String(s.getFullYear()) === targetYear){ byPole[pole] = round1(byPole[pole] + j); touched = true; }
+      } else if(wdY > 0){
+        byPole[pole] = round1(byPole[pole] + (j * (wdY / wdTot)));
+        touched = true;
+      }
+    });
+    return touched;
+  };
+
+  const handledIds = new Set();
+  Object.entries(pivots).forEach(([pid, piv]) => {
+    if(!piv || typeof piv !== "object") return;
+    const cp = piv.chargesProjet;
+    if(!cp) return;
+    if(cp.byYear && typeof cp.byYear === "object" && cp.byYear[targetYear]){
+      const yObj = cp.byYear[targetYear];
+      FIXED_TEAMS.forEach(ft => {
+        byPole[ft.code] = round1(byPole[ft.code] + safeNum(yObj[ft.code], 0));
+      });
+      datedCount++;
+      handledIds.add(String(pid));
+      return;
+    }
+    if(Array.isArray(cp.demandes) && cp.demandes.length > 0){
+      if(addDatedDemandes(cp.demandes)) datedCount++;
+      handledIds.add(String(pid));
+    }
+  });
+
+  // Fallback indicatif sur l'année cible CODIR uniquement pour les projets sans demandes datées
+  if(String(G?.meta?.annee_cible) === targetYear){
+    projets.forEach(p => {
+      if(!p || handledIds.has(String(p.id))) return;
+      const bt = p?.charges?.byTeam;
+      if(bt && (safeNum(bt.ETUDES)+safeNum(bt.PIIA)+safeNum(bt.TIRS)+safeNum(bt.SSI)) > 0){
+        FIXED_TEAMS.forEach(ft => {
+          byPole[ft.code] = round1(byPole[ft.code] + safeNum(bt[ft.code], 0));
+        });
+        macroCount++;
+      }
+    });
+  }
+
+  const total = round1(FIXED_TEAMS.reduce((s, ft) => s + byPole[ft.code], 0));
+  return { byPole, total, datedCount, macroCount };
+}
+
 function computeCoherence(cap){
   const pot = safeNum(cap.total_jours, 0);
   const hp  = safeNum(cap.run_hors_projet_jours, 0);
@@ -1387,7 +1944,6 @@ function computeCoherence(cap){
   const detailSum =
     safeNum(d.run_mco_jours, 0) +
     safeNum(d.reglementaire_jours, 0) +
-    safeNum(d.ssi_jours, 0) +
     safeNum(d.transverse_jours, 0) +
     safeNum(d.autres_jours, 0);
 
@@ -1410,7 +1966,7 @@ function computeCoherence(cap){
     (tt.hasAny && !c4ok) ? "Cohérence partielle : la somme des 4 équipes ne correspond pas aux totaux globaux." :
     (hasDetail && !c2ok) ? "Cohérence partielle : le détail hors-projet ne retombe pas sur le total." :
     (!tt.hasAny && pot > 0) ? "Capacité globale saisie. Pense à répartir les 4 équipes ci-dessous pour alimenter 4. Revue Ressources." :
-    "Cohérence OK (globale et par équipe).";
+    "Cohérence OK (globale, par équipe et mensuelle).";
 
   return { pot, hp, rem, detailSum, hasDetail, tt, c1ok, c2ok, c3ok, c4ok, global, msg };
 }
@@ -1423,13 +1979,38 @@ function setBadge(badgeEl, state, text){
 /* =========================
    Render (lecture uniquement)
 ========================= */
+function renderYearBar(G){
+  const years = getAvailableYears(G);
+  const activeY = getActiveYearKey(G);
+  selectedYear = activeY;
+  const targetY = String(G?.meta?.annee_cible || activeY);
+  const yCap = getActiveYearCap(G);
+
+  const sel = el("selYear");
+  if(sel){
+    sel.innerHTML = years.map(y =>
+      `<option value="${y}">${y}${y === targetY ? " ★ (Principal)" : ""}</option>`
+    ).join("");
+    sel.value = activeY;
+  }
+
+  const isTarget = activeY === targetY;
+  if(el("yearTargetBadge")) el("yearTargetBadge").style.display = isTarget ? "inline-flex" : "none";
+  if(el("btnSetTargetYear")) el("btnSetTargetYear").style.display = isTarget ? "none" : "inline-flex";
+  if(el("btnDeleteYear")) el("btnDeleteYear").style.display = years.length > 1 ? "inline-flex" : "none";
+  if(el("dupNextYearLabel")) el("dupNextYearLabel").textContent = String(Number(activeY) + 1);
+  if(el("yearEtpRefChip")) el("yearEtpRefChip").textContent = `Base : ${yCap.jours_par_etp || DEFAULT_JOURS_PAR_ETP} j / ETP`;
+}
+
 function render(G){
-  const cap = G.capacite || {};
+  renderYearBar(G);
+  const activeY = getActiveYearKey(G);
+  const cap = getActiveYearCap(G);
   const coh = computeCoherence(cap);
 
   cap.capacite_projet_jours = coh.rem;
 
-  el("subDate").textContent = `Hors-projet (maintenance) • Réserve projets (résultat) • Édition du ${todayFr()}`;
+  el("subDate").textContent = `Exercice ${activeY} • Potentiel / MCO / Réserve Projets • Plafonds mensuels • Édition du ${todayFr()}`;
 
   const lastIso = G?.meta?.lastUpdatedAt || G?.meta?.dernier_enregistrement || "";
   if(lastIso){
@@ -1443,7 +2024,7 @@ function render(G){
   }
 
   const p = cap.periode || {};
-  el("period").textContent = (p.debut && p.fin) ? `${p.debut} → ${p.fin}` : "—";
+  el("period").textContent = (p.debut && p.fin) ? `${p.debut} → ${p.fin}` : activeY;
 
   el("vPot").textContent = fmtJ(coh.pot);
   el("vHP").textContent  = fmtJ(coh.hp);
@@ -1464,16 +2045,16 @@ function render(G){
   const alertBox = el("alertBox");
   alertBox.className = "alert " + (coh.global === "ok" ? "ok" : coh.global === "warn" ? "warn" : "bad");
   el("alertTitle").textContent =
-    (coh.global === "ok") ? "✅ Capacité cohérente" :
-    (coh.global === "warn") ? "⚠️ Cohérence partielle" :
-    "⛔ Incohérence à corriger";
+    (coh.global === "ok") ? `✅ Capacité ${activeY} cohérente` :
+    (coh.global === "warn") ? `⚠️ Cohérence partielle (${activeY})` :
+    `⛔ Incohérence à corriger (${activeY})`;
   el("alertText").textContent = coh.msg;
 
   const hpPct = (coh.pot > 0) ? Math.round((coh.hp / coh.pot) * 100) : 0;
   el("hpPct").textContent = (coh.pot > 0) ? `${hpPct}%` : "—";
   const hint =
-    (coh.pot === 0) ? "Renseigne d’abord le potentiel total." :
-    (hpPct >= 80) ? "Signal fort : maintenance/hors-projet très élevée. À investiguer (RUN/MCO, réglementaire, SSI…)." :
+    (coh.pot === 0) ? "Renseigne d’abord le potentiel total ou les ETP par équipe." :
+    (hpPct >= 80) ? "Signal fort : maintenance/hors-projet très élevée. À investiguer (RUN/MCO, réglementaire…)." :
     (hpPct >= 60) ? "Signal : maintenance/hors-projet importante. Utile pour piloter et expliquer la charge de fonctionnement." :
     "Lecture : niveau de maintenance/hors-projet raisonnable au regard du potentiel.";
   el("hpHint").textContent = hint;
@@ -1481,26 +2062,46 @@ function render(G){
   const d = cap.detail_hors_projet || {};
   el("dRun").textContent   = fmtJ(d.run_mco_jours);
   el("dReg").textContent   = fmtJ(d.reglementaire_jours);
-  el("dSsi").textContent   = fmtJ(d.ssi_jours);
   el("dTrans").textContent = fmtJ(d.transverse_jours);
   el("dOther").textContent = fmtJ(d.autres_jours);
 
   el("notesBox").textContent = cap.notes ? cap.notes : "—";
-  renderTeamsTable(cap, coh);
+  renderTeamsTable(cap, coh, activeY);
+  renderMonthlyTable(cap, activeY);
   applyZoomToDom();
 }
 
-
-function renderTeamsTable(cap, coh){
+function renderTeamsTable(cap, coh, yearStr){
   const tbody = el("teamsTableBody");
   const tfoot = el("teamsTableFoot");
   const migBanner = el("teamsMigBanner");
   if(!tbody || !tfoot) return;
 
+  if(el("teamsYearTitle")) el("teamsYearTitle").textContent = yearStr;
+  const dem = computePortfolioDemandForYear(GOV, yearStr);
+  if(el("demandSourceHint")){
+    const parts = [];
+    if(dem.datedCount > 0) parts.push(`${dem.datedCount} pivot(s) daté(s)`);
+    if(dem.macroCount > 0) parts.push(`${dem.macroCount} macro`);
+    el("demandSourceHint").textContent = parts.length
+      ? `Demande Portefeuille ${yearStr} : ${parts.join(" + ")}`
+      : `Aucune demande Portefeuille détectée sur ${yearStr}`;
+  }
+
   const tt = coh.tt;
   if(migBanner){
     migBanner.classList.toggle("visible", !tt.hasAny && coh.pot > 0);
   }
+
+  const buildDemandCell = (demVal, reserveVal) => {
+    if(demVal <= 0 && reserveVal <= 0) return `<span class="ghost">—</span>`;
+    if(demVal <= 0) return `<span class="dem-pill">0 j</span>`;
+    if(reserveVal <= 0) return `<span class="dem-pill dp-over mono">${fmtJ(demVal)} (⚠️ sans rés.)</span>`;
+    const pct = Math.round((demVal / reserveVal) * 100);
+    const cls = pct > 100 ? "dp-over" : (pct >= 85 ? "dp-warn" : "dp-ok");
+    const ico = pct > 100 ? "🔴" : (pct >= 85 ? "🟠" : "🟢");
+    return `<span class="dem-pill ${cls} mono" title="Demande Portefeuille ${yearStr} vs Réserve Projets">${ico} ${fmtJ(demVal)} (${pct}%)</span>`;
+  };
 
   tbody.innerHTML = tt.list.map(t => {
     const meta = FIXED_TEAMS.find(f => f.code === t.code) || { icon: "⚙️", color: "#3b82f6" };
@@ -1510,7 +2111,7 @@ function renderTeamsTable(cap, coh){
     const prj = Math.max(0, pot - mco);
     const mcoPct = pot > 0 ? Math.round((mco / pot) * 100) : 0;
     const prjPct = pot > 0 ? Math.max(0, 100 - mcoPct) : 0;
-    const monthly = round1(prj / 12);
+    const etpStr = safeNum(t.etp, 0) > 0 ? round2(t.etp).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "—";
 
     const barHtml = over
       ? `<div class="split-bar"><div class="split-bad" style="width:100%;"></div></div><div class="split-legend"><span style="color:var(--bad);font-weight:800;">⚠️ MCO > Potentiel</span><span>0 %</span></div>`
@@ -1525,10 +2126,11 @@ function renderTeamsTable(cap, coh){
           </div>
           <div class="team-sub">${t.label}</div>
         </td>
+        <td class="mono" style="color:#1e3a8a; font-weight:800;">${etpStr}</td>
         <td class="mono" style="font-weight:800;">${fmtJ(pot)}</td>
         <td class="mono">${fmtJ(mco)} <span class="ghost" style="font-style:normal;">(${pot > 0 ? mcoPct + "%" : "—"})</span></td>
         <td class="mono ${over ? "val-proj-bad" : "val-proj-ok"}">${fmtJ(prj)}</td>
-        <td class="mono"><span class="val-month-pill">${fmtMonthJ(monthly)}</span></td>
+        <td>${buildDemandCell(dem.byPole[t.code] || 0, prj)}</td>
         <td style="text-align:left;">${barHtml}</td>
       </tr>
     `;
@@ -1536,15 +2138,16 @@ function renderTeamsTable(cap, coh){
 
   const totMcoPct = tt.sumPot > 0 ? Math.round((tt.sumMco / tt.sumPot) * 100) : 0;
   const totPrjPct = tt.sumPot > 0 ? Math.max(0, 100 - totMcoPct) : 0;
-  const totMonthly = round1(tt.sumPrj / 12);
+  const totEtpStr = tt.sumEtp > 0 ? tt.sumEtp.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) : "—";
 
   tfoot.innerHTML = `
     <tr>
       <td>Σ TOTAL 4 ÉQUIPES DNSI</td>
+      <td class="mono" style="color:#1e3a8a;">${totEtpStr}</td>
       <td class="mono">${fmtJ(tt.sumPot)}</td>
       <td class="mono">${fmtJ(tt.sumMco)} (${tt.sumPot > 0 ? totMcoPct + "%" : "—"})</td>
       <td class="mono" style="color:var(--ok);">${fmtJ(tt.sumPrj)}</td>
-      <td class="mono"><span class="val-month-pill">${fmtMonthJ(totMonthly)}</span></td>
+      <td>${buildDemandCell(dem.total, tt.sumPrj)}</td>
       <td style="text-align:left;">
         <div class="split-bar"><div class="split-mco" style="width:${totMcoPct}%;"></div><div class="split-prj" style="width:${totPrjPct}%;"></div></div>
         <div class="split-legend"><span>MCO ${totMcoPct}%</span><span style="color:var(--ok);font-weight:800;">Projets ${totPrjPct}%</span></div>
@@ -1553,37 +2156,172 @@ function renderTeamsTable(cap, coh){
   `;
 }
 
+function renderMonthlyTable(cap, yearStr){
+  const wrap = el("monthlyTableWrap");
+  if(!wrap) return;
+  if(el("monthlyYearTitle")) el("monthlyYearTitle").textContent = yearStr;
+
+  const months = getYearMonthlyWeights(yearStr, cap.seasonality);
+  const teams = normalizeTeamsArray(cap.teams, { year: yearStr, seasonality: cap.seasonality, joursParEtp: cap.jours_par_etp });
+
+  const monthTotals = {};
+  months.forEach(mm => { monthTotals[mm.ym] = 0; });
+  let grandTotal = 0;
+
+  const rowsHtml = teams.map(t => {
+    const meta = FIXED_TEAMS.find(f => f.code === t.code) || { icon: "⚙️", color: "#2563eb" };
+    const dist = t.monthly_proj_jours || computeMonthlyDistribution(t.capacite_jours, yearStr, cap.seasonality);
+    let rowSum = 0;
+    const cells = months.map(mm => {
+      const val = round1(dist[mm.ym] || 0);
+      rowSum = round1(rowSum + val);
+      monthTotals[mm.ym] = round1(monthTotals[mm.ym] + val);
+      const isLow = mm.pct <= 80;
+      return `<td class="mono ${isLow ? "m-low" : ""}" title="${t.code} · ${mm.label} ${yearStr} : ${val} j (${mm.workdays} j ouvrés × ${mm.pct}%)">${val > 0 ? val.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : "—"}</td>`;
+    }).join("");
+    grandTotal = round1(grandTotal + rowSum);
+    return `
+      <tr>
+        <td class="m-team">${meta.icon} ${t.code}</td>
+        ${cells}
+        <td class="m-tot mono">${fmtJ(rowSum)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  wrap.innerHTML = `
+    <table class="monthly-table">
+      <thead>
+        <tr>
+          <th rowspan="2" style="text-align:left; padding-left:10px;">Équipe DNSI</th>
+          ${months.map(mm => `<th>${mm.label}</th>`).join("")}
+          <th rowspan="2">Total ${yearStr}</th>
+        </tr>
+        <tr>
+          ${months.map(mm => `<th class="m-sub ${mm.pct <= 80 ? "is-low" : ""}" title="${mm.workdays} jours ouvrés · présence ${mm.pct}%">${mm.workdays}j · ${mm.pct}%</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <td class="m-team">Σ PLAFOND PROJET</td>
+          ${months.map(mm => `<td class="mono">${monthTotals[mm.ym] > 0 ? monthTotals[mm.ym].toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : "—"}</td>`).join("")}
+          <td class="m-tot mono">${fmtJ(grandTotal)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  `;
+}
+
 function autoSplitGlobalToTeams(){
   if(!GOV || !GOV.capacite) return;
-  const pot = safeNum(GOV.capacite.total_jours, 0);
-  const hp  = safeNum(GOV.capacite.run_hors_projet_jours, 0);
+  const activeY = getActiveYearKey(GOV);
+  const cap = getActiveYearCap(GOV);
+  const pot = safeNum(cap.total_jours, 0);
+  const hp  = safeNum(cap.run_hors_projet_jours, 0);
   if(pot <= 0){
     toast("Renseigne d'abord un Potentiel total avant de pré-ventiler.");
     return;
   }
-  if(!confirm(`Pré-ventiler le potentiel global (${pot} j) et le hors-projet (${hp} j) sur les 4 équipes (35 % ETUDES · 25 % PIIA · 25 % TIRS · 15 % SSI) ?
-
-Tu pourras ensuite ajuster chaque équipe librement.`)) return;
+  if(!confirm(`Pré-ventiler le potentiel global ${activeY} (${pot} j) et le hors-projet (${hp} j) sur les 4 équipes (35 % ETUDES · 25 % PIIA · 25 % TIRS · 15 % SSI) ?\n\nTu pourras ensuite ajuster chaque équipe librement.`)) return;
 
   let remPot = pot, remHp = hp;
+  const jEtp = cap.jours_par_etp || DEFAULT_JOURS_PAR_ETP;
   const newTeams = FIXED_TEAMS.map((ft, idx) => {
     const isLast = idx === FIXED_TEAMS.length - 1;
     const tPot = isLast ? Math.max(0, remPot) : Math.round(pot * ft.defaultShare);
     const tRun = isLast ? Math.max(0, Math.min(tPot, remHp)) : Math.min(tPot, Math.round(hp * ft.defaultShare));
     remPot -= tPot;
     remHp  -= tRun;
+    const tCap = Math.max(0, tPot - tRun);
     return {
       code: ft.code,
       label: ft.label,
+      etp: round2(tPot / jEtp),
       total_jours: tPot,
       run_jours: tRun,
-      capacite_jours: Math.max(0, tPot - tRun)
+      capacite_jours: tCap,
+      monthly_proj_jours: computeMonthlyDistribution(tCap, activeY, cap.seasonality)
     };
   });
 
-  GOV.capacite.teams = newTeams;
+  cap.teams = newTeams;
   commitChanges();
-  toast("4 équipes pré-ventilées ✅ Tu peux affiner dans « ✏️ Modifier »");
+  toast(`4 équipes pré-ventilées sur ${activeY} ✅ Tu peux affiner dans « ✏️ Modifier »`);
+}
+
+function duplicateActiveYearToNext(){
+  if(!GOV) return;
+  const curY = getActiveYearKey(GOV);
+  const nextY = String(Number(curY) + 1);
+  if(GOV.capacite.byYear[nextY]){
+    if(!confirm(`L'exercice ${nextY} existe déjà. Écraser sa configuration avec celle de ${curY} ?`)) return;
+  }
+  const cloned = JSON.parse(JSON.stringify(getActiveYearCap(GOV)));
+  cloned.periode = { debut: `${nextY}-01-01`, fin: `${nextY}-12-31` };
+  GOV.capacite.byYear[nextY] = normalizeYearCap(nextY, cloned);
+  selectedYear = nextY;
+  commitChanges();
+  toast(`Exercice ${nextY} créé par duplication de ${curY} 📋`);
+}
+
+function addNewExerciseYear(){
+  if(!GOV) return;
+  const years = getAvailableYears(GOV);
+  const suggest = String(Math.max(...years.map(Number), new Date().getFullYear()) + 1);
+  const inp = prompt("Saisis l'année de l'exercice à créer (ex. 2027, 2028) :", suggest);
+  if(!inp) return;
+  const yStr = String(inp).trim();
+  if(!/^\d{4}$/.test(yStr) || Number(yStr) < 2020 || Number(yStr) > 2050){
+    alert("Année invalide (format attendu : AAAA entre 2020 et 2050).");
+    return;
+  }
+  if(GOV.capacite.byYear[yStr]){
+    selectedYear = yStr;
+    render(GOV);
+    toast(`Bascule sur l'exercice ${yStr} existant.`);
+    return;
+  }
+  const curY = getActiveYearKey(GOV);
+  const copyIt = confirm(`Créer ${yStr} en reprenant les équipes et la saisonnalité de ${curY} ?\n\n(OK = cloner ${curY} · Annuler = créer vierge)`);
+  if(copyIt){
+    const cloned = JSON.parse(JSON.stringify(getActiveYearCap(GOV)));
+    cloned.periode = { debut: `${yStr}-01-01`, fin: `${yStr}-12-31` };
+    GOV.capacite.byYear[yStr] = normalizeYearCap(yStr, cloned);
+  } else {
+    GOV.capacite.byYear[yStr] = makeEmptyYearCap(yStr);
+  }
+  selectedYear = yStr;
+  commitChanges();
+  toast(`Exercice ${yStr} ajouté ✅`);
+}
+
+function setCurrentYearAsTarget(){
+  if(!GOV) return;
+  const y = getActiveYearKey(GOV);
+  GOV.meta.annee_cible = Number(y);
+  syncRootCapacityFromTargetYear(GOV);
+  commitChanges();
+  toast(`Exercice ${y} défini comme référence principale CODIR / Stratégie ⭐`);
+}
+
+function deleteCurrentExerciseYear(){
+  if(!GOV) return;
+  const years = getAvailableYears(GOV);
+  if(years.length <= 1){
+    alert("Impossible de supprimer le seul exercice existant.");
+    return;
+  }
+  const y = getActiveYearKey(GOV);
+  if(!confirm(`Supprimer définitivement la capacité de l'exercice ${y} ?`)) return;
+  delete GOV.capacite.byYear[y];
+  const remaining = getAvailableYears(GOV);
+  selectedYear = remaining[0];
+  if(String(GOV.meta.annee_cible) === y){
+    GOV.meta.annee_cible = Number(remaining[0]);
+  }
+  commitChanges();
+  toast(`Exercice ${y} supprimé 🗑️`);
 }
 
 /* =========================
@@ -1591,6 +2329,7 @@ Tu pourras ensuite ajuster chaque équipe librement.`)) return;
 ========================= */
 function commitChanges(){
   const ts = nowISO();
+  syncRootCapacityFromTargetYear(GOV);
   GOV.meta.dernier_enregistrement = ts;
   GOV.meta.lastUpdatedAt = ts;
   saveGov(GOV);
@@ -1604,27 +2343,78 @@ function commitChanges(){
    - INFO en live
    - BLOQUANT au clic Appliquer
 ========================= */
+function readModalSeasonality(){
+  const arr = [];
+  for(let m = 0; m < 12; m++){
+    const v = Number(el(`eSeason_${m}`)?.value);
+    arr.push(Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : DEFAULT_SEASONALITY[m]);
+  }
+  return arr;
+}
+
+function renderModalSeasonality(yearStr, seasonality){
+  const grid = el("modalSeasonGrid");
+  if(!grid) return;
+  const coefs = normalizeSeasonality(seasonality);
+  grid.innerHTML = MONTH_SHORT_FR.map((lbl, m) => {
+    const wd = getMonthWorkdays(yearStr, m);
+    const pct = coefs[m];
+    return `
+      <div class="season-item ${pct <= 80 ? "is-low" : ""}" id="sItem_${m}">
+        <label for="eSeason_${m}">${lbl}</label>
+        <input type="number" id="eSeason_${m}" min="0" max="100" step="5" value="${pct}" />
+        <div class="s-wd">${wd} j ouvrés</div>
+      </div>
+    `;
+  }).join("");
+
+  for(let m = 0; m < 12; m++){
+    el(`eSeason_${m}`)?.addEventListener("input", () => {
+      const v = clampMin0(el(`eSeason_${m}`).value);
+      el(`sItem_${m}`)?.classList.toggle("is-low", v <= 80);
+      modalCheckInfo();
+    });
+  }
+}
+
+function setModalSeasonPreset(arr){
+  arr.forEach((v, m) => {
+    const inp = el(`eSeason_${m}`);
+    if(inp) inp.value = v;
+    el(`sItem_${m}`)?.classList.toggle("is-low", v <= 80);
+  });
+  modalCheckInfo();
+}
+
 function readModalTeams(){
+  const activeY = getActiveYearKey(GOV);
+  const season = readModalSeasonality();
   return FIXED_TEAMS.map(ft => {
-    const pot = clampMin0(el(`eTeamPot_${ft.code}`)?.value ?? 0);
-    const run = clampMin0(el(`eTeamRun_${ft.code}`)?.value ?? 0);
+    const etp = round2(clampMin0(el(`eTeamEtp_${ft.code}`)?.value ?? 0));
+    const pot = Math.round(clampMin0(el(`eTeamPot_${ft.code}`)?.value ?? 0));
+    const run = Math.round(clampMin0(el(`eTeamRun_${ft.code}`)?.value ?? 0));
     const cap = Math.max(0, pot - run);
     return {
       code: ft.code,
       label: ft.label,
-      total_jours: Math.round(pot),
-      run_jours: Math.round(run),
-      capacite_jours: Math.round(cap)
+      etp,
+      total_jours: pot,
+      run_jours: run,
+      capacite_jours: cap,
+      monthly_proj_jours: computeMonthlyDistribution(cap, activeY, season)
     };
   });
 }
 
-function renderModalTeamsInputs(teams){
-  const list = normalizeTeamsArray(teams);
+function renderModalTeamsInputs(teams, jEtp){
+  const list = normalizeTeamsArray(teams, { joursParEtp: jEtp });
   const tbody = el("modalTeamsTbody");
   if(!tbody) return;
   tbody.innerHTML = list.map(t => {
     const meta = FIXED_TEAMS.find(f => f.code === t.code) || { icon: "⚙️", color: "#2563eb" };
+    const pot = safeNum(t.total_jours, 0);
+    const run = safeNum(t.run_jours, 0);
+    const pct = pot > 0 ? Math.round((run / pot) * 100) : 0;
     return `
       <tr>
         <td>
@@ -1632,10 +2422,16 @@ function renderModalTeamsInputs(teams){
           <div style="font-size:10.5px; color:var(--muted);">${t.label}</div>
         </td>
         <td style="text-align:right;">
-          <input type="number" min="0" step="1" id="eTeamPot_${t.code}" value="${safeNum(t.total_jours, 0)}" />
+          <input type="number" class="in-etp" min="0" step="0.1" id="eTeamEtp_${t.code}" value="${round2(t.etp)}" />
         </td>
         <td style="text-align:right;">
-          <input type="number" min="0" step="1" id="eTeamRun_${t.code}" value="${safeNum(t.run_jours, 0)}" />
+          <input type="number" class="in-days" min="0" step="1" id="eTeamPot_${t.code}" value="${pot}" />
+        </td>
+        <td style="text-align:right;">
+          <input type="number" class="in-pct" min="0" max="100" step="5" id="eTeamPct_${t.code}" value="${pct}" />
+        </td>
+        <td style="text-align:right;">
+          <input type="number" class="in-days" min="0" step="1" id="eTeamRun_${t.code}" value="${run}" />
         </td>
         <td class="mono" style="text-align:right; font-weight:900;" id="mTeamPrj_${t.code}">0 j</td>
         <td class="mono" style="text-align:right; color:#166534; font-weight:800;" id="mTeamMon_${t.code}">0 j/mois</td>
@@ -1644,12 +2440,52 @@ function renderModalTeamsInputs(teams){
   }).join("");
 
   FIXED_TEAMS.forEach(ft => {
-    el(`eTeamPot_${ft.code}`)?.addEventListener("input", modalCheckInfo);
-    el(`eTeamRun_${ft.code}`)?.addEventListener("input", modalCheckInfo);
+    const etpEl = el(`eTeamEtp_${ft.code}`);
+    const potEl = el(`eTeamPot_${ft.code}`);
+    const pctEl = el(`eTeamPct_${ft.code}`);
+    const runEl = el(`eTeamRun_${ft.code}`);
+
+    // ETP -> recalcule Potentiel (et MCO si % MCO > 0)
+    etpEl?.addEventListener("input", () => {
+      const base = Math.max(100, safeNum(el("eJoursParEtp")?.value, DEFAULT_JOURS_PAR_ETP));
+      const newPot = Math.round(clampMin0(etpEl.value) * base);
+      potEl.value = newPot;
+      const curPct = Math.max(0, Math.min(100, safeNum(pctEl.value, 0)));
+      if(curPct > 0) runEl.value = Math.round(newPot * (curPct / 100));
+      modalCheckInfo();
+    });
+
+    // Potentiel -> met à jour ETP implicite + % MCO
+    potEl?.addEventListener("input", () => {
+      const base = Math.max(100, safeNum(el("eJoursParEtp")?.value, DEFAULT_JOURS_PAR_ETP));
+      const newPot = clampMin0(potEl.value);
+      etpEl.value = round2(newPot / base);
+      const curRun = clampMin0(runEl.value);
+      pctEl.value = newPot > 0 ? Math.min(100, Math.round((curRun / newPot) * 100)) : 0;
+      modalCheckInfo();
+    });
+
+    // % MCO -> recalcule Maintenance MCO (jours)
+    pctEl?.addEventListener("input", () => {
+      const newPct = Math.max(0, Math.min(100, safeNum(pctEl.value, 0)));
+      const curPot = clampMin0(potEl.value);
+      runEl.value = Math.round(curPot * (newPct / 100));
+      modalCheckInfo();
+    });
+
+    // Maintenance MCO (jours) -> met à jour % MCO
+    runEl?.addEventListener("input", () => {
+      const curPot = clampMin0(potEl.value);
+      const newRun = clampMin0(runEl.value);
+      pctEl.value = curPot > 0 ? Math.min(100, Math.round((newRun / curPot) * 100)) : 0;
+      modalCheckInfo();
+    });
   });
 }
 
 function getModalState(){
+  const jEtp = Math.max(100, Math.min(260, Math.round(safeNum(el("eJoursParEtp")?.value, DEFAULT_JOURS_PAR_ETP))));
+  const seasonality = readModalSeasonality();
   const teams = readModalTeams();
   const tt = getTeamsTotals(teams);
   const autoSum = !!el("chkAutoSumTeams")?.checked;
@@ -1667,10 +2503,22 @@ function getModalState(){
       monEl.textContent = fmtMonthJ(round1(t.capacite_jours / 12));
     }
   });
+  if(el("mSumEtp")) el("mSumEtp").textContent = tt.sumEtp.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
   if(el("mSumPot")) el("mSumPot").textContent = fmtJ(tt.sumPot);
+  if(el("mSumMcoPct")) el("mSumMcoPct").textContent = tt.sumPot > 0 ? `${Math.round((tt.sumMco / tt.sumPot) * 100)}%` : "0%";
   if(el("mSumMco")) el("mSumMco").textContent = fmtJ(tt.sumMco);
   if(el("mSumPrj")) el("mSumPrj").textContent = fmtJ(tt.sumPrj);
   if(el("mSumMonth")) el("mSumMonth").textContent = fmtMonthJ(round1(tt.sumPrj / 12));
+
+  // Résumé dynamique saisonnalité
+  const minS = Math.min(...seasonality);
+  const maxS = Math.max(...seasonality);
+  const lowMonths = MONTH_SHORT_FR.filter((_, i) => seasonality[i] <= 80);
+  if(el("mSeasonHint")){
+    el("mSeasonHint").textContent = lowMonths.length
+      ? `Présence de ${minS}% à ${maxS}% · mois allégés (≤ 80 %) : ${lowMonths.join(", ")}. La somme des 12 plafonds mensuels retombe exactement sur la Réserve Projets annuelle.`
+      : `Profil uniforme (${minS}% à ${maxS}%) · plafonds pondérés uniquement par les jours ouvrés réels de chaque mois.`;
+  }
 
   if(autoSum){
     el("ePot").value = tt.sumPot;
@@ -1687,7 +2535,6 @@ function getModalState(){
   const dSum =
     clampMin0(el("eRun").value) +
     clampMin0(el("eReg").value) +
-    clampMin0(el("eSsi").value) +
     clampMin0(el("eTrans").value) +
     clampMin0(el("eOther").value);
 
@@ -1712,7 +2559,7 @@ function getModalState(){
   const c3ok = true;
   const c4ok = errs.find(e => e.startsWith("C4")) ? false : true;
 
-  return { teams, tt, autoSum, pot, hp, dSum, hasDetail, errs, c1ok, c2ok, c3ok, c4ok };
+  return { jEtp, seasonality, teams, tt, autoSum, pot, hp, dSum, hasDetail, errs, c1ok, c2ok, c3ok, c4ok };
 }
 
 function modalCheckInfo(){
@@ -1734,11 +2581,7 @@ function modalCheckInfo(){
 
 function showBlockingPopup(errors){
   alert(
-`❌ Impossible d'appliquer : incohérences détectées
-
-- ${errors.join("\n- ")}
-
-Corrige la saisie puis réessaie.`
+    `❌ Impossible d'appliquer : incohérences détectées\n\n- ${errors.join("\n- ")}\n\nCorrige la saisie puis réessaie.`
   );
 }
 
@@ -1748,35 +2591,45 @@ Corrige la saisie puis réessaie.`
 let GOV = null;
 let editorSnapshot = null;
 
-function openEditor(G){
-  const cap = G.capacite || {};
-  editorSnapshot = JSON.parse(JSON.stringify(cap));
+function openEditor(G, focusSectionId=null){
+  const activeY = getActiveYearKey(G);
+  const cap = getActiveYearCap(G);
+  editorSnapshot = JSON.parse(JSON.stringify(G.capacite));
 
-  const teams = normalizeTeamsArray(cap.teams);
+  if(el("mEditorYear")) el("mEditorYear").textContent = activeY;
+  const jEtp = cap.jours_par_etp || DEFAULT_JOURS_PAR_ETP;
+  if(el("eJoursParEtp")) el("eJoursParEtp").value = jEtp;
+
+  const teams = normalizeTeamsArray(cap.teams, { year: activeY, seasonality: cap.seasonality, joursParEtp: jEtp });
   const tt = getTeamsTotals(teams);
-  renderModalTeamsInputs(teams);
+  renderModalTeamsInputs(teams, jEtp);
+  renderModalSeasonality(activeY, cap.seasonality);
 
   // Cocher l'auto-somme si les équipes sont renseignées ou si le global est vide
   const shouldAutoSum = tt.hasAny || safeNum(cap.total_jours, 0) === 0;
   if(el("chkAutoSumTeams")) el("chkAutoSumTeams").checked = shouldAutoSum;
 
-  el("eStart").value = cap?.periode?.debut || "";
-  el("eEnd").value   = cap?.periode?.fin || "";
+  el("eStart").value = cap?.periode?.debut || `${activeY}-01-01`;
+  el("eEnd").value   = cap?.periode?.fin   || `${activeY}-12-31`;
 
   el("ePot").value = safeNum(cap.total_jours, 0);
   el("eHP").value  = safeNum(cap.run_hors_projet_jours, 0);
   el("eNotes").value = cap.notes || "";
 
   const d = cap.detail_hors_projet || {};
-  el("eRun").value = safeNum(d.run_mco_jours, 0);
-  el("eReg").value = safeNum(d.reglementaire_jours, 0);
-  el("eSsi").value = safeNum(d.ssi_jours, 0);
+  el("eRun").value   = safeNum(d.run_mco_jours, 0);
+  el("eReg").value   = safeNum(d.reglementaire_jours, 0);
   el("eTrans").value = safeNum(d.transverse_jours, 0);
   el("eOther").value = safeNum(d.autres_jours, 0);
   el("eHPNote").value = d.commentaire || "";
 
   el("editBackdrop").style.display = "flex";
-  setTimeout(modalCheckInfo, 0);
+  setTimeout(() => {
+    modalCheckInfo();
+    if(focusSectionId && el(focusSectionId)){
+      el(focusSectionId).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, 20);
 }
 function closeEditor(){ el("editBackdrop").style.display = "none"; }
 function cancelEditor(){
@@ -1795,33 +2648,35 @@ function applyEditor(){
     return;
   }
 
-  const cap = GOV.capacite || {};
-  cap.periode = cap.periode || {};
-  cap.periode.debut = el("eStart").value || cap.periode.debut || "";
-  cap.periode.fin   = el("eEnd").value   || cap.periode.fin   || "";
-
-  cap.teams = st.teams;
-  cap.total_jours = st.pot;
+  const activeY = getActiveYearKey(GOV);
+  const cap = getActiveYearCap(GOV);
+  cap.periode = {
+    debut: el("eStart").value || `${activeY}-01-01`,
+    fin:   el("eEnd").value   || `${activeY}-12-31`
+  };
+  cap.jours_par_etp = st.jEtp;
+  cap.seasonality   = st.seasonality;
+  cap.teams         = st.teams;
+  cap.total_jours   = st.pot;
   cap.run_hors_projet_jours = st.hp;
   cap.capacite_projet_jours = Math.max(0, cap.total_jours - cap.run_hors_projet_jours);
-
   cap.notes = el("eNotes").value || "";
 
   cap.detail_hors_projet = {
     run_mco_jours: clampMin0(el("eRun").value),
     reglementaire_jours: clampMin0(el("eReg").value),
-    ssi_jours: clampMin0(el("eSsi").value),
+    ssi_jours: 0,
     transverse_jours: clampMin0(el("eTrans").value),
     autres_jours: clampMin0(el("eOther").value),
     commentaire: el("eHPNote").value || ""
   };
 
-  GOV.capacite = cap;
+  GOV.capacite.byYear[activeY] = cap;
   editorSnapshot = null;
   closeEditor();
 
   commitChanges();
-  toast("Capacité DNSI et équipes mises à jour ✅");
+  toast(`Capacité ${activeY} et plafonds mensuels mis à jour ✅`);
 }
 
 /* =========================
@@ -1846,8 +2701,39 @@ function wireUI(){
   el("btnRefresh").addEventListener("click", () => refreshAll(false));
   el("btnEdit").addEventListener("click", () => openEditor(GOV));
   el("btnEditTeams").addEventListener("click", () => openEditor(GOV));
+  el("btnEditSeasonality").addEventListener("click", () => openEditor(GOV, "secSeasonality"));
   el("btnAutoSplitTeams").addEventListener("click", autoSplitGlobalToTeams);
   el("chkAutoSumTeams").addEventListener("change", modalCheckInfo);
+
+  // Navigation pluriannuelle (V4.1)
+  el("selYear").addEventListener("change", e => {
+    selectedYear = e.target.value;
+    render(GOV);
+  });
+  el("btnDuplicateNextYear").addEventListener("click", duplicateActiveYearToNext);
+  el("btnAddYear").addEventListener("click", addNewExerciseYear);
+  el("btnSetTargetYear").addEventListener("click", setCurrentYearAsTarget);
+  el("btnDeleteYear").addEventListener("click", deleteCurrentExerciseYear);
+
+  // Presets saisonnalité & changement base jours/ETP
+  el("btnSeasonDefault").addEventListener("click", () => setModalSeasonPreset(DEFAULT_SEASONALITY));
+  el("btnSeasonFlat").addEventListener("click", () => setModalSeasonPreset([100,100,100,100,100,100,100,100,100,100,100,100]));
+  el("eJoursParEtp").addEventListener("input", () => {
+    const base = Math.max(100, safeNum(el("eJoursParEtp").value, DEFAULT_JOURS_PAR_ETP));
+    FIXED_TEAMS.forEach(ft => {
+      const etpEl = el(`eTeamEtp_${ft.code}`);
+      const potEl = el(`eTeamPot_${ft.code}`);
+      const pctEl = el(`eTeamPct_${ft.code}`);
+      const runEl = el(`eTeamRun_${ft.code}`);
+      if(etpEl && potEl && safeNum(etpEl.value, 0) > 0){
+        const newPot = Math.round(clampMin0(etpEl.value) * base);
+        potEl.value = newPot;
+        const curPct = Math.max(0, Math.min(100, safeNum(pctEl?.value, 0)));
+        if(curPct > 0 && runEl) runEl.value = Math.round(newPot * (curPct / 100));
+      }
+    });
+    modalCheckInfo();
+  });
 
   el("btnClose").addEventListener("click", closeEditor);
   el("btnCancel").addEventListener("click", cancelEditor);
@@ -1861,7 +2747,7 @@ function wireUI(){
   el("btnZoomFit").addEventListener("click", fitZoomToScreen);
 
   // Live info (non bloquant)
-  ["ePot","eHP","eRun","eReg","eSsi","eTrans","eOther","eHPNote"].forEach(id => {
+  ["ePot","eHP","eRun","eReg","eTrans","eOther","eHPNote"].forEach(id => {
     el(id).addEventListener("input", modalCheckInfo);
   });
 
