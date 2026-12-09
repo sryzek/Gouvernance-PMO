@@ -1,5 +1,5 @@
-/* Service Worker — Gouvernance DNSI (V1.0.0) */
-const CACHE_NAME = "gouvernance-dnsi-v1.0.2";
+/* Service Worker — Gouvernance DNSI (V1.1.0 — 6 Piliers & Network-First) */
+const CACHE_NAME = "gouvernance-dnsi-v1.1.0";
 
 const ASSETS = [
   "./",
@@ -10,13 +10,14 @@ const ASSETS = [
   "./Gouvernance%20-%201.%20Programmes.html",
   "./Gouvernance%20-%202.%20Portefeuille.html",
   "./Gouvernance%20-%203.%20Capacite.html",
-  "./Gouvernance%20-%204.%20Strategie.html"
+  "./Gouvernance%20-%204.%20Revue_Ressources.html",
+  "./Gouvernance%20-%205.%20Strategie.html"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(ASSETS.map((url) => cache.add(url)))
+      Promise.allSettled(ASSETS.map((url) => cache.add(new Request(url, { cache: "reload" }))))
     )
   );
   self.skipWaiting();
@@ -42,9 +43,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  /* Stratégie Network-First : fraîcheur GitHub en ligne, repli cache hors-ligne */
+  const isHtml = req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
+  const fetchReq = isHtml ? new Request(req, { cache: "no-cache" }) : req;
+
+  /* Stratégie Network-First : toujours la dernière version GitHub en ligne, repli cache hors-ligne */
   event.respondWith(
-    fetch(req)
+    fetch(fetchReq)
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
